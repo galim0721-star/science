@@ -1,0 +1,54 @@
+{
+  "rules": {
+    "roster": {
+      ".read": "auth != null && auth.token.email === 'galim0721@naver.com'",
+      ".write": "auth != null && auth.token.email === 'galim0721@naver.com'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "keys": {
+      ".read": "auth != null && auth.token.email === 'galim0721@naver.com'",
+      ".write": "auth != null && auth.token.email === 'galim0721@naver.com'"
+    },
+    "records": {
+      ".read": "auth != null && auth.token.email === 'galim0721@naver.com'",
+      ".write": "auth != null && auth.token.email === 'galim0721@naver.com'"
+    },
+    "live": {
+      "$cls": {
+        ".read": "auth != null && (auth.token.email === 'galim0721@naver.com' || root.child('roster').child(auth.uid).child('cls').val() === $cls)",
+        ".write": "auth != null && auth.token.email === 'galim0721@naver.com'",
+        "students": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('roster').child(auth.uid).child('cls').val() === $cls"
+          }
+        },
+        "answers": {
+          "$qid": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('roster').child(auth.uid).child('cls').val() === $cls && root.child('live').child($cls).child('session/quiz/id').val() === $qid && root.child('live').child($cls).child('session/quiz/reveal').val() !== true"
+            }
+          }
+        },
+        "buzz": {
+          "$bid": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('roster').child(auth.uid).child('cls').val() === $cls && root.child('live').child($cls).child('session/buzzer/id').val() === $bid"
+            }
+          }
+        },
+        "boards": {
+          "$key": {
+            ".write": "auth != null && root.child('roster').child(auth.uid).child('cls').val() === $cls && ($key === auth.uid || root.child('live').child($cls).child('session/board/groups').child(auth.uid).val() === $key)"
+          }
+        },
+        "logs": {
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('roster').child(auth.uid).child('cls').val() === $cls"
+          }
+        }
+      }
+    }
+  }
+}

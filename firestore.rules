@@ -1,0 +1,58 @@
+rules_version = '2';
+
+// Firebase 콘솔 → Firestore Database → 규칙(Rules) 탭에 이 내용을 통째로 붙여 넣고 '게시'를 누르세요.
+// 선생님 이메일(galim0721@naver.com)이 이미 들어가 있어요. 선생님 이메일이 바뀌면 index.html 설정과 함께 바꿔 주세요.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isTeacher() {
+      return signedIn() && request.auth.token.email in ['galim0721@naver.com'];
+    }
+    function studentPath() { return /databases/$(database)/documents/students/$(request.auth.uid); }
+    function isStudent() { return signedIn() && exists(studentPath()); }
+    function me() { return get(studentPath()).data; }
+    function myClassId() { return string(me().grade) + '-' + string(me().cls); }
+
+    // 사이트 이름, 응원 문구: 누구나 읽기
+    match /site/{doc} {
+      allow read: if true;
+      allow write: if isTeacher();
+    }
+
+    // 학생 명단: 본인 것만 읽기
+    match /students/{uid} {
+      allow read: if isTeacher() || (signedIn() && request.auth.uid == uid);
+      allow write: if isTeacher();
+    }
+
+    // 반별 진도: 우리 반 것만 읽기
+    match /classes/{id} {
+      allow read: if isTeacher() || (isStudent() && id == myClassId());
+      allow write: if isTeacher();
+    }
+
+    // 수업 자료: 학생은 우리 학년 + 우리 반 진도까지의 자료를 하나씩만 읽기 (목록 조회는 선생님만)
+    match /grades/{g}/lessons/{id} {
+      allow list: if isTeacher();
+      allow get: if isTeacher() || (
+        isStudent() && string(me().grade) == g &&
+        resource.data.seq <= get(/databases/$(database)/documents/classes/$(myClassId())).data.cur
+      );
+      allow write: if isTeacher();
+    }
+
+    // 칭찬 도장: 학생은 자기 도장만 읽기
+    match /stamps/{id} {
+      allow read: if isTeacher() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if isTeacher();
+    }
+
+    // 평가 일정: 로그인한 사람 읽기
+    match /exams/{id} {
+      allow read: if signedIn();
+      allow write: if isTeacher();
+    }
+  }
+}
