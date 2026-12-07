@@ -243,6 +243,8 @@ body.wide main.wrap{max-width:none;padding-top:14px}
 .bz-rank li{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--chip);font-size:15px}
 .bz-rank li.first{background:#ffd84d;color:#2a2200;font-size:18px}
 .bz-rank b{font-weight:800}.bz-rank small{color:inherit;opacity:.75;font-variant-numeric:tabular-nums}
+.deckthumb{position:absolute;inset:0;overflow:hidden;background:#fff;pointer-events:none}
+.deckthumb iframe{position:absolute;left:0;top:0;width:100%;height:calc(100% + 58px);border:0;pointer-events:none}
 /* ---------- 실시간 수업: 학생 ---------- */
 .bz{flex:1;display:grid;place-items:center;align-content:center;gap:18px;text-align:center;user-select:none;-webkit-user-select:none}
 .bz-msg{margin:0;font-size:clamp(20px,3vw,28px);font-weight:800}
@@ -754,7 +756,10 @@ const I = {
 };
 
 const ERR = {
-  "auth/invalid-credential": "학번이나 비밀번호가 맞지 않아요.",
+  "auth/invalid-credential": "학번이나 비밀번호가 맞지 않아요. 한/영 키(영문 입력)와 Caps Lock을 확인해 주세요.",
+  "auth/operation-not-allowed": "Firebase에서 이메일/비밀번호 로그인이 꺼져 있어요. Authentication → 로그인 방법에서 켜 주세요.",
+  "auth/unauthorized-domain": "이 사이트 주소가 Firebase에 등록되지 않았어요. Authentication → 설정 → 승인된 도메인에 추가해 주세요.",
+  "auth/user-disabled": "사용이 중지된 계정이에요.",
   "auth/wrong-password": "비밀번호가 맞지 않아요.",
   "auth/user-not-found": "등록되지 않은 학번이에요. 선생님께 확인해 주세요.",
   "auth/invalid-email": "이메일 형식이 올바르지 않아요.",
@@ -805,12 +810,21 @@ function parseSims(text) {
 }
 
 // 구글 드라이브/슬라이드 링크 → 썸네일 주소
+// 같은 사이트(GitHub)에 올린 HTML 슬라이드인지
+function isDeck(u) {
+  try { const x = new URL(u, location.href); return x.origin === location.origin && /\.html?$/i.test(x.pathname) && !/\/index\.html?$/i.test(x.pathname); } catch { return false; }
+}
+const isClaudePage = u => /^https?:\/\/(www\.)?claude\.ai\//i.test(String(u || ""));
 function autoThumb(l) {
   if (l.thumb) return safeUrl(l.thumb);
   const m = String(l.slide || "").match(/\/d\/([\w-]{20,})/) || String(l.slide || "").match(/[?&]id=([\w-]{20,})/);
   return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : "";
 }
 function thumb(l, big) {
+  if (isDeck(l.slide) && !l.thumb) // HTML 슬라이드: 첫 장을 작게 띄워 썸네일로
+    return `<a class="thumb" href="${esc(safeUrl(l.slide))}" target="_blank" rel="noopener">
+      <span class="fake"><i>${esc(l.unit)} · ${esc(l.no)}차시</i><strong>${esc(l.title)}</strong><span>${esc(siteName())}</span></span>
+      <span class="deckthumb"><iframe src="${esc(l.slide)}" title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe></span>${big ? '<span class="open">슬라이드 열기 ↗</span>' : ""}</a>`;
   const src = autoThumb(l);
   return `<a class="thumb" href="${esc(safeUrl(l.slide))}" target="_blank" rel="noopener">
     <span class="fake"><i>${esc(l.unit)} · ${esc(l.no)}차시</i><strong>${esc(l.title)}</strong><span>${esc(siteName())}</span></span>
@@ -908,9 +922,13 @@ function loginModal(mode = "student") {
         const n = +b.querySelector("#ln").value;
         if (!n) throw new ApiError("x", "번호를 입력해 주세요.");
         me = await api.loginStudent(+lg.value, +b.querySelector("#lc").value, n, pw);
-      } else me = await api.loginTeacher(b.querySelector("#le").value.trim(), pw);
+      } else me = await api.loginTeacher(b.querySelector("#le").value.trim().toLowerCase(), pw);
       closeModal(); await loadData(); render(); studentLiveStart(); toast("로그인했어요.");
-    } catch (x) { er.textContent = x.code === "x" ? x.message : errMsg(x); er.hidden = false; btn.disabled = false; btn.textContent = "로그인"; }
+    } catch (x) {
+      let m = x.code === "x" ? x.message : errMsg(x);
+      if (mode === "teacher" && /invalid-credential|wrong-password|user-not-found/.test(x.code || "")) m = "이메일이나 비밀번호가 맞지 않아요. 한/영 키(영문 입력)와 Caps Lock을 확인하고, Firebase → Authentication → 사용자 목록에 이 이메일이 있는지 봐 주세요.";
+      er.textContent = m; er.hidden = false; btn.disabled = false; btn.textContent = "로그인";
+    }
   });
 }
 
@@ -1131,6 +1149,8 @@ function lessonForm(l) {
     if (!data.seq || !data.unit || !data.no || !data.title) { er.textContent = "순서, 단원, 차시 번호, 제목은 꼭 적어 주세요."; er.hidden = false; return; }
     const badF = Object.keys(LBL).find(k => data[k] && !isLink(data[k]));
     const badS = data.sims.find(x => !isLink(x.url));
+    const cl = [data.slide, data.sheet, ...data.sims.map(x => x.url)].find(isClaudePage);
+    if (cl) { er.innerHTML = "Claude 페이지 주소(claude.ai)는 학생이 열 수 없어요. 그 슬라이드를 HTML 파일로 받아 GitHub 저장소의 <b>slides</b> 폴더에 올린 뒤, 그 주소를 넣어 주세요. 예: " + esc(location.origin + location.pathname.replace(/[^/]*$/, "") + "slides/파일이름.html"); er.hidden = false; return; }
     if (badF || badS) { er.textContent = badF ? `${LBL[badF]}가 인터넷 주소가 아니에요. 주소 창의 주소를 통째로 복사해 붙여 넣어 주세요: ${raw[badF].slice(0, 60)}` : `시뮬레이션 '${badS.name}'의 주소를 확인해 주세요: ${badS.url.slice(0, 60)}`; er.hidden = false; return; }
     try { await api.saveLesson(A.g, l.id ? { id: l.id, ...data } : data); closeModal(); toast("저장했어요."); renderAdmin(); if (D?.g === A.g) await loadData(); }
     catch (x) { er.textContent = errMsg(x); er.hidden = false; }
@@ -1444,7 +1464,7 @@ function embedUrl(push) {
 
 // 화면 안에 넣어도 되는 것으로 알려진 곳 (나머지는 '새 창으로 열기' 버튼으로 보여 줌)
 const EMBED_OK = /^https:\/\/([\w-]+\.)*(google\.com|youtube\.com|youtu\.be|phet\.colorado\.edu|canva\.com|padlet\.com|geogebra\.org|desmos\.com|wikipedia\.org|example\.com)\//i;
-const viewOf = p => p.view === "embed" || p.view === "open" ? p.view : (EMBED_OK.test(p.url) ? "embed" : "open");
+const viewOf = p => p.view === "embed" || p.view === "open" ? p.view : (isDeck(p.url) || EMBED_OK.test(p.url) ? "embed" : "open");
 
 // 화이트보드 획 그리기 (좌표는 0~1 로 저장)
 function drawStrokes(cv, strokes, extra) {
@@ -1787,6 +1807,7 @@ function pPush(el, S) {
   const L = [...TL.lessons].reverse();
   const cur = S.mode === "push" ? S.push : null;
   el.innerHTML = `${cur ? `<div class="lv-now"><span><small>지금 보내는 화면 · ${viewOf(cur) === "embed" ? "화면 안에 띄움" : "새 창 버튼"}</small><b>${esc(cur.title)}</b></span>
+      ${cur.kind === "deck" ? `<span class="sl-nav"><button class="btn sm ghost" type="button" id="dPrev" aria-label="이전 장">◀ 이전 장</button><b>${cur.slide || 1}장${cur.step ? ` · ${cur.step}단계` : ""}</b><button class="btn sm pri" type="button" id="dStep" aria-label="다음 단계">다음 ▶</button><button class="btn sm ghost" type="button" id="dNext" aria-label="다음 장">다음 장 ▶▶</button></span>` : ""}
       ${cur.kind === "slide" ? `<span class="sl-nav"><button class="btn sm ghost" type="button" id="sPrev" aria-label="이전 슬라이드">◀</button><b>${cur.slide || 1}쪽</b><button class="btn sm ghost" type="button" id="sNext" aria-label="다음 슬라이드">▶</button></span>` : ""}
       <button class="btn sm danger" type="button" id="pStop">보내기 멈추기</button></div>` : ""}
     <div class="form">
@@ -1796,7 +1817,7 @@ function pPush(el, S) {
       <label class="fld">직접 링크 보내기<input id="pU" type="text" inputmode="url" placeholder="https://…"></label>
       <div class="fld">&nbsp;<button class="btn ghost" type="button" id="pGo">이 링크 보내기</button></div>
     </div>
-    <p class="note" style="margin:12px 0 0">구글 슬라이드를 보내면 ◀ ▶ 로 넘기는 쪽이 학생 화면에도 따라가요.<br>'자동'은 구글 문서·슬라이드·드라이브, 유튜브, PhET, 캔바, 패들렛 등은 화면 안에, 그 밖의 사이트는 '새 창으로 열기' 버튼으로 보여 줘요. 화면 안에 띄웠는데 '차단되어 있습니다'가 뜨면 그 사이트가 끼워 넣기를 막은 거예요. 방식을 '새 창으로 열기'로 바꿔 다시 보내 주세요.${DEMO ? "<br><b>체험 모드(Claude 미리보기)에서는 보안상 모든 외부 사이트가 화면 안에서 차단돼요.</b> GitHub Pages에 올리면 정상으로 보여요." : ""}</p>`;
+    <p class="note" style="margin:12px 0 0">GitHub에 올린 HTML 슬라이드는 <b>'다음 ▶'</b>(애니메이션 한 단계)과 <b>장 넘기기</b>가 학생 화면에도 그대로 따라가요. 구글 슬라이드는 ◀ ▶ 로 넘기는 쪽이 따라가요.<br>'자동'은 구글 문서·슬라이드·드라이브, 유튜브, PhET, 캔바, 패들렛 등은 화면 안에, 그 밖의 사이트는 '새 창으로 열기' 버튼으로 보여 줘요. 화면 안에 띄웠는데 '차단되어 있습니다'가 뜨면 그 사이트가 끼워 넣기를 막은 거예요. 방식을 '새 창으로 열기'로 바꿔 다시 보내 주세요.${DEMO ? "<br><b>체험 모드(Claude 미리보기)에서는 보안상 모든 외부 사이트가 화면 안에서 차단돼요.</b> GitHub Pages에 올리면 정상으로 보여요." : ""}</p>`;
   const btns = () => {
     const l = TL.lessons.find(x => x.id === el.querySelector("#pL").value);
     el.querySelector("#pBtns").innerHTML = l ? [l.slide && l.slide !== "#" && ["slide", "슬라이드", l.slide], l.sheet && l.sheet !== "#" && ["link", "학습지", l.sheet], ...(l.sims || []).map(s => ["link", s.name, s.url])].filter(Boolean)
@@ -1806,13 +1827,18 @@ function pPush(el, S) {
   el.querySelector("#pL").addEventListener("change", btns); btns();
   el.querySelector("#pGo").addEventListener("click", () => { const u = cleanLink(el.querySelector("#pU").value); if (!isLink(u)) return toast("인터넷 주소를 붙여 넣어 주세요."); sendPush(/docs\.google\.com\/presentation/.test(u) ? "slide" : "link", u, "보낸 링크"); });
   el.querySelector("#pStop")?.addEventListener("click", () => setSess({ mode: "wait" }));
+  el.querySelector("#dPrev")?.addEventListener("click", () => setSess({ "push/slide": Math.max(1, (cur.slide || 1) - 1), "push/step": 0 }));
+  el.querySelector("#dNext")?.addEventListener("click", () => setSess({ "push/slide": (cur.slide || 1) + 1, "push/step": 0 }));
+  el.querySelector("#dStep")?.addEventListener("click", () => setSess({ "push/step": (cur.step || 0) + 1 }));
   el.querySelector("#sPrev")?.addEventListener("click", () => setSess({ "push/slide": Math.max(1, (cur.slide || 1) - 1) }));
   el.querySelector("#sNext")?.addEventListener("click", () => setSess({ "push/slide": (cur.slide || 1) + 1 }));
 }
 function sendPush(kind, url, title) {
   if (!/^https?:\/\//.test(url)) return toast("링크가 올바르지 않아요.");
   const view = $("#pV")?.value || "auto";
-  setSess({ mode: "push", push: { kind: kind === "slide" && /docs\.google\.com\/presentation/.test(url) ? "slide" : "link", url, title, slide: 1, view, at: rt.now() } });
+  if (isClaudePage(url)) return toast("Claude 페이지 주소는 학생이 열 수 없어요. HTML 파일로 GitHub에 올린 주소를 써 주세요.");
+  const k = isDeck(url) ? "deck" : /docs\.google\.com\/presentation/.test(url) ? "slide" : "link";
+  setSess({ mode: "push", push: { kind: k, url, title, slide: 1, step: 0, view, at: rt.now() } });
   toast("학생 화면에 보냈어요.");
 }
 
@@ -2110,8 +2136,10 @@ function renderStudentLive() {
   }
   root.hidden = false; document.body.classList.add("in-live");
   renderTop();
-  const key = JSON.stringify([S.mode, S.mode === "buzzer" ? S.buzzer?.id : 0, S.mode === "push" ? S.push : 0, S.mode === "quiz" ? S.quiz : 0, S.mode === "board" ? [S.board?.size, S.board?.groups?.[me.uid]] : 0]);
+  const pushKey = S.mode === "push" && S.push ? (S.push.kind === "deck" ? { ...S.push, slide: 0, step: 0 } : S.push) : 0;
+  const key = JSON.stringify([S.mode, S.mode === "buzzer" ? S.buzzer?.id : 0, pushKey, S.mode === "quiz" ? S.quiz : 0, S.mode === "board" ? [S.board?.size, S.board?.groups?.[me.uid]] : 0]);
   if (key !== SL.mainKey) { SL.mainKey = key; renderMain(); }
+  syncDeck();
   $("#slHide").innerHTML = S.hide?.on ? `<div class="sl-hide"><div><b>${esc(S.hide.msg)}</b><span>잠시 화면을 가렸어요</span></div></div>` : "";
   const pk = S.picked;
   if (pk && pk.at !== SL.pickShown && rt.now() - pk.at < 10000) {
@@ -2132,6 +2160,21 @@ function renderTop() {
   el.querySelectorAll("[data-light]").forEach(b => b.addEventListener("click", () => rt.update(myPath(), { light: m.light === b.dataset.light ? null : b.dataset.light })));
 }
 
+// 선생님이 넘긴 장·단계를 학생 화면의 HTML 슬라이드에 적용 (같은 사이트 파일이라 직접 조종 가능)
+function syncDeck() {
+  const p = SL.sess?.push; if (!p || p.kind !== "deck") return;
+  const want = `${p.slide || 1}-${p.step || 0}`;
+  if (SL.deckAt === want) return;
+  const f = $("#slFrame"); let d = null;
+  try { d = f?.contentWindow?.__deck; } catch {}
+  if (!d) return; // 아직 로딩 중이면 load 때 다시 적용
+  const i = Math.min(Math.max(0, (p.slide || 1) - 1), d.count - 1);
+  d.go(i);
+  const n = Math.min(p.step || 0, d.steps(i));
+  for (let k = 0; k < n; k++) d.next();
+  SL.deckAt = want;
+}
+
 async function renderMain() {
   const S = SL.sess, el = $("#slMain");
   SL.boardOff?.(); SL.boardOff = null; clearTimeout(SL.bzTimer);
@@ -2140,12 +2183,13 @@ async function renderMain() {
     const p = S.push;
     el.innerHTML = viewOf(p) === "embed"
       ? `<div class="sl-push"><div class="sl-bar"><b>${esc(p.title)}</b>${p.kind === "slide" ? `<span>${p.slide || 1}쪽</span>` : ""}<a class="btn sm ghost" data-open href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">새 창으로 열기 ↗</a></div>
-      <iframe src="${esc(embedUrl(p))}" title="${esc(p.title)}" allow="fullscreen; autoplay" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <iframe id="slFrame" src="${esc(p.kind === "deck" ? p.url : embedUrl(p))}" title="${esc(p.title)}" allow="fullscreen; autoplay" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
       <small class="sl-hint">화면이 '차단되어 있습니다'로 보이면 위의 '새 창으로 열기'를 눌러 주세요.</small></div>`
       : `<div class="sl-wait"><div><b>${esc(p.title)}</b><span>선생님이 자료를 보냈어요</span>
         <a class="btn pri sl-open" data-open href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">자료 열기 ↗</a>
         <small>다 보고 나면 이 화면으로 돌아와 주세요</small></div></div>`;
     el.querySelectorAll("[data-open]").forEach(a => a.addEventListener("click", () => { SL.linkOpen = true; }));
+    if (p.kind === "deck") { SL.deckAt = ""; el.querySelector("#slFrame")?.addEventListener("load", () => { SL.deckAt = ""; syncDeck(); }); el.querySelector(".sl-hint")?.remove(); }
     return;
   }
   if (S.mode === "buzzer" && S.buzzer) return renderBuzzer(el, S.buzzer);
