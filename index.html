@@ -247,7 +247,23 @@ body.wide main.wrap{max-width:none;padding-top:14px}
 .deckctl .sl-nav{flex-wrap:wrap}
 .deckthumb{position:absolute;inset:0;overflow:hidden;background:#fff;pointer-events:none}
 .deckthumb iframe{position:absolute;left:0;top:0;width:100%;height:calc(100% + 58px);border:0;pointer-events:none}
+.wlist{display:grid;gap:8px}
+.witem{display:grid;gap:4px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:inherit;color:inherit}
+.witem:hover{border-color:var(--soft)}
+.witem .wh{display:flex;justify-content:space-between;gap:8px}.witem .wh small{color:var(--soft);white-space:nowrap}
+.witem .wt{font-size:14px;color:var(--soft);line-height:1.5}
+.wread{white-space:pre-wrap;font-size:20px;line-height:1.8;max-height:55vh;overflow:auto;background:var(--chip);border-radius:14px;padding:18px 20px}
+.alldone{display:grid;justify-items:center;gap:6px;text-align:center}.alldone b{font-size:52px;line-height:1}
 /* ---------- 실시간 수업: 학생 ---------- */
+.sl-write{flex:1;min-height:0;width:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.sl-write small{color:var(--soft);font-weight:700}
+.sl-write h2{font-size:clamp(20px,2.6vw,28px);line-height:1.4}
+.sl-write textarea{flex:1;min-height:220px;width:100%;resize:none;border:2px solid var(--line);border-radius:16px;padding:16px 18px;font:inherit;font-size:18px;line-height:1.8;background:var(--card);color:var(--ink)}
+.sl-write textarea:focus{outline:none;border-color:var(--navyInk)}
+.sw-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sw-foot #wCnt{font-weight:700;font-variant-numeric:tabular-nums}.sw-foot #wCnt.short{color:var(--rust)}
+.sw-foot .sq-msg{flex:1;font-size:15px;text-align:left;min-height:0}
+.sw-foot .btn{min-width:150px}
 .bz{flex:1;display:grid;place-items:center;align-content:center;gap:18px;text-align:center;user-select:none;-webkit-user-select:none}
 .bz-msg{margin:0;font-size:clamp(20px,3vw,28px);font-weight:800}
 .bz-sub{margin:0;color:var(--soft);min-height:1.4em}
@@ -732,7 +748,7 @@ const api = DEMO ? demoApi() : await firebaseApi();
 
 
 clearTimeout(window.__bootTimer);
-const APP_VERSION = "12.08-1";
+const APP_VERSION = "12.08-2";
 
 // ---------------------------------------------------------------- 도우미
 const $ = s => document.querySelector(s);
@@ -1521,7 +1537,7 @@ async function liveTeacherMount() {
 async function subscribeClass(cls) {
   TL.unsub.forEach(f => { try { f(); } catch {} });
   stopBots();
-  Object.assign(TL, { cls, sess: null, buzz: {}, studs: {}, answers: {}, boards: {}, logs: {}, results: {}, quizlog: {}, unsub: [], panelKey: "", pickedSet: new Set() });
+  Object.assign(TL, { cls, sess: null, buzz: {}, writes: {}, writelog: {}, doneShown: "", studs: {}, answers: {}, boards: {}, logs: {}, results: {}, quizlog: {}, unsub: [], panelKey: "", pickedSet: new Set() });
   const [g, c] = cls.split("-").map(Number);
   try { [TL.roster, TL.lessons] = await Promise.all([api.listStudents(g, c), api.allLessons(g)]); } catch (e) { TL.roster = []; TL.lessons = []; toast(errMsg(e)); }
   const base = `live/${cls}/`;
@@ -1534,12 +1550,14 @@ async function subscribeClass(cls) {
   on("results", v => { TL.results = v; });
   on("quizlog", v => { TL.quizlog = v; });
   on("buzz", v => { TL.buzz = v; paint(); });
+  on("writes", v => { TL.writes = v; paint(); });
+  on("writelog", v => { TL.writelog = v; });
 }
 
 let paintQ = false;
 function paint() {
   if (paintQ) return; paintQ = true;
-  requestAnimationFrame(() => { paintQ = false; if (TL.mounted && TL.sess) { renderStats(); renderGrid(); renderPanel(); renderBoardGallery(); } });
+  requestAnimationFrame(() => { paintQ = false; if (TL.sess) checkAllDone(); if (TL.mounted && TL.sess) { renderStats(); renderGrid(); renderPanel(); renderBoardGallery(); } });
 }
 
 const sessPath = k => `live/${TL.cls}/session` + (k ? "/" + k : "");
@@ -1577,7 +1595,7 @@ function renderTeacher() {
         <div id="lvGrid" class="lv-grid"></div>
       </section>
       <aside class="lv-right" aria-label="수업 도구">
-        <div class="lv-tools" role="tablist">${[["push", "화면 보내기"], ["quiz", "퀴즈"], ["buzzer", "퀴즈 부저"], ["board", "화이트보드"], ["signal", "신호등"], ["pick", "뽑기"], ["timer", "타이머"], ["hide", "화면 가리기"], ["log", "기록"]]
+        <div class="lv-tools" role="tablist">${[["push", "화면 보내기"], ["quiz", "퀴즈"], ["buzzer", "퀴즈 부저"], ["write", "글쓰기"], ["board", "화이트보드"], ["signal", "신호등"], ["pick", "뽑기"], ["timer", "타이머"], ["hide", "화면 가리기"], ["log", "기록"]]
           .map(([k, v]) => `<button class="lv-tool" type="button" role="tab" data-tool="${k}" aria-selected="${TL.tool === k}">${v}<i data-dot="${k}"></i></button>`).join("")}</div>
         <div class="lv-panel" id="lvPanel"></div>
       </aside>
@@ -1671,7 +1689,9 @@ function compileRecord(endAt) {
   });
   const quizzes = qids.map(q => { const r = TL.results[q] || {}, v = Object.values(r);
     return { q: TL.quizlog[q].q, type: TL.quizlog[q].type, answer: TL.quizlog[q].answer, n: v.length, correct: v.filter(Boolean).length }; });
-  return { cls: TL.cls, startedAt: TL.sess.startedAt, endedAt: endAt, rows, quizzes, absent };
+  const writes = Object.keys(TL.writelog || {}).sort().map(w => ({ prompt: TL.writelog[w].prompt,
+    entries: Object.entries(TL.writes?.[w] || {}).map(([u, v]) => ({ num: v.num || 0, name: v.name || "", text: v.text || "" })).sort((a, b) => a.num - b.num) }));
+  return { cls: TL.cls, startedAt: TL.sess.startedAt, endedAt: endAt, rows, quizzes, absent, writes };
 }
 
 function showRecord(r) {
@@ -1682,9 +1702,15 @@ function showRecord(r) {
     ${(r.absent || []).length ? `<p>결석 ${r.absent.length}명: ${r.absent.map(x => `${x.num}번 ${esc(x.name)}`).join(", ")}</p>` : ""}
     <div style="max-height:52vh;overflow:auto"><table class="tbl"><thead><tr><th>번호</th><th>이름</th><th class="num">이탈</th><th class="num">이탈 시간</th><th class="num">퀴즈</th></tr></thead><tbody>
     ${(r.rows || []).map(x => `<tr><td>${x.num}번</td><td>${esc(x.name) || "—"}</td><td class="num" style="${x.away ? "color:var(--rust);font-weight:700" : ""}">${x.away}회</td><td class="num">${fmt(x.awaySec)}</td><td class="num">${x.total ? `${x.correct}/${x.total}` : "—"}</td></tr>`).join("")}</tbody></table>
+    ${(r.writes || []).length ? `<h3 style="font-size:17px;margin:16px 0 6px">글쓰기</h3>${r.writes.map((w, i) => `<p style="margin:4px 0">${i + 1}. ${esc(w.prompt)} <small>(${(w.entries || []).length}명 제출)</small> <button class="btn sm ghost" type="button" data-wcp="${i}">글 모두 복사</button></p>`).join("")}` : ""}
     ${(r.quizzes || []).length ? `<h3 style="font-size:17px;margin:16px 0 6px">퀴즈</h3>${r.quizzes.map((q, i) => `<p style="margin:4px 0">${i + 1}. ${esc(q.q)} <small>(정답 ${esc(q.answer)} · ${q.correct}/${q.n}명)</small></p>`).join("")}` : ""}</div>
     <div class="factions"><button class="btn ghost" type="button" data-close>닫기</button><button class="btn pri" type="button" id="cp">표 복사</button></div>`, true);
   m.querySelector("#cp").addEventListener("click", async () => { try { await navigator.clipboard.writeText(tsv); toast("복사했어요. 엑셀에 붙여 넣으세요."); } catch { toast("복사가 막혔어요."); } });
+  m.querySelectorAll("[data-wcp]").forEach(b => b.addEventListener("click", () => copyWrites(r.writes[+b.dataset.wcp].prompt, r.writes[+b.dataset.wcp].entries)));
+}
+async function copyWrites(prompt, entries) {
+  const txt = `[${prompt}]\n\n` + (entries || []).map(e => `${e.num}번 ${e.name}\n${e.text}`).join("\n\n----------\n\n");
+  try { await navigator.clipboard.writeText(txt); toast(`${(entries || []).length}명의 글을 복사했어요. 한글이나 워드에 붙여 넣으세요.`); } catch { toast("복사가 막혔어요."); }
 }
 
 function renderStats() {
@@ -1693,7 +1719,7 @@ function renderStats() {
   const n = k => st.filter(x => x === k).length;
   const online = ps.filter(p => p.online).length, absentN = ps.filter(p => p.absent).length;
   const S = TL.sess;
-  const modeTxt = { wait: "대기 화면", push: `화면 보내는 중 · ${esc(S.push?.title || "")}`, quiz: "퀴즈 진행 중", buzzer: "퀴즈 부저", board: S.board?.size ? `모둠 화이트보드 (${S.board.size}명씩)` : "개인 화이트보드" }[S.mode] || "대기 화면";
+  const modeTxt = { wait: "대기 화면", push: `화면 보내는 중 · ${esc(S.push?.title || "")}`, quiz: "퀴즈 진행 중", buzzer: "퀴즈 부저", write: S.write?.closed ? "글쓰기 (마감)" : "글쓰기", board: S.board?.size ? `모둠 화이트보드 (${S.board.size}명씩)` : "개인 화이트보드" }[S.mode] || "대기 화면";
   $("#lvMode").innerHTML = `지금 학생 화면: <b>${modeTxt}</b>${S.hide?.on ? " · <b style='color:var(--rust)'>화면 가림</b>" : ""}`;
   el.innerHTML = `<span class="st"><b>${online}</b>/${(ps.length - absentN) || online}명 접속</span>${absentN ? `<span class="st">결석 <b>${absentN}</b></span>` : ""}
     <span class="st away"><b>${n("away")}</b>다른 화면</span><span class="st split"><b>${n("split")}</b>분할 의심</span>
@@ -1739,6 +1765,7 @@ function renderGrid() {
   el.innerHTML = n ? ps.map(p => {
     const st = p.absent ? "absent" : stOf(p), a = ans[p.uid];
     let qb = "";
+    if (S.mode === "write" && S.write && !p.absent) { const w = TL.writes?.[S.write.id]?.[p.uid]; qb = w ? `<em class="qb sub">제출 ${String(w.text || "").length}자</em>` : `<em class="qb">미제출</em>`; }
     if (S.mode === "buzzer" && S.buzzer && !p.absent) { const r = buzzRank(TL.buzz?.[S.buzzer.id]).findIndex(x => x.uid === p.uid); if (r >= 0) qb = `<em class="qb ${r === 0 ? "bz1" : "sub"}">🔔 ${r + 1}등</em>`; }
     if (q && !p.absent) qb = a == null ? `<em class="qb">미제출</em>` : q.reveal ? (isRight(q, a.a) ? `<em class="qb ok">○ 정답</em>` : `<em class="qb no">✕ 오답</em>`) : `<em class="qb sub">제출</em>`;
     const since = (st === "away" || st === "split") && p.t ? ` ${mmss(rt.now() - p.t)}` : "";
@@ -1798,12 +1825,13 @@ function renderPanel() {
   const key = TL.tool + "|" + JSON.stringify({ push: TL.tool === "push" ? [S.mode, S.push] : 0, quiz: TL.tool === "quiz" ? [S.mode, S.quiz, TL.tool === "quiz" ? TL.answers[S.quiz?.id] : 0] : 0,
     board: TL.tool === "board" ? [S.mode, S.board?.on, S.board?.size] : 0, signal: TL.tool === "signal" ? [S.signal, Object.values(TL.studs).map(s => s.light)] : 0,
     buzzer: TL.tool === "buzzer" ? [S.mode, S.buzzer, S.buzzer && rt.now() >= S.buzzer.openAt, TL.buzz?.[S.buzzer?.id]] : 0,
+    write: TL.tool === "write" ? [S.mode, S.write, Object.entries(TL.writes?.[S.write?.id] || {}).map(([u, v]) => u + (v.at || 0))] : 0,
     pick: TL.tool === "pick" ? S.picked : 0, timer: TL.tool === "timer" ? S.timer : 0, hide: TL.tool === "hide" ? S.hide : 0, log: TL.tool === "log" ? Object.keys(TL.logs).length : 0 });
   if (key === TL.panelKey) return;
   // 입력 중인 칸이 있으면 덮어쓰지 않음
   if (el.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && TL.panelKey.split("|")[0] === TL.tool) return;
   TL.panelKey = key;
-  ({ push: pPush, quiz: pQuiz, buzzer: pBuzzer, board: pBoard, signal: pSignal, pick: pPick, timer: pTimer, hide: pHide, log: pLog }[TL.tool])(el, S);
+  ({ push: pPush, quiz: pQuiz, buzzer: pBuzzer, write: pWrite, board: pBoard, signal: pSignal, pick: pPick, timer: pTimer, hide: pHide, log: pLog }[TL.tool])(el, S);
 }
 
 function pPush(el, S) {
@@ -1813,7 +1841,8 @@ function pPush(el, S) {
       ${cur.kind === "deck" ? `<div class="deckctl">
         <button class="btn pri" type="button" id="dPresent">${presenterOpen() ? "발표 창으로 가기" : "발표 창 열기 (전자칠판용)"}</button>
         <span class="sl-nav"><button class="btn sm ghost" type="button" id="dPrev" aria-label="이전 장">◀ 이전 장</button><b>${cur.slide || 1}장${cur.step ? ` · ${cur.step}단계` : ""}</b><button class="btn sm pri" type="button" id="dStep" aria-label="다음 단계">다음 ▶</button><button class="btn sm ghost" type="button" id="dNext" aria-label="다음 장">다음 장 ▶▶</button></span>
-        <label class="rad"><input type="checkbox" id="dLock" ${cur.lock !== false ? "checked" : ""}> 학생이 혼자 넘기지 못하게 하기</label>
+        <div class="seg" role="radiogroup" aria-label="학생 화면" style="max-width:420px"><button type="button" role="radio" data-ctl="watch" aria-selected="${deckCtl(cur) === "watch"}">내 화면 따라보기</button><button type="button" role="radio" data-ctl="free" aria-selected="${deckCtl(cur) === "free"}">자유롭게 넘기기</button></div>
+        <small class="none" style="color:var(--soft)">${deckCtl(cur) === "watch" ? "학생은 선생님 화면을 그대로 보기만 해요. 넘기기·빈칸·버튼을 누를 수 없어요." : "학생이 직접 넘기고 빈칸·실험·퀴즈를 해 볼 수 있어요. 선생님이 넘겨도 학생 화면은 따라오지 않아요."}</small>
         <small class="none" style="color:var(--soft)">${presenterOpen() ? "발표 창에서 넘기면 학생 화면이 따라와요." : "발표 창을 전자칠판에 띄우고 평소처럼 넘기면 학생 화면이 따라와요."}</small></div>` : ""}
       ${cur.kind === "slide" ? `<span class="sl-nav"><button class="btn sm ghost" type="button" id="sPrev" aria-label="이전 슬라이드">◀</button><b>${cur.slide || 1}쪽</b><button class="btn sm ghost" type="button" id="sNext" aria-label="다음 슬라이드">▶</button></span>` : ""}
       ${cur.kind !== "deck" && /\.html?($|[?#])/i.test(cur.url) ? `<p class="note" style="margin:0;flex:1 1 100%">이 자료는 이 사이트에 올린 HTML 슬라이드가 아니라서 '발표 창'을 쓸 수 없어요.<br>보낸 주소: <code>${esc(cur.url)}</code><br>슬라이드 링크가 <code>${esc(location.origin + location.pathname.replace(/[^/]*$/, ""))}…html</code> 로 시작하는지 확인해 주세요.</p>` : ""}
@@ -1840,7 +1869,7 @@ function pPush(el, S) {
   el.querySelector("#dPrev")?.addEventListener("click", () => drive(d => d.go(Math.max(0, (cur.slide || 1) - 2)), () => ({ "push/slide": Math.max(1, (cur.slide || 1) - 1), "push/step": 0 })));
   el.querySelector("#dNext")?.addEventListener("click", () => drive(d => d.go((cur.slide || 1)), () => ({ "push/slide": (cur.slide || 1) + 1, "push/step": 0 })));
   el.querySelector("#dStep")?.addEventListener("click", () => drive(d => d.next(), () => ({ "push/step": (cur.step || 0) + 1 })));
-  el.querySelector("#dLock")?.addEventListener("change", e => setSess({ "push/lock": e.target.checked }));
+  el.querySelectorAll("[data-ctl]").forEach(b => b.addEventListener("click", () => setSess({ "push/ctl": b.dataset.ctl })));
   el.querySelector("#dPresent")?.addEventListener("click", () => openPresenter(cur));
   el.querySelector("#sPrev")?.addEventListener("click", () => setSess({ "push/slide": Math.max(1, (cur.slide || 1) - 1) }));
   el.querySelector("#sNext")?.addEventListener("click", () => setSess({ "push/slide": (cur.slide || 1) + 1 }));
@@ -1856,8 +1885,24 @@ function deckState(win) {
     const list = [...new Set([...s.querySelectorAll("[data-step],[data-fill]")].map(e => +(e.dataset.step || e.dataset.fill)))].sort((a, b) => a - b);
     const shown = [...s.querySelectorAll("[data-step].shown")].map(e => +e.dataset.step);
     const max = shown.length ? Math.max(...shown) : 0;
-    return { slide: idx + 1, step: list.filter(v => v <= max).length };
+    const fills = [...doc.querySelectorAll("#stage .blank")].map((b, i) => b.classList.contains("filled") ? i : -1).filter(i => i >= 0).join(",");
+    return { slide: idx + 1, step: list.filter(v => v <= max).length, fills };
   } catch { return null; }
+}
+const deckCtl = p => p.ctl || (p.lock === false ? "free" : "watch");
+const ACT_SEL = "#stage button, #stage .blank";
+function wirePresenterClicks(w) {
+  try {
+    if (w.__garimActs) return; w.__garimActs = true;
+    w.document.addEventListener("click", e => {
+      const t = e.target.closest(ACT_SEL); if (!t || t.classList.contains("blank")) return; // 빈칸은 상태로 맞춤
+      const i = [...w.document.querySelectorAll(ACT_SEL)].indexOf(t); if (i < 0) return;
+      const p = TL.sess?.push; if (!p || p.kind !== "deck") return;
+      const n = (TL.actN = (TL.actN || 0) + 1) + rt.now();
+      const acts = [...(p.acts || []), { n, i }].slice(-6);
+      setSess({ "push/acts": acts });
+    }, true);
+  } catch {}
 }
 const presenterOpen = () => { try { return !!TL.presentWin && !TL.presentWin.closed; } catch { return false; } };
 const presenterDeck = () => { try { return presenterOpen() ? TL.presentWin.__deck || null : null; } catch { return null; } };
@@ -1866,7 +1911,7 @@ function openPresenter(cur) {
   const w = window.open(cur.url, "garim-present", "popup=yes,width=1280,height=760");
   if (!w) return toast("팝업이 막혔어요. 주소창 오른쪽의 팝업 차단 아이콘에서 이 사이트를 허용해 주세요.");
   TL.presentWin = w; TL.presentUrl = cur.url;
-  w.addEventListener("load", () => { try { const d = w.__deck; if (d) { d.go(Math.max(0, (cur.slide || 1) - 1)); for (let k = 0; k < (cur.step || 0); k++) d.next(); } } catch {} });
+  w.addEventListener("load", () => { try { const d = w.__deck; if (d) { d.go(Math.max(0, (cur.slide || 1) - 1)); for (let k = 0; k < (cur.step || 0); k++) d.next(); } } catch {} wirePresenterClicks(w); });
   clearInterval(TL.presentIv);
   TL.presentIv = setInterval(() => pollPresenter(false), 250);
   TL.panelKey = ""; renderPanel();
@@ -1876,8 +1921,9 @@ function pollPresenter(now) {
   if (!presenterOpen()) { if (TL.presentWin) { TL.presentWin = null; clearInterval(TL.presentIv); TL.panelKey = ""; renderPanel(); } return; }
   const S = TL.sess, p = S?.push;
   if (!S || S.mode !== "push" || !p || p.kind !== "deck") return;
+  wirePresenterClicks(TL.presentWin);
   const st = deckState(TL.presentWin); if (!st) return;
-  if (st.slide !== (p.slide || 1) || st.step !== (p.step || 0)) setSess({ "push/slide": st.slide, "push/step": st.step });
+  if (st.slide !== (p.slide || 1) || st.step !== (p.step || 0) || st.fills !== (p.fills || "")) setSess({ "push/slide": st.slide, "push/step": st.step, "push/fills": st.fills });
 }
 
 function sendPush(kind, url, title) {
@@ -1885,7 +1931,7 @@ function sendPush(kind, url, title) {
   const view = $("#pV")?.value || "auto";
   if (isClaudePage(url)) return toast("Claude 페이지 주소는 학생이 열 수 없어요. HTML 파일로 GitHub에 올린 주소를 써 주세요.");
   const k = isDeck(url) ? "deck" : /docs\.google\.com\/presentation/.test(url) ? "slide" : "link";
-  setSess({ mode: "push", push: { kind: k, url, title, slide: 1, step: 0, lock: true, view, at: rt.now() } });
+  setSess({ mode: "push", push: { kind: k, url, title, slide: 1, step: 0, ctl: "watch", fills: "", acts: null, view, at: rt.now() } });
   if (k === "deck" && presenterOpen() && TL.presentUrl !== url) { try { TL.presentWin.location.href = url; TL.presentUrl = url; } catch {} }
   toast("학생 화면에 보냈어요.");
 }
@@ -1981,6 +2027,77 @@ function pBuzzer(el, S) {
   if (!open) setTimeout(() => { TL.panelKey = ""; renderPanel(); }, bz.openAt - rt.now() + 40);
 }
 
+// ---------------------------------------------------------------- 글쓰기
+function pWrite(el, S) {
+  const w = S.mode === "write" ? S.write : null;
+  if (!w) {
+    el.innerHTML = `<form id="wf" class="form" novalidate>
+      <label class="fld full">글쓰기 주제·질문<textarea name="prompt" style="min-height:110px" placeholder="예) 지구 내부를 직접 조사하기 어려운 까닭을 두 가지 이상 써 보세요."></textarea></label>
+      <label class="fld">최소 글자 수 (선택)<input name="min" type="number" min="0" step="10" placeholder="예: 100"></label>
+      <div class="factions"><button class="btn pri" type="submit">학생에게 보내기</button></div></form>
+      <p class="note" style="margin:12px 0 0">학생 화면에 큰 글쓰기 칸이 떠요. 쓰던 글은 학생 태블릿에 저절로 저장되고, 마감 전까지는 고쳐서 다시 낼 수 있어요.</p>`;
+    el.querySelector("#wf").addEventListener("submit", async e => {
+      e.preventDefault();
+      const f = new FormData(e.target), prompt = String(f.get("prompt") || "").trim(), min = Math.max(0, +f.get("min") || 0);
+      if (!prompt) return toast("글쓰기 주제를 적어 주세요.");
+      const id = "w" + Date.now().toString(36);
+      try { await rt.set(`live/${TL.cls}/writelog/${id}`, { prompt, min, at: rt.now() }); await setSess({ mode: "write", write: { id, prompt, min, closed: false } }); toast("글쓰기를 보냈어요."); }
+      catch (x) { toast(errMsg(x)); }
+    });
+    return;
+  }
+  const map = TL.writes?.[w.id] || {};
+  const list = Object.entries(map).map(([uid, v]) => ({ uid, ...v })).sort((a, b) => (a.num || 0) - (b.num || 0));
+  const online = people().filter(p => p.online && !p.absent);
+  const missing = online.filter(p => !map[p.uid]);
+  el.innerHTML = `<div class="lv-now"><span><small>글쓰기 · 제출 ${list.length}/${online.length}명${w.min ? ` · 최소 ${w.min}자` : ""}</small><b>${esc(w.prompt)}</b></span>
+      ${w.closed ? `<button class="btn sm ghost" type="button" id="wOpen">다시 열기</button>` : `<button class="btn sm pri" type="button" id="wClose">제출 마감</button>`}
+      <button class="btn sm ghost" type="button" id="wCopy" ${list.length ? "" : "disabled"}>글 모두 복사</button>
+      <button class="btn sm ghost" type="button" id="wEnd">글쓰기 끝내기</button></div>
+    ${missing.length && !w.closed ? `<p class="none" style="color:var(--soft);margin:0 0 10px">아직 안 낸 학생: ${missing.map(p => `${p.num}번`).join(", ")}</p>` : ""}
+    <div class="wlist">${list.length ? list.map((v, i) => `<button type="button" class="witem" data-wi="${i}"><span class="wh"><b>${v.num || "?"}번 ${esc(v.name || "")}</b><small>${String(v.text || "").length}자 · ${hhmm(v.at || 0)}</small></span><span class="wt">${esc(String(v.text || "").slice(0, 140))}${String(v.text || "").length > 140 ? "…" : ""}</span></button>`).join("")
+      : `<div class="empty">아직 제출한 글이 없어요.</div>`}</div>`;
+  el.querySelector("#wClose")?.addEventListener("click", () => setSess({ "write/closed": true }));
+  el.querySelector("#wOpen")?.addEventListener("click", () => setSess({ "write/closed": false }));
+  el.querySelector("#wEnd").addEventListener("click", () => setSess({ mode: "wait", write: null }));
+  el.querySelector("#wCopy").addEventListener("click", () => copyWrites(w.prompt, list));
+  el.querySelectorAll("[data-wi]").forEach(b => b.addEventListener("click", () => readWrite(w, list, +b.dataset.wi)));
+}
+function readWrite(w, list, i) {
+  const v = list[i]; if (!v) return;
+  const m = openModal(`<h3>${v.num || "?"}번 ${esc(v.name || "")} <small style="font-size:14px;color:var(--soft);font-weight:500">${String(v.text || "").length}자 · ${hhmm(v.at || 0)}</small></h3>
+    <p style="font-size:14px">${esc(w.prompt)}</p>
+    <div class="wread">${esc(v.text || "")}</div>
+    <div class="factions"><button class="btn ghost" type="button" id="wPrev" ${i ? "" : "disabled"}>◀ 앞 학생</button><button class="btn ghost" type="button" id="wNext" ${i < list.length - 1 ? "" : "disabled"}>다음 학생 ▶</button><button class="btn pri" type="button" data-close>닫기</button></div>`, true);
+  m.querySelector("#wPrev").addEventListener("click", () => readWrite(w, list, i - 1));
+  m.querySelector("#wNext").addEventListener("click", () => readWrite(w, list, i + 1));
+}
+
+// ---------------------------------------------------------------- 모두 응답하면 알림
+function checkAllDone() {
+  const S = TL.sess; if (!S) return;
+  const online = people().filter(p => p.online && !p.absent); if (!online.length) return;
+  let key = "", label = "", action = null;
+  if (S.mode === "quiz" && S.quiz && !S.quiz.reveal) {
+    const a = TL.answers[S.quiz.id] || {};
+    if (online.every(p => a[p.uid])) { key = "q" + S.quiz.id; label = "퀴즈"; action = ["정답 공개", () => revealQuiz(S.quiz)]; }
+  } else if (S.mode === "write" && S.write && !S.write.closed) {
+    const a = TL.writes?.[S.write.id] || {};
+    if (online.every(p => a[p.uid])) { key = "w" + S.write.id; label = "글쓰기"; action = ["제출 마감하고 글 보기", () => { setSess({ "write/closed": true }); TL.tool = "write"; TL.panelKey = ""; renderTeacher(); }]; }
+  } else if (S.mode === "buzzer" && S.buzzer) {
+    const a = TL.buzz?.[S.buzzer.id] || {};
+    if (online.every(p => a[p.uid])) { key = "b" + S.buzzer.id; label = "퀴즈 부저"; }
+  }
+  if (!key && S.signal && online.every(p => TL.studs[p.uid]?.light)) { key = "s" + (S.signalRound || 0); label = "신호등"; }
+  if (!key || TL.doneShown === key) return;
+  TL.doneShown = key;
+  const msg = `모든 학생이 ${label}에 응답했어요! (${online.length}/${online.length}명)`;
+  if (!$("#modal").hidden || !TL.mounted) { toast("🎉 " + msg); return; }
+  const m = openModal(`<div class="alldone"><b>🎉</b><h3>${esc(msg)}</h3></div>
+    <div class="factions">${action ? `<button class="btn pri" type="button" id="adGo">${esc(action[0])}</button>` : ""}<button class="btn ghost" type="button" data-close>닫기</button></div>`);
+  m.querySelector("#adGo")?.addEventListener("click", () => { closeModal(); action[1](); });
+}
+
 function pBoard(el, S) {
   if (S.mode === "board" && S.board?.on) {
     el.innerHTML = `<div class="lv-now"><span><small>화이트보드 진행 중</small><b>${S.board.size ? `모둠 (${S.board.size}명씩)` : "개인"}</b></span>
@@ -2011,7 +2128,7 @@ function pSignal(el, S) {
     <button class="btn sm ${S.signal ? "ghost" : "pri"}" type="button" id="sgT">${S.signal ? "끄기" : "켜기"}</button><button class="btn sm ghost" type="button" id="sgR">모두 초기화</button></div>
     <div class="lights"><span class="g"><b>${c("g")}</b>${LIGHT.g}</span><span class="y"><b>${c("y")}</b>${LIGHT.y}</span><span class="r"><b>${c("r")}</b>${LIGHT.r}</span><span><b>${ls.length - c("g") - c("y") - c("r")}</b>아직 안 누름</span></div>`;
   el.querySelector("#sgT").addEventListener("click", () => setSess({ signal: !S.signal }));
-  el.querySelector("#sgR").addEventListener("click", () => { const up = {}; Object.keys(TL.studs).forEach(u => up[`${u}/light`] = null); rt.update(`live/${TL.cls}/students`, up); });
+  el.querySelector("#sgR").addEventListener("click", () => { const up = {}; Object.keys(TL.studs).forEach(u => up[`${u}/light`] = null); rt.update(`live/${TL.cls}/students`, up); setSess({ signalRound: rt.now() }); });
 }
 
 function pPick(el, S) {
@@ -2088,6 +2205,11 @@ function startBots() {
         else if (q.type === "mc") a = right && rnd() < 0.7 ? right : String(1 + Math.floor(rnd() * q.choices.length));
         else a = right && rnd() < 0.65 ? right.split(",")[0].trim() : ["모르겠어요", "암페어", "옴"][Math.floor(rnd() * 3)];
         rt.set(`${base}answers/${q.id}/${id}`, { a, at: now() });
+      }
+      if (S.mode === "write" && S.write && !S.write.closed && !TL.writes?.[S.write.id]?.[id] && rnd() < 0.2) {
+        const lines = ["지구 속은 너무 깊어서 직접 들어갈 수 없어요. 그래서 지진파를 이용해 간접적으로 조사해요.", "가장 깊이 판 구멍도 12km 정도라서 지구 반지름에 비하면 아주 얕아요.", "온도와 압력이 너무 높아서 사람이 들어갈 수 없기 때문이에요. 그래서 지진파를 분석해요."];
+        const t = lines[i % 3] + (rnd() < 0.5 ? " 화산 분출물도 깊은 곳의 물질은 아니라서 한계가 있어요." : "");
+        rt.set(`${base}writes/${S.write.id}/${id}`, { text: t, num: i + 1, name: b.name, at: now() });
       }
       if (S.mode === "buzzer" && S.buzzer && rt.now() >= S.buzzer.openAt && !TL.buzz?.[S.buzzer.id]?.[id] && rnd() < 0.2)
         { const t = Math.max(S.buzzer.openAt + 150, now() - Math.floor(rnd() * 1200)); rt.set(`${base}buzz/${S.buzzer.id}/${id}`, { at: t, ct: t }); }
@@ -2185,8 +2307,9 @@ function renderStudentLive() {
   }
   root.hidden = false; document.body.classList.add("in-live");
   renderTop();
-  const pushKey = S.mode === "push" && S.push ? (S.push.kind === "deck" ? { ...S.push, slide: 0, step: 0 } : S.push) : 0;
-  const key = JSON.stringify([S.mode, S.mode === "buzzer" ? S.buzzer?.id : 0, pushKey, S.mode === "quiz" ? S.quiz : 0, S.mode === "board" ? [S.board?.size, S.board?.groups?.[me.uid]] : 0]);
+  const pushKey = S.mode === "push" && S.push ? (S.push.kind === "deck" ? { url: S.push.url, title: S.push.title, at: S.push.at, kind: "deck" } : S.push) : 0;
+  const writeKey = S.mode === "write" && S.write ? [S.write.id, !!S.write.closed] : 0;
+  const key = JSON.stringify([S.mode, S.mode === "buzzer" ? S.buzzer?.id : 0, pushKey, writeKey, S.mode === "quiz" ? S.quiz : 0, S.mode === "board" ? [S.board?.size, S.board?.groups?.[me.uid]] : 0]);
   if (key !== SL.mainKey) { SL.mainKey = key; renderMain(); }
   syncDeck();
   $("#slHide").innerHTML = S.hide?.on ? `<div class="sl-hide"><div><b>${esc(S.hide.msg)}</b><span>잠시 화면을 가렸어요</span></div></div>` : "";
@@ -2210,20 +2333,24 @@ function renderTop() {
 }
 
 // 선생님이 넘긴 장·단계를 학생 화면의 HTML 슬라이드에 적용 (같은 사이트 파일이라 직접 조종 가능)
-function lockDeck(win, on) {
+function lockDeck(win, mode) {
   try {
     const doc = win.document;
-    win.__garimLock = on;
-    if (!win.__garimLockWired) {
-      win.__garimLockWired = true;
-      // 넘기기(화면 클릭, 화살표·스페이스 키, 아래 막대)만 막고 빈칸·버튼·실험은 그대로
-      doc.addEventListener("click", e => { if (win.__garimLock && !e.target.closest("button:not(.bbtn),.blank,.interactive,a,input,.opt,.gb")) { e.stopPropagation(); e.preventDefault(); } }, true);
-      win.addEventListener("keydown", e => { if (win.__garimLock && ["ArrowRight", "ArrowLeft", " ", "PageDown", "PageUp", "Enter", "t", "T"].includes(e.key)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    win.__garimMode = mode;
+    if (!win.__garimWired) {
+      win.__garimWired = true;
+      // 따라보기: 화면 전체를 투명 막으로 덮어 누르기·넘기기를 모두 막음 (선생님 동작은 코드로 재현)
+      win.addEventListener("keydown", e => { if (win.__garimMode === "watch") { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
       const st = doc.createElement("style"); st.id = "garimLockCss"; doc.head.appendChild(st);
+      const sh = doc.createElement("div"); sh.id = "garimShield"; sh.setAttribute("aria-hidden", "true");
+      sh.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:none;cursor:default;background:transparent";
+      doc.body.appendChild(sh);
     }
-    if (win.__garimLockState !== on) {
-      win.__garimLockState = on;
-      doc.getElementById("garimLockCss").textContent = on ? "#bar{display:none!important}#viewport{bottom:0!important}" : "";
+    if (win.__garimLockState !== mode) {
+      win.__garimLockState = mode;
+      const watch = mode === "watch";
+      doc.getElementById("garimLockCss").textContent = watch ? "#bar,#toc,#tocClose{display:none!important}#viewport{bottom:0!important}" : "";
+      doc.getElementById("garimShield").style.display = watch ? "block" : "none";
       win.dispatchEvent(new Event("resize"));
     }
   } catch {}
@@ -2233,15 +2360,32 @@ function syncDeck(force) {
   const f = $("#slFrame"); let d = null, win = null;
   try { win = f?.contentWindow; d = win?.__deck; } catch {}
   if (!d) return; // 아직 로딩 중이면 load 때 다시 적용
-  lockDeck(win, p.lock !== false);
-  if (p.lock !== false) { const st = deckState(win); if (st && (st.slide !== (p.slide || 1) || st.step !== Math.min(p.step || 0, d.steps(st.slide - 1)))) SL.deckAt = ""; }
+  const mode = deckCtl(p);
+  lockDeck(win, mode);
+  const open = $("#slMain [data-open]"); if (open) open.hidden = mode === "watch";
+  if (mode === "free") { SL.deckAt = ""; return; } // 자유롭게 넘기기: 선생님 화면을 따라가지 않음
+  const st = deckState(win);
+  if (st && (st.slide !== (p.slide || 1) || st.step !== Math.min(p.step || 0, d.steps(st.slide - 1)))) SL.deckAt = "";
   const want = `${p.slide || 1}-${p.step || 0}`;
-  if (SL.deckAt === want && !force) return;
-  const i = Math.min(Math.max(0, (p.slide || 1) - 1), d.count - 1);
-  d.go(i);
-  const n = Math.min(p.step || 0, d.steps(i));
-  for (let k = 0; k < n; k++) d.next();
-  SL.deckAt = want;
+  if (SL.deckAt !== want || force) {
+    const i = Math.min(Math.max(0, (p.slide || 1) - 1), d.count - 1);
+    d.go(i);
+    const n = Math.min(p.step || 0, d.steps(i));
+    for (let k = 0; k < n; k++) d.next();
+    SL.deckAt = want;
+  }
+  // 선생님이 누른 버튼(실험·퀴즈 등) 재현
+  try {
+    const els = [...win.document.querySelectorAll(ACT_SEL)];
+    const last = SL.actSeen ?? null;
+    (p.acts || []).forEach(a => { if (last === null) return; if (a.n > last) els[a.i]?.click(); });
+    SL.actSeen = Math.max(last ?? 0, ...(p.acts || []).map(a => a.n), 0);
+  } catch {}
+  // 빈칸 상태 맞추기
+  try {
+    const want2 = new Set(String(p.fills || "").split(",").filter(Boolean).map(Number));
+    win.document.querySelectorAll("#stage .blank").forEach((b, i) => b.classList.toggle("filled", want2.has(i)));
+  } catch {}
 }
 
 async function renderMain() {
@@ -2258,10 +2402,11 @@ async function renderMain() {
         <a class="btn pri sl-open" data-open href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">자료 열기 ↗</a>
         <small>다 보고 나면 이 화면으로 돌아와 주세요</small></div></div>`;
     el.querySelectorAll("[data-open]").forEach(a => a.addEventListener("click", () => { SL.linkOpen = true; }));
-    if (p.kind === "deck") { SL.deckAt = ""; el.querySelector("#slFrame")?.addEventListener("load", () => { SL.deckAt = ""; syncDeck(); }); el.querySelector(".sl-hint")?.remove(); }
+    if (p.kind === "deck") { SL.deckAt = ""; SL.actSeen = null; el.querySelector("#slFrame")?.addEventListener("load", () => { SL.deckAt = ""; SL.actSeen = null; syncDeck(); }); el.querySelector(".sl-hint")?.remove(); }
     return;
   }
   if (S.mode === "buzzer" && S.buzzer) return renderBuzzer(el, S.buzzer);
+  if (S.mode === "write" && S.write) return renderWrite(el, S.write);
   if (S.mode === "quiz" && S.quiz) return renderQuiz(el, S.quiz);
   if (S.mode === "board" && S.board?.on) return renderBoard(el, S.board);
   const cur = D?.lessons?.find(l => l.seq === D.cur);
@@ -2297,6 +2442,35 @@ function renderBuzzer(el, bz) {
   SL.boardOff = rt.on(path, v => { all = v || {}; if (all[me.uid]) mine = all[me.uid]; draw(); });
   SL.bzTimer = setTimeout(draw, Math.max(0, bz.openAt - rt.now()) + 10);
   draw();
+}
+
+function renderWrite(el, w) {
+  const dk = `garim-write-${me.uid}-${w.id}`;
+  const mine = SL.writeMine?.[w.id];
+  const draft = store.get(dk) ?? mine?.text ?? "";
+  el.innerHTML = `<div class="sl-write"><small>글쓰기${w.min ? ` · ${w.min}자 이상` : ""}</small><h2>${esc(w.prompt)}</h2>
+    <textarea id="wTxt" placeholder="여기에 글을 써 주세요" ${w.closed ? "readonly" : ""}>${esc(draft)}</textarea>
+    <div class="sw-foot"><span id="wCnt"></span><span id="wMsg" class="sq-msg"></span>
+      <button class="btn pri" type="button" id="wSend" ${w.closed ? "disabled" : ""}>${w.closed ? "마감되었어요" : "제출하기"}</button></div></div>`;
+  const ta = el.querySelector("#wTxt"), cnt = el.querySelector("#wCnt"), msg = el.querySelector("#wMsg"), btn = el.querySelector("#wSend");
+  const sent = () => SL.writeMine?.[w.id]?.text;
+  const upd = () => {
+    const n = ta.value.length; cnt.textContent = `${n}자${w.min ? ` / ${w.min}자` : ""}`; cnt.className = w.min && n < w.min ? "short" : "";
+    if (w.closed) { msg.textContent = sent() != null ? "제출한 글이 선생님께 전달됐어요." : "글쓰기가 마감되었어요."; msg.className = "sq-msg"; return; }
+    if (sent() != null) { msg.textContent = sent() === ta.value ? "제출했어요 ✓ 마감 전까지 고쳐서 다시 낼 수 있어요." : "고친 내용은 '다시 제출하기'를 눌러야 전달돼요."; msg.className = sent() === ta.value ? "sq-msg ok" : "sq-msg"; btn.textContent = "다시 제출하기"; }
+  };
+  ta.addEventListener("input", () => { store.set(dk, ta.value); upd(); });
+  btn.addEventListener("click", async () => {
+    const text = ta.value.trim();
+    if (!text) return toast("글을 먼저 써 주세요.");
+    if (w.min && text.length < w.min) return toast(`${w.min}자 이상 써 주세요. 지금 ${text.length}자예요.`);
+    btn.disabled = true;
+    try { await rt.set(`live/${SL.cls}/writes/${w.id}/${me.uid}`, { text, num: me.num, name: me.name || "", at: rt.now() }); SL.writeMine = { ...(SL.writeMine || {}), [w.id]: { text } }; ta.value = text; store.set(dk, text); toast("제출했어요!"); }
+    catch (x) { toast(errMsg(x)); }
+    btn.disabled = false; upd();
+  });
+  if (mine === undefined) rt.get(`live/${SL.cls}/writes/${w.id}/${me.uid}`).then(v => { SL.writeMine = { ...(SL.writeMine || {}), [w.id]: v ? { text: v.text } : null }; if (v && !store.get(dk)) ta.value = v.text; upd(); }).catch(() => {});
+  upd();
 }
 
 async function renderQuiz(el, q) {
