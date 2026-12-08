@@ -236,11 +236,12 @@ body.wide main.wrap{max-width:none;padding-top:14px}
 .tile.absent{border:2px dashed var(--line);background:repeating-linear-gradient(135deg,transparent 0 8px,light-dark(#eceef4,#1c2238) 8px 16px);color:var(--soft)}
 .lv-grid.abs-mode .tile:not(.absent){outline:2px dashed var(--rust);outline-offset:-5px}
 .lv-right{display:flex;flex-direction:column;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.lv-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px;border-bottom:1px solid var(--line);background:light-dark(#f7f8fb,#151a2c)}
-.lv-tool{position:relative;min-height:42px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:var(--soft);font-weight:700;font-size:14px;cursor:pointer}
+.lv-tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:6px;border-bottom:1px solid var(--line);background:light-dark(#f7f8fb,#151a2c)}
+.lv-tool{position:relative;min-height:46px;padding:3px 2px;border:0;border-radius:9px;background:transparent;color:var(--soft);font-weight:700;font-size:12.5px;line-height:1.15;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap}
+.lv-tool .ti{font-size:16px;line-height:1}
 .lv-tool:hover{background:var(--chip)}
 .lv-tool[aria-selected=true]{background:var(--navy);color:#fff}
-.lv-tool i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%}
+.lv-tool i{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%}
 .lv-tool i.on{background:#3ccf7e}
 .lv-panel{flex:1;min-height:0;overflow:auto;padding:16px}
 .lv-panel .form{grid-template-columns:minmax(0,1fr)}
@@ -462,6 +463,19 @@ body.in-live{overflow:hidden}
 .bp-row{display:flex;gap:8px;margin:0 0 10px}.bp-row .sel{flex:1;min-width:0}
 .bd-prompt{font-size:clamp(18px,2.4vw,24px);font-weight:800;line-height:1.35;padding:10px 14px;margin:8px 0;border-radius:14px;background:var(--chip)}
 @media (max-width:640px){.pitem{grid-template-columns:1fr 1fr}.pitem>span{grid-column:1/-1}.prep-g .pitem{grid-template-columns:1fr}}
+
+/* 화이트보드 중 학생 칸에 보드 미리보기 */
+.lv-grid.bd-mode .tile{justify-content:flex-start;padding:4px;gap:0}
+.lv-grid.bd-mode .tile.has-bd .th{position:absolute;z-index:2;top:4px;left:4px;max-width:calc(100% - 8px);background:rgba(255,255,255,.88);border-radius:0 0 8px 0;padding:2px 6px 2px 4px;color:#1b1f2e}
+.lv-grid.bd-mode .tile.has-bd.away .th,.lv-grid.bd-mode .tile.has-bd.split .th{background:#c8372d;color:#fff}
+.lv-grid.bd-mode .tile .ts{display:none}
+.lv-grid.bd-mode .tile .tn{font-size:clamp(15px,1.5vw,20px)}
+.lv-grid.bd-mode .tile .qb,.lv-grid.bd-mode .tile .tc{display:none}
+.tile .tbd{position:absolute;inset:4px;display:block;border-radius:8px;overflow:hidden}
+.tile .tbd canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lv-grid.bd-mode .tile.has-bd:hover{border-color:var(--navy)}
+@media(max-width:960px){.lv-grid.bd-mode{grid-auto-rows:150px}}
+.sl-sfx{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
 </style>
 
 <main class="wrap" id="main"><div class="loading" id="boot">불러오는 중…</div></main>
@@ -896,7 +910,7 @@ const api = DEMO ? demoApi() : await firebaseApi();
 
 
 clearTimeout(window.__bootTimer);
-const APP_VERSION = "12.08-7";
+const APP_VERSION = "12.08-8";
 
 // ---------------------------------------------------------------- 도우미
 const $ = s => document.querySelector(s);
@@ -1846,7 +1860,7 @@ async function subscribeClass(cls) {
   on("logs", v => { TL.logs = v; paint(); });
   on("results", v => { TL.results = v; });
   on("quizlog", v => { TL.quizlog = v; });
-  on("buzz", v => { TL.buzz = v; paint(); });
+  on("buzz", v => { const id = TL.sess?.buzzer?.id, was = id ? Object.keys(TL.buzz?.[id] || {}).length : 0; TL.buzz = v; if (id && !was && Object.keys(v?.[id] || {}).length) sfx("buzz"); paint(); });
   on("writes", v => { TL.writes = v; paint(); });
   on("writelog", v => { TL.writelog = v; });
   on("words", v => { TL.words = v; paint(); });
@@ -1887,7 +1901,7 @@ function renderTeacher() {
   el.innerHTML = `
     <div class="lv-head"><div><h2>${clsName(TL.cls)} 실시간 수업</h2><p id="lvMode"></p></div>
       <div class="lv-stats" id="lvStats"></div>
-      <div class="lv-hb"><button class="btn ghost" type="button" id="lvQr">QR</button>
+      <div class="lv-hb">${sfxBtn("lvSfx")}<button class="btn ghost" type="button" id="lvQr">QR</button>
         <button class="btn ${TL.sess.mute?.on ? "warn" : "ghost"}" type="button" id="lvMute">${TL.sess.mute?.on ? "🔇 소리 끄기 요청 중" : "소리 끄기 요청"}</button>
         <button class="btn ghost" type="button" id="lvGroup">${TL.sess.groups?.size ? `모둠 ${TL.sess.groups.size}명씩` : "모둠 설정"}</button>
         <button class="btn ghost" type="button" id="lvWait">대기 화면으로</button><button class="btn pri" type="button" id="lvEnd">수업 끝내기</button></div></div>
@@ -1898,14 +1912,15 @@ function renderTeacher() {
         <div id="lvGrid" class="lv-grid"></div>
       </section>
       <aside class="lv-right" aria-label="수업 도구">
-        <div class="lv-tools" role="tablist">${[["push", "화면 보내기"], ["quiz", "퀴즈"], ["buzzer", "퀴즈 부저"], ["write", "글쓰기"], ["words", "낱말 모으기"], ["board", "화이트보드"], ["signal", "신호등"], ["pick", "뽑기"], ["timer", "타이머"], ["hide", "화면 가리기"], ["log", "기록"]]
-          .map(([k, v]) => `<button class="lv-tool" type="button" role="tab" data-tool="${k}" aria-selected="${TL.tool === k}">${v}<i data-dot="${k}"></i></button>`).join("")}</div>
+        <div class="lv-tools" role="tablist">${[["push", "화면", "화면 보내기", "🖥"], ["quiz", "퀴즈", "퀴즈", "❓"], ["buzzer", "부저", "퀴즈 부저", "🔔"], ["write", "글쓰기", "글쓰기", "✏️"], ["words", "낱말", "낱말 모으기", "☁️"], ["board", "보드", "화이트보드", "🎨"], ["signal", "신호등", "신호등", "🚦"], ["pick", "뽑기", "뽑기", "🎲"], ["timer", "타이머", "타이머", "⏱"], ["hide", "가리기", "화면 가리기", "🙈"], ["log", "기록", "기록", "📄"]]
+          .map(([k, v, full, ic]) => `<button class="lv-tool" type="button" role="tab" data-tool="${k}" aria-selected="${TL.tool === k}" title="${full}" aria-label="${full}"><span class="ti" aria-hidden="true">${ic}</span>${v}<i data-dot="${k}"></i></button>`).join("")}</div>
         <div class="lv-panel" id="lvPanel"></div>
       </aside>
     </div>`;
   el.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => { TL.tool = b.dataset.tool; TL.panelKey = ""; el.querySelectorAll("[data-tool]").forEach(x => x.setAttribute("aria-selected", x === b)); renderPanel(); renderBoardGallery(); }));
   el.querySelector("#lvWait").addEventListener("click", () => setSess({ mode: "wait" }));
   el.querySelector("#lvQr").addEventListener("click", showQr);
+  wireSfxBtn(el.querySelector("#lvSfx"));
   el.querySelector("#lvMute").addEventListener("click", toggleMute);
   el.querySelector("#lvGroup").addEventListener("click", groupModal);
   el.querySelector("#lvEnd").addEventListener("click", endConfirm);
@@ -2050,6 +2065,36 @@ function renderStats() {
   });
 }
 
+// 화이트보드 중이면 학생 칸마다 그 학생의 보드(모둠 보드면 내 칸 또는 모둠 보드)를 작게 보여 줌
+function tileBoards(S) {
+  if (S.mode !== "board" || !S.board?.on) return null;
+  const mode = S.board.mode || (S.board.size ? "cells" : "solo"), out = {};
+  people().forEach(p => {
+    if (!p.uid || p.absent) return;
+    if (mode === "solo") { out[p.uid] = { key: p.uid, label: `${p.num}번 ${p.name || ""}` }; return; }
+    const key = S.board.groups?.[p.uid] || grpOf(p.num, S.board.size); if (!key) return;
+    const mem = groupMembersFor(key, S, TL.studs), L = cellsLayout(mem.map(m => `${m.num}번 ${m.name}`));
+    const idx = mem.findIndex(m => m.uid === p.uid);
+    out[p.uid] = mode === "cells" ? { key, label: groupLabel(key), L, idx, fullL: L } : { key, label: groupLabel(key) };
+  });
+  return out;
+}
+function drawThumb(cv, strokes, L, idx) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const CW = Math.max(1, Math.round(r.width)), CH = Math.max(1, Math.round(r.height));
+  cv.width = CW * dpr; cv.height = CH * dpr;
+  const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const c = L && idx >= 0 ? cellRect(L, idx) : { x: 0, y: 0, w: 1, h: 1 };
+  const ra = (c.w * 4) / (c.h * 3);
+  let w = CW, h = CW / ra; if (h > CH) { h = CH; w = CH * ra; }
+  const ox = (CW - w) / 2, oy = (CH - h) / 2, W = w / c.w, H = h / c.h;
+  x.save(); x.beginPath(); x.rect(ox, oy, w, h); x.clip();
+  x.translate(ox - c.x * W, oy - c.y * H);
+  drawOn(x, W, H, strokes, null, null, -1);
+  x.restore();
+  x.strokeStyle = "#d9dce6"; x.lineWidth = 1; x.strokeRect(ox + .5, oy + .5, w - 1, h - 1);
+}
+
 function boardKeys() {
   const S = TL.sess, mode = S.board?.mode || (S.board?.size ? "cells" : "solo");
   if (mode === "solo") return people().filter(p => !p.missing && !p.absent).map(p => ({ key: p.uid, label: `${p.num}번 ${p.name || ""}` }));
@@ -2084,6 +2129,8 @@ function renderGrid() {
   el.style.setProperty("--cols", cols);
   el.style.setProperty("--rows", Math.max(1, Math.ceil(n / cols)));
   el.classList.toggle("abs-mode", !!TL.absMode);
+  const tb = tileBoards(S);
+  el.classList.toggle("bd-mode", !!tb);
   el.innerHTML = n ? ps.map(p => {
     const st = p.absent ? "absent" : stOf(p), a = ans[p.uid];
     let qb = "";
@@ -2092,14 +2139,17 @@ function renderGrid() {
     if (S.mode === "buzzer" && S.buzzer && !p.absent) { const r = buzzRank(TL.buzz?.[S.buzzer.id]).findIndex(x => x.uid === p.uid); if (r >= 0) qb = `<em class="qb ${r === 0 ? "bz1" : "sub"}">🔔 ${r + 1}등</em>`; }
     if (q && !p.absent) qb = a == null ? `<em class="qb">미제출</em>` : q.reveal ? (isRight(q, a.a) ? `<em class="qb ok">○ 정답</em>` : `<em class="qb no">✕ 오답</em>`) : `<em class="qb sub">제출</em>`;
     const since = (st === "away" || st === "split") && p.t ? ` ${mmss(rt.now() - p.t)}` : "";
-    return `<button class="tile ${st}" type="button" data-uid="${esc(p.uid)}" aria-label="${p.num}번 ${esc(p.name || "")} ${p.absent ? "결석" : STATE[st] || "미접속"}">
+    const bt = tb && !p.absent && tb[p.uid] ? `<span class="tbd"><canvas data-tb="${esc(p.uid)}"></canvas></span>` : "";
+    return `<button class="tile ${st}${bt ? " has-bd" : ""}" type="button" data-uid="${esc(p.uid)}" aria-label="${p.num}번 ${esc(p.name || "")} ${p.absent ? "결석" : STATE[st] || "미접속"}">
       <span class="th"><span class="tn">${p.num || "?"}</span><span class="tm">${leaders.has(p.uid) ? "👑" : ""}${esc(p.name) || ""}</span>${S.mute?.on && p.muteAck === S.mute.at ? `<span class="tmute" title="소리 끔">🔇</span>` : ""}</span>
       <span class="ts">${p.absent ? "결석 · 눌러서 되돌리기" : st === "none" ? "미접속" : (STATE[st] || "") + since}</span>
       ${p.light && S.signal && !p.absent ? `<i class="li ${p.light}" title="${LIGHT[p.light]}"></i>` : ""}
-      ${per[p.uid]?.away && !p.absent ? `<span class="tc">이탈 ${per[p.uid].away}</span>` : ""}${qb}</button>`;
+      ${per[p.uid]?.away && !p.absent ? `<span class="tc">이탈 ${per[p.uid].away}</span>` : ""}${qb}${bt}</button>`;
   }).join("") : `<div class="empty" style="grid-column:1/-1">아직 학생이 없어요. 학생들에게 사이트에 로그인하라고 알려 주세요.</div>`;
+  if (tb) el.querySelectorAll("[data-tb]").forEach(cv => { const t = tb[cv.dataset.tb]; drawThumb(cv, TL.boards?.[t.key], t.L, t.idx); });
   el.querySelectorAll("[data-uid]").forEach(b => b.addEventListener("click", () => {
     const p = all.find(x => x.uid === b.dataset.uid);
+    if (tb && tb[p?.uid] && !TL.absMode && !p.absent) { const t = tb[p.uid]; return bigBoard(t.key, t.label, t.fullL); }
     if (TL.absMode) { if (p.online) return toast("접속해 있는 학생은 결석으로 뺄 수 없어요."); setAbsent(p.uid, !p.absent); }
     else if (p?.absent) setAbsent(p.uid, false);
     else tileModal(b.dataset.uid);
@@ -2409,6 +2459,7 @@ function checkAllDone() {
   if (!key && S.signal && online.every(p => TL.studs[p.uid]?.light)) { key = "s" + (S.signalRound || 0); label = "신호등"; }
   if (!key || TL.doneShown === key) return;
   TL.doneShown = key;
+  sfx("done");
   const msg = `모든 학생이 ${label}에 응답했어요! (${online.length}/${online.length}명)`;
   if (!$("#modal").hidden || !TL.mounted) { toast("🎉 " + msg); return; }
   const m = openModal(`<div class="alldone"><b>🎉</b><h3>${esc(msg)}</h3></div>
@@ -2463,7 +2514,7 @@ function pPick(el, S) {
     if (!pool.length) return toast("뽑을 수 있는 학생이 없어요.");
     const win = pool[Math.floor(Math.random() * pool.length)], N = el.querySelector("#pkN");
     let i = 0; const spin = setInterval(() => { const p = pool[i++ % pool.length]; N.textContent = `${p.num}번 ${p.name || ""}`; }, 70);
-    setTimeout(() => { clearInterval(spin); TL.pickedSet.add(win.uid); TL.panelKey = ""; setSess({ picked: { uid: win.uid, num: win.num, name: win.name || "", at: rt.now() } }); }, 1300);
+    setTimeout(() => { clearInterval(spin); sfx("ding"); TL.pickedSet.add(win.uid); TL.panelKey = ""; setSess({ picked: { uid: win.uid, num: win.num, name: win.name || "", at: rt.now() } }); }, 1300);
   });
 }
 
@@ -2650,7 +2701,8 @@ function renderStudentLive() {
   const wordsKey = S.mode === "words" && S.words ? [S.words.id, !!S.words.closed] : 0;
   const boardKey = S.mode === "board" ? [S.board?.prompt, S.board?.mode, S.board?.size, S.board?.groups?.[me.uid], S.board?.mode === "cells" ? groupMembersFor(S.board?.groups?.[me.uid] || grpOf(me.num, S.board?.size), S, SL.studs).map(m => m.uid).join() : 0] : 0;
   const key = JSON.stringify([S.mode, S.mode === "buzzer" ? S.buzzer?.id : 0, pushKey, writeKey, wordsKey, leadKey, S.mode === "quiz" ? S.quiz : 0, boardKey]);
-  if (key !== SL.mainKey) { SL.mainKey = key; renderMain(); }
+  if (key !== SL.mainKey) { const first = !SL.mainKey; SL.mainKey = key; renderMain(); if (!first && S.mode !== "wait" && SL.lastMode !== JSON.stringify([S.mode, S.quiz?.id, S.write?.id, S.words?.id, S.buzzer?.id, S.push?.at, S.board?.on])) sfx("arrive"); }
+  SL.lastMode = JSON.stringify([S.mode, S.quiz?.id, S.write?.id, S.words?.id, S.buzzer?.id, S.push?.at, S.board?.on]);
   handleMute();
   syncDeck();
   $("#slHide").innerHTML = S.hide?.on ? `<div class="sl-hide"><div><b>${esc(S.hide.msg)}</b><span>잠시 화면을 가렸어요</span></div></div>` : "";
@@ -2658,6 +2710,7 @@ function renderStudentLive() {
   if (pk && pk.at !== SL.pickShown && rt.now() - pk.at < 10000) {
     SL.pickShown = pk.at;
     const mine = pk.uid === me.uid;
+    if (mine) sfx("ding");
     $("#slPick").innerHTML = mine ? `<div class="sl-pick"><div><b>🎉</b><strong>${esc(me.name || me.num + "번")} 당첨!</strong><span>발표할 준비 됐나요?</span></div></div>` : "";
     if (!mine) toast(`${pk.num}번 ${pk.name || ""} 학생이 뽑혔어요!`);
     setTimeout(() => { if (SL.pickShown === pk.at) $("#slPick").innerHTML = ""; }, 6000);
@@ -2669,8 +2722,9 @@ function renderTop() {
   const m = SL.mine || {};
   const timer = S.timer?.endAt && S.timer.endAt > rt.now() - 3000 ? `<span class="sl-timer" data-endat="${S.timer.endAt}">${mmss(S.timer.endAt - rt.now())}</span>` : "";
   el.innerHTML = `<span class="sl-who"><b>${me.grade}학년 ${me.cls}반 ${me.num}번</b> <span>수업 중</span></span>${timer}
-    <span class="sl-acts">${S.signal ? `<span class="sl-lights" role="group" aria-label="이해도 신호등">${["g", "y", "r"].map(k => `<button type="button" class="${k} ${m.light === k ? "on" : ""}" data-light="${k}" aria-label="${LIGHT[k]}" title="${LIGHT[k]}"></button>`).join("")}</span>` : ""}</span>`;
+    <span class="sl-acts"><button type="button" class="sl-sfx sfx-t" id="slSfx" aria-pressed="${!sfxOff()}" title="효과음 켜고 끄기" aria-label="효과음">${sfxOff() ? "🔇" : "🔊"}</button>${S.signal ? `<span class="sl-lights" role="group" aria-label="이해도 신호등">${["g", "y", "r"].map(k => `<button type="button" class="${k} ${m.light === k ? "on" : ""}" data-light="${k}" aria-label="${LIGHT[k]}" title="${LIGHT[k]}"></button>`).join("")}</span>` : ""}</span>`;
   el.querySelectorAll("[data-light]").forEach(b => b.addEventListener("click", () => rt.update(myPath(), { light: m.light === b.dataset.light ? null : b.dataset.light })));
+  el.querySelector("#slSfx").addEventListener("click", e => { setSfx(sfxOff()); e.currentTarget.textContent = sfxOff() ? "🔇" : "🔊"; e.currentTarget.setAttribute("aria-pressed", !sfxOff()); });
 }
 
 // 선생님이 넘긴 장·단계를 학생 화면의 HTML 슬라이드에 적용 (같은 사이트 파일이라 직접 조종 가능)
@@ -3383,6 +3437,73 @@ function prepForm(x, lessons) {
     catch (y) { er.textContent = errMsg(y); er.hidden = false; }
   });
 }
+
+// 효과음: 파일 없이 브라우저에서 바로 만들어 냄 (Web Audio). 기기마다 '효과음 끄기'로 끌 수 있음
+const SFX_KEY = "garim-sfx-off";
+let sfxCtx = null;
+const sfxOff = () => { try { return localStorage.getItem(SFX_KEY) === "1"; } catch { return false; } };
+function setSfx(on) { try { on ? localStorage.removeItem(SFX_KEY) : localStorage.setItem(SFX_KEY, "1"); } catch {} if (on) sfx("tap"); }
+function sfxAc() {
+  if (!sfxCtx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { sfxCtx = new C(); } catch { return null; } }
+  if (sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
+  return sfxCtx;
+}
+// [주파수, 시작(초), 길이(초), 파형, 크기, 끝 주파수]
+const SFX_P = {
+  tap: [[700, 0, .045, "triangle", .07]],
+  send: [[523, 0, .09, "sine", .16, 659], [784, .08, .16, "sine", .16, 988]],
+  clear: [[392, 0, .09, "triangle", .14], [262, .08, .16, "triangle", .14]],
+  end: [[659, 0, .12, "sine", .14], [523, .12, .12, "sine", .14], [392, .24, .28, "sine", .14]],
+  reveal: [[659, 0, .09, "sine", .16], [880, .09, .09, "sine", .16], [1319, .18, .32, "sine", .14]],
+  done: [[523, 0, .12, "sine", .13], [659, .1, .12, "sine", .13], [784, .2, .12, "sine", .13], [1047, .3, .4, "sine", .13]],
+  pick: Array.from({ length: 14 }, (_, i) => [300 + (i % 2) * 80, i * .085, .04, "square", .05]),
+  ding: [[988, 0, .12, "sine", .16], [1319, .1, .45, "sine", .14]],
+  timer: [[880, 0, .14, "square", .07], [880, .22, .14, "square", .07], [1175, .44, .4, "square", .07]],
+  buzz: [[196, 0, .28, "sawtooth", .09, 220]],
+  arrive: [[784, 0, .1, "sine", .14], [1047, .1, .2, "sine", .13]],
+  pop: [[880, 0, .06, "sine", .11, 1100]],
+  stamp: [[160, 0, .07, "triangle", .25, 90], [1047, .06, .16, "sine", .12]]
+};
+function sfx(kind, force) {
+  if (!force && sfxOff()) return;
+  if (!force && typeof SL !== "undefined" && SL.sess?.mute?.on && me?.role !== "teacher") return; // 소리 끄기 요청 중엔 학생 기기 조용히
+  const ac = sfxAc(), notes = SFX_P[kind]; if (!ac || !notes) return;
+  const t = ac.currentTime + .01;
+  for (const [f, s, d, type = "sine", v = .12, f2] of notes) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t + s);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + s + d);
+    g.gain.setValueAtTime(0.0001, t + s);
+    g.gain.exponentialRampToValueAtTime(v, t + s + .012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + s + d);
+    o.connect(g).connect(ac.destination);
+    o.start(t + s); o.stop(t + s + d + .03);
+  }
+}
+const sfxBtn = id => `<button class="btn ghost sfx-t" type="button" id="${id}" aria-pressed="${!sfxOff()}" title="효과음 켜고 끄기">${sfxOff() ? "🔇 효과음 꺼짐" : "🔊 효과음"}</button>`;
+function wireSfxBtn(b) {
+  b?.addEventListener("click", () => { setSfx(sfxOff()); b.setAttribute("aria-pressed", !sfxOff()); b.textContent = sfxOff() ? "🔇 효과음 꺼짐" : "🔊 효과음"; });
+}
+// 선생님 실시간 수업 화면·창에서 버튼을 누를 때마다 알맞은 소리
+document.addEventListener("click", e => {
+  const b = e.target.closest("button, a.btn"); if (!b || b.disabled || b.classList.contains("sfx-t")) return;
+  const inT = typeof TL !== "undefined" && TL.mounted && (b.closest("#lv") || b.closest("#modal"));
+  const inS = !inT && b.closest("#slive");
+  if (!inT && !inS) return;
+  if (inS) { sfx(b.classList.contains("bz-btn") ? "buzz" : "pop"); return; }
+  const id = b.id;
+  const k = b.dataset.sfx || (b.dataset.tk ? "stamp" : "") || ({ qRev: "reveal", pkGo: "pick", lvEnd: "end", lvStart: "arrive" }[id])
+    || (b.classList.contains("lv-tool") ? "tap" : b.classList.contains("danger") ? "clear" : b.classList.contains("pri") ? "send" : "tap");
+  sfx(k);
+}, true);
+// 타이머가 0이 되는 순간
+let sfxTimerAt = 0;
+setInterval(() => {
+  document.querySelectorAll("[data-endat]").forEach(el => {
+    const at = +el.dataset.endat;
+    if (at <= rt.now() && at > rt.now() - 1500 && sfxTimerAt !== at) { sfxTimerAt = at; sfx("timer"); }
+  });
+}, 300);
 
 // =====================================================================
 // QR 코드 만들기 (바이트 모드, 오류 정정 M, 버전 1~6) — 바깥 서비스 없이 사이트 안에서 바로 그림
