@@ -732,6 +732,7 @@ const api = DEMO ? demoApi() : await firebaseApi();
 
 
 clearTimeout(window.__bootTimer);
+const APP_VERSION = "12.08-1";
 
 // ---------------------------------------------------------------- 도우미
 const $ = s => document.querySelector(s);
@@ -865,7 +866,7 @@ function renderHeader() {
   const name = siteName();
   $("#siteName").textContent = name; $("#logo").textContent = (site.teacher || "과").slice(0, 1);
   document.title = name;
-  $("#foot").textContent = `${name} · 수업 자료는 우리 반 수업이 끝난 차시부터 열려요.`;
+  $("#foot").textContent = `${name} · 수업 자료는 우리 반 수업이 끝난 차시부터 열려요. · 버전 ${APP_VERSION}`;
   $("#demoBar").hidden = !DEMO;
 
   const tb = $("#teacherBar");
@@ -1815,6 +1816,8 @@ function pPush(el, S) {
         <label class="rad"><input type="checkbox" id="dLock" ${cur.lock !== false ? "checked" : ""}> 학생이 혼자 넘기지 못하게 하기</label>
         <small class="none" style="color:var(--soft)">${presenterOpen() ? "발표 창에서 넘기면 학생 화면이 따라와요." : "발표 창을 전자칠판에 띄우고 평소처럼 넘기면 학생 화면이 따라와요."}</small></div>` : ""}
       ${cur.kind === "slide" ? `<span class="sl-nav"><button class="btn sm ghost" type="button" id="sPrev" aria-label="이전 슬라이드">◀</button><b>${cur.slide || 1}쪽</b><button class="btn sm ghost" type="button" id="sNext" aria-label="다음 슬라이드">▶</button></span>` : ""}
+      ${cur.kind !== "deck" && /\.html?($|[?#])/i.test(cur.url) ? `<p class="note" style="margin:0;flex:1 1 100%">이 자료는 이 사이트에 올린 HTML 슬라이드가 아니라서 '발표 창'을 쓸 수 없어요.<br>보낸 주소: <code>${esc(cur.url)}</code><br>슬라이드 링크가 <code>${esc(location.origin + location.pathname.replace(/[^/]*$/, ""))}…html</code> 로 시작하는지 확인해 주세요.</p>` : ""}
+      ${cur.kind !== "deck" && /^https?:\/\/(www\.)?claude\.ai\//i.test(cur.url) ? `<p class="note" style="margin:0;flex:1 1 100%">Claude 페이지 주소는 학생이 볼 수 없고 발표 창도 쓸 수 없어요. GitHub에 올린 슬라이드 주소로 바꿔 주세요.</p>` : ""}
       <button class="btn sm danger" type="button" id="pStop">보내기 멈추기</button></div>` : ""}
     <div class="form">
       <label class="fld">수업 자료에서 고르기<select id="pL">${L.length ? L.map(l => `<option value="${esc(l.id)}">${l.no}차시 · ${esc(l.title)}</option>`).join("") : `<option value="">등록된 차시 없음</option>`}</select></label>
@@ -1827,7 +1830,7 @@ function pPush(el, S) {
   const btns = () => {
     const l = TL.lessons.find(x => x.id === el.querySelector("#pL").value);
     el.querySelector("#pBtns").innerHTML = l ? [l.slide && l.slide !== "#" && ["slide", "슬라이드", l.slide], l.sheet && l.sheet !== "#" && ["link", "학습지", l.sheet], ...(l.sims || []).map(s => ["link", s.name, s.url])].filter(Boolean)
-      .map(([k, n, u], i) => `<button class="btn sm pri" type="button" data-k="${k}" data-u="${esc(u)}" data-t="${esc(n === "슬라이드" || n === "학습지" ? `${l.no}차시 ${n}` : n)}">${esc(n)}</button>`).join("") || `<span class="none">링크가 등록되지 않았어요.</span>` : "";
+      .map(([k, n, u], i) => `<button class="btn sm pri" type="button" data-k="${k}" data-u="${esc(u)}" data-t="${esc(n === "슬라이드" || n === "학습지" ? `${l.no}차시 ${n}` : n)}">${esc(n === "슬라이드" && isDeck(u) ? "슬라이드 (발표 창 가능)" : n)}</button>`).join("") || `<span class="none">링크가 등록되지 않았어요.</span>` : "";
     el.querySelectorAll("#pBtns [data-k]").forEach(b => b.addEventListener("click", () => sendPush(b.dataset.k, b.dataset.u, b.dataset.t)));
   };
   el.querySelector("#pL").addEventListener("change", btns); btns();
