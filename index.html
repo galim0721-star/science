@@ -22,6 +22,47 @@ button,input,select,textarea{font:inherit;color:inherit}a{color:inherit}
 [hidden]{display:none!important}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 단원별 묶음 */
+.ugrps{display:flex;flex-direction:column;gap:12px}
+.ugrp{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.ugrp>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 18px;min-height:60px;cursor:pointer;user-select:none}
+.ugrp>summary::-webkit-details-marker{display:none}
+.ugrp>summary b{font-size:18px}
+.ugrp>summary small{color:var(--soft);font-size:14px;font-weight:600}
+.ugrp .un{display:grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border-radius:10px;background:var(--chip);font-weight:800;font-size:14px;color:var(--navyInk)}
+.ugrp .chv{margin-left:auto;width:22px;height:22px;fill:none;stroke:var(--soft);stroke-width:2;transition:transform .2s}
+.ugrp[open] .chv{transform:rotate(180deg)}
+.ugrp[open]>summary{border-bottom:1px solid var(--line)}
+.ubody{padding:16px 18px 18px}
+.ubody .rows{display:flex;flex-direction:column;gap:10px}
+.ugrp>summary .uacts{margin-left:auto;display:flex;gap:6px}
+.ugrp>summary .uacts+.chv{margin-left:6px}
+.ugrp.adm .ubody{padding:8px 10px 10px}
+.llist{display:flex;flex-direction:column;gap:6px;min-height:8px}
+.lrow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.lrow .ln{font-weight:800;color:var(--navyInk);white-space:nowrap;font-size:15px}
+.lrow .lt small{display:block;color:var(--soft);font-size:13px}
+.dh{display:grid;place-items:center;width:36px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--soft);cursor:grab;touch-action:none;padding:0}
+.dh:hover{background:var(--chip)}
+.dh svg{width:12px;height:18px;fill:currentColor}
+.dghost{position:fixed;z-index:200;pointer-events:none;box-shadow:0 16px 40px rgba(0,0,0,.18);opacity:.95;margin:0}
+.dghost.ugrp .ubody{display:none}
+.lrow[hidden],.ugrp[hidden]{display:none}
+.dph{border:2px dashed var(--soft);border-radius:14px;background:var(--chip);opacity:.6}
+body:has(.dghost){cursor:grabbing;user-select:none}
+@media (max-width:640px){.lrow{grid-template-columns:auto minmax(0,1fr)}.lrow .ln{display:none}.lrow .acts{grid-column:2}.ugrp.adm>summary{flex-wrap:wrap}.ugrp>summary .uacts{order:9;flex-basis:100%;margin-left:0}.ugrp>summary .uacts+.chv{margin-left:auto}}
+/* 반별 평가 날짜 */
+.cdl{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.cdl span{font-size:12px;font-weight:700;background:var(--chip);border-radius:6px;padding:1px 6px}
+.cdbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.cdbox small{color:var(--soft);font-weight:500}
+.cdt{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+.cdt input{width:20px;height:20px}
+.cdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px}
+.cdg label{display:flex;align-items:center;gap:8px}
+.cdg label span{font-weight:700;min-width:30px}
+.cdg input{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -567,6 +608,20 @@ async function firebaseApi() {
       return nid;
     },
     async deleteLesson(g, id) { await F.deleteDoc(d("grades", String(g), "lessons", id)); await this.refreshOpen(g); },
+    // 순서 바꾸기: items=[{id,seq,unit,no}] 한꺼번에 저장 + 각 반의 '지금 차시'가 같은 차시를 가리키도록 진도 번호를 옮김
+    async reorderLessons(g, items) {
+      const old = await this.allLessons(g);
+      const seqOf = new Map(items.map(x => [x.id, x.seq]));
+      const cls = rows(await F.getDocs(col("classes"))).filter(r => r.grade === g);
+      const b = F.writeBatch(db);
+      items.forEach(x => b.update(d("grades", String(g), "lessons", x.id), { seq: x.seq, unit: x.unit, no: x.no }));
+      cls.forEach(r => {
+        const cur = r.cur || 0, at = cur ? old.filter(l => l.seq <= cur).at(-1) : null;
+        const nc = at ? (seqOf.get(at.id) ?? cur) : 0;
+        b.set(d("classes", r.id), { cur: nc, ids: items.filter(x => x.seq <= nc).map(x => x.id) }, { merge: true });
+      });
+      await b.commit();
+    },
     async listExams() { return rows(await F.getDocs(col("exams"))); },
     async saveExam(e) { const { id, ...data } = e; if (id) await F.setDoc(d("exams", id), data); else await F.addDoc(col("exams"), data); },
     deleteExam: id => F.deleteDoc(d("exams", id)),
@@ -674,7 +729,7 @@ function demoRt() {
 
 // ------------------------------------------------------------------ 체험 모드
 function demoApi() {
-  const KEY = "class-site-demo-v1";
+  const KEY = "class-site-demo-v2";
   const seed = () => {
     const L = (seq, unit, no, title, sims = []) => ({ id: "L" + seq, seq, unit, no, title, slide: "#", thumb: "", sheet: "#", sims });
     const P = n => "https://phet.colorado.edu/ko/simulations/" + n;
@@ -687,17 +742,20 @@ function demoApi() {
         1: [L(1, "힘의 작용", 1, "힘의 표현", [{ name: "힘과 운동 기초", url: P("forces-and-motion-basics") }]),
             L(2, "힘의 작용", 2, "중력과 무게"), L(3, "힘의 작용", 3, "마찰력과 부력", [{ name: "뜨고 가라앉기", url: P("buoyancy-basics") }]),
             L(4, "힘의 작용", 4, "탄성력과 용수철", [{ name: "용수철 실험실", url: P("hookes-law") }])],
-        2: [L(1, "전기와 자기", 1, "마찰 전기와 정전기 유도", [{ name: "풍선과 정전기", url: P("balloons-and-static-electricity") }]),
-            L(2, "전기와 자기", 2, "전류, 전압, 저항", [{ name: "회로 만들기: 직류", url: P("circuit-construction-kit-dc") }]),
-            L(3, "전기와 자기", 3, "옴의 법칙", [{ name: "옴의 법칙", url: P("ohms-law") }]),
-            L(4, "전기와 자기", 4, "저항의 직렬연결과 병렬연결", [{ name: "회로 만들기: 직류", url: P("circuit-construction-kit-dc") }, { name: "저항이 있는 전선", url: P("resistance-in-a-wire") }]),
-            L(5, "전기와 자기", 5, "전기 에너지와 전력")],
+        2: [L(1, "물질의 구성", 1, "원소와 원소 기호", [{ name: "원자 만들기", url: P("build-an-atom") }]),
+            L(2, "물질의 구성", 2, "원자와 분자"),
+            L(3, "물질의 구성", 3, "이온의 형성"),
+            L(4, "전기와 자기", 1, "마찰 전기와 정전기 유도", [{ name: "풍선과 정전기", url: P("balloons-and-static-electricity") }]),
+            L(5, "전기와 자기", 2, "전류, 전압, 저항", [{ name: "회로 만들기: 직류", url: P("circuit-construction-kit-dc") }]),
+            L(6, "전기와 자기", 3, "옴의 법칙", [{ name: "옴의 법칙", url: P("ohms-law") }]),
+            L(7, "전기와 자기", 4, "저항의 직렬연결과 병렬연결", [{ name: "회로 만들기: 직류", url: P("circuit-construction-kit-dc") }, { name: "저항이 있는 전선", url: P("resistance-in-a-wire") }]),
+            L(8, "전기와 자기", 5, "전기 에너지와 전력")],
         3: [L(1, "운동과 에너지", 1, "등속 운동", [{ name: "움직이는 사람", url: P("the-moving-man") }]),
             L(2, "운동과 에너지", 2, "자유 낙하 운동")]
       },
-      classes: { "1-1": 3, "1-2": 3, "1-3": 2, "1-4": 3, "1-5": 2, "2-1": 4, "2-2": 4, "2-3": 3, "2-4": 4, "2-5": 3, "3-1": 1, "3-2": 2, "3-3": 1, "3-4": 1, "3-5": 2 },
+      classes: { "1-1": 3, "1-2": 3, "1-3": 2, "1-4": 3, "1-5": 2, "2-1": 7, "2-2": 7, "2-3": 6, "2-4": 7, "2-5": 6, "3-1": 1, "3-2": 2, "3-3": 1, "3-4": 1, "3-5": 2 },
       exams: [
-        { id: "E1", grade: 2, date: "2026-12-11", title: "수행평가 · 옴의 법칙 탐구", detail: "모둠 실험 보고서, 자 챙기기" },
+        { id: "E1", grade: 2, date: "2026-12-11", classDates: { 1: "2026-12-10", 3: "2026-12-14" }, title: "수행평가 · 옴의 법칙 탐구", detail: "모둠 실험 보고서, 자 챙기기" },
         { id: "E2", grade: 1, date: "2026-12-14", title: "수행평가 · 힘 그리기", detail: "화살표로 힘 표현하기" },
         { id: "E3", grade: 0, date: "2026-12-15", end: "2026-12-17", title: "기말고사", detail: "학습지 위주로 복습하기" }],
       students: DEMO_NAMES.map((n, i) => ({ uid: "u" + sidOf(2, 3, i + 1), grade: 2, cls: 3, num: i + 1, name: n, sid: sidOf(2, 3, i + 1), pw: "1234" })),
@@ -762,6 +820,17 @@ function demoApi() {
       save(); return l.id;
     },
     async deleteLesson(g, id) { S.lessons[g] = (S.lessons[g] || []).filter(x => x.id !== id); save(); },
+    async reorderLessons(g, items) {
+      const arr = S.lessons[g] || [], old = arr.slice().sort((a, b) => a.seq - b.seq);
+      const seqOf = new Map(items.map(x => [x.id, x.seq]));
+      Object.keys(S.classes).forEach(k => {
+        if (+k.split("-")[0] !== g) return;
+        const cur = S.classes[k] || 0, at = cur ? old.filter(l => l.seq <= cur).at(-1) : null;
+        S.classes[k] = at ? (seqOf.get(at.id) ?? cur) : 0;
+      });
+      items.forEach(x => { const l = arr.find(y => y.id === x.id); if (l) Object.assign(l, { seq: x.seq, unit: x.unit, no: x.no }); });
+      save();
+    },
     async listExams() { return clone(S.exams); },
     async saveExam(e) { if (!e.id) e = { ...e, id: "E" + Date.now() }; const i = S.exams.findIndex(x => x.id === e.id); if (i >= 0) S.exams[i] = e; else S.exams.push(e); save(); },
     async deleteExam(id) { S.exams = S.exams.filter(x => x.id !== id); save(); },
@@ -785,7 +854,7 @@ const api = DEMO ? demoApi() : await firebaseApi();
 
 
 clearTimeout(window.__bootTimer);
-const APP_VERSION = "12.08-3";
+const APP_VERSION = "12.08-4";
 
 // ---------------------------------------------------------------- 도우미
 const $ = s => document.querySelector(s);
@@ -900,6 +969,16 @@ function viewClass() {
   return { g: SCHOOL.grades[0], c: 1 };
 }
 
+// 반별 날짜가 있으면 그 반에는 그 날짜로 보여 줌
+const examFor = (e, c) => { const cd = e.grade && e.classDates?.[c]; if (!cd) return e; const { end, ...r } = e; return { ...r, date: cd }; };
+// 단원별로 묶기: 단원 순서는 그 단원 첫 차시의 순서
+function groupUnits(lessons) {
+  const m = new Map();
+  [...lessons].sort((a, b) => a.seq - b.seq).forEach(l => { const u = l.unit || "단원 없음"; if (!m.has(u)) m.set(u, []); m.get(u).push(l); });
+  return [...m].map(([unit, items]) => ({ unit, items }));
+}
+const ugrp = (u, i, body, open, label) => `<details class="ugrp" ${open ? "open" : ""}><summary><span class="un">${i}</span><b>${esc(u.unit)}</b><small>${label || u.items.length + "차시"}</small><svg class="i chv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><div class="ubody">${body}</div></details>`;
+
 async function loadData() {
   D = null;
   if (!me || (me.role !== "student" && me.role !== "teacher")) return;
@@ -907,7 +986,7 @@ async function loadData() {
   try {
     const { cur } = await api.getClass(g, c);
     const lessons = me.role === "student" ? await api.lessonsUpTo(g, c, cur) : (await api.allLessons(g)).filter(l => l.seq <= cur);
-    const exams = (await api.listExams()).filter(e => !e.grade || e.grade === g)
+    const exams = (await api.listExams()).filter(e => !e.grade || e.grade === g).map(e => examFor(e, c))
       .filter(e => diff(e.end || e.date) >= 0).sort((a, b) => parse(a.date) - parse(b.date));
     const stamps = me.role === "student" ? await api.listStamps({ uid: me.uid }).catch(() => []) : [];
     D = { g, c, cur, lessons: lessons.sort((a, b) => a.seq - b.seq), exams, stamps };
@@ -1076,10 +1155,11 @@ const needLogin = title => `<div class="sub"><a class="back" href="#home">← �
 
 function slidesView() {
   if (!D) return needLogin("지난 수업 슬라이드");
-  const list = [...D.lessons].reverse();
+  const units = groupUnits(D.lessons), n = units.length;
   return `<div class="sub"><a class="back" href="#home">← 처음으로</a>
-    <div class="shead"><div><h2>지난 수업 슬라이드</h2><p>우리 반에서 배운 차시의 슬라이드예요. 최근 수업이 맨 앞에 있어요.</p></div></div>
-    ${list.length ? `<div class="grid">${list.map(l => `<div class="scard">${thumb(l)}<div><b>${esc(l.no)}차시 · ${esc(l.title)}</b><small>${esc(l.unit)}</small></div></div>`).join("")}</div>`
+    <div class="shead"><div><h2>지난 수업 슬라이드</h2><p>우리 반에서 배운 차시의 슬라이드를 단원별로 모았어요. 단원 이름을 누르면 열리고 닫혀요.</p></div></div>
+    ${n ? `<div class="ugrps">${units.map((u, i) => [u, i]).reverse().map(([u, i]) => ugrp(u, i + 1,
+        `<div class="grid">${u.items.map(l => `<div class="scard">${thumb(l)}<div><b>${esc(l.no)}차시 · ${esc(l.title)}</b><small>${esc(u.unit)}</small></div></div>`).join("")}</div>`, i === n - 1)).join("")}</div>`
       : `<div class="empty">아직 지난 수업이 없어요.</div>`}</div>`;
 }
 
@@ -1088,23 +1168,26 @@ function worksheetsView() {
   return `<div class="sub"><a class="back" href="#home">← 처음으로</a>
     <div class="shead"><div><h2>학습지 받기</h2><p>우리 반에서 배운 차시부터 열려요. 잃어버렸다면 여기서 받아 가세요.</p></div></div>
     <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="차시나 단원 이름으로 찾기" aria-label="학습지 검색"></label>
-    <div class="panel"><div class="rows" id="wsList"></div></div></div>`;
+    <div id="wsList" class="ugrps"></div></div>`;
 }
 function renderWs() {
   const q = ($("#q")?.value || "").trim().toLowerCase();
-  const list = [...D.lessons].reverse().filter(l => !q || `${l.unit} ${l.title} ${l.no}차시`.toLowerCase().includes(q));
-  $("#wsList").innerHTML = list.length ? list.map(l => `<div class="row">${I.doc}<span><b>${esc(l.no)}차시 · ${esc(l.title)}</b><small>${esc(l.unit)}</small></span>
-    ${l.sheet ? `<a class="get" href="${esc(safeUrl(l.sheet))}" target="_blank" rel="noopener">받기</a>` : `<span class="dd">준비 중</span>`}</div>`).join("")
+  const units = groupUnits(D.lessons).map((u, i) => ({ ...u, i: i + 1, items: u.items.filter(l => !q || `${l.unit} ${l.title} ${l.no}차시`.toLowerCase().includes(q)) })).filter(u => u.items.length).reverse();
+  $("#wsList").innerHTML = units.length ? units.map((u, k) => ugrp(u, u.i, `<div class="rows">${u.items.map(l => `<div class="row">${I.doc}<span><b>${esc(l.no)}차시 · ${esc(l.title)}</b><small>${esc(u.unit)}</small></span>
+    ${l.sheet ? `<a class="get" href="${esc(safeUrl(l.sheet))}" target="_blank" rel="noopener">받기</a>` : `<span class="dd">준비 중</span>`}</div>`).join("")}</div>`, q || k === 0)).join("")
     : `<p class="none" style="color:var(--soft)">${D.lessons.length ? "찾는 학습지가 없어요." : "아직 열린 학습지가 없어요."}</p>`;
 }
 
 function labView() {
   if (!D) return needLogin("실험실");
-  const seen = new Map();
-  [...D.lessons].reverse().forEach(l => (l.sims || []).forEach(s => { if (!seen.has(s.url)) seen.set(s.url, { ...s, l }); }));
+  const units = groupUnits(D.lessons).map((u, i) => {
+    const seen = new Map();
+    u.items.forEach(l => (l.sims || []).forEach(s => { if (!seen.has(s.url)) seen.set(s.url, { ...s, l }); }));
+    return { unit: u.unit, i: i + 1, sims: [...seen.values()] };
+  }).filter(u => u.sims.length).reverse();
   return `<div class="sub"><a class="back" href="#home">← 처음으로</a>
-    <div class="shead"><div><h2>실험실</h2><p>수업에서 쓴 시뮬레이션을 모았어요. 집에서도 다시 해 볼 수 있어요.</p></div></div>
-    ${seen.size ? `<div class="grid">${[...seen.values()].map(s => `<a class="row" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener"><span class="ibub" style="width:44px;height:44px">${I.flask}</span><span><b>${esc(s.name)}</b><small>${esc(s.l.no)}차시 ${esc(s.l.title)}</small></span>${I.chev}</a>`).join("")}</div>`
+    <div class="shead"><div><h2>실험실</h2><p>수업에서 쓴 시뮬레이션을 단원별로 모았어요. 집에서도 다시 해 볼 수 있어요.</p></div></div>
+    ${units.length ? `<div class="ugrps">${units.map((u, k) => ugrp(u, u.i, `<div class="grid">${u.sims.map(s => `<a class="row" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener"><span class="ibub" style="width:44px;height:44px">${I.flask}</span><span><b>${esc(s.name)}</b><small>${esc(s.l.no)}차시 ${esc(s.l.title)}</small></span>${I.chev}</a>`).join("")}</div>`, k === 0, `시뮬레이션 ${u.sims.length}개`)).join("")}</div>`
       : `<div class="empty">아직 사용한 시뮬레이션이 없어요.</div>`}</div>`;
 }
 
@@ -1157,36 +1240,131 @@ async function paneProgress(p) {
   });
 }
 
-// 수업 자료
+// 수업 자료: 단원별 접기 + 끌어서 순서 바꾸기
+const openUnits = new Set();
 async function paneLessons(p) {
   const [lessons, cls] = await Promise.all([api.allLessons(A.g), api.listClasses(A.g)]);
-  const nCls = classesOf(A.g).length;
+  const nCls = classesOf(A.g).length, units = groupUnits(lessons);
+  if (units.length && !units.some(u => openUnits.has(`${A.g}|${u.unit}`))) openUnits.add(`${A.g}|${units.at(-1).unit}`);
+  const grip = `<span class="grip" aria-hidden="true"><svg viewBox="0 0 12 18"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></span>`;
+  const row = l => { const open = classesOf(A.g).filter(c => (cls[c] || 0) >= l.seq).length;
+    return `<div class="lrow" data-id="${esc(l.id)}"><button class="dh" type="button" data-drag="row" aria-label="끌어서 순서 바꾸기">${grip}</button>
+      <span class="ln">${esc(l.no)}차시</span><span class="lt"><b>${esc(l.title)}</b><small>${[l.slide && "슬라이드", l.sheet && "학습지", (l.sims || []).length && `시뮬 ${l.sims.length}`].filter(Boolean).join(" · ") || "자료 없음"} · 공개 ${open}/${nCls}반</small></span>
+      <div class="acts"><button class="btn sm ghost" type="button" data-edit="${esc(l.id)}">수정</button><button class="btn sm danger" type="button" data-del="${esc(l.id)}">삭제</button></div></div>`; };
   p.innerHTML = `${gradeTabs()}
-    <div class="shead" style="margin:0 0 12px"><p style="margin:0">차시마다 슬라이드·학습지 링크와 시뮬레이션을 등록해요. <b>순서</b>는 진도 순서예요.</p><button class="btn pri" type="button" id="addL">+ 새 차시 추가</button></div>
-    ${lessons.length ? `<div class="panel" style="padding:8px 14px"><table class="tbl stack"><thead><tr><th>순서</th><th>단원</th><th>차시 · 제목</th><th>자료</th><th>공개된 반</th><th></th></tr></thead><tbody>
-      ${lessons.map(l => { const open = classesOf(A.g).filter(c => (cls[c] || 0) >= l.seq).length;
-        return `<tr><td class="num">${l.seq}</td><td>${esc(l.unit)}</td><td><b>${esc(l.no)}차시</b> ${esc(l.title)}</td>
-        <td>${[l.slide && "슬라이드", l.sheet && "학습지", (l.sims || []).length && `시뮬 ${l.sims.length}`].filter(Boolean).join(" · ") || "—"}</td>
-        <td>${open}/${nCls}반</td>
-        <td><div class="acts"><button class="btn sm ghost" type="button" data-edit="${esc(l.id)}">수정</button><button class="btn sm danger" type="button" data-del="${esc(l.id)}">삭제</button></div></td></tr>`; }).join("")}
-    </tbody></table></div>` : `<div class="empty">아직 등록된 차시가 없어요.</div>`}`;
-  p.querySelector("#addL").addEventListener("click", () => lessonForm({ seq: (lessons.at(-1)?.seq || 0) + 1, unit: lessons.at(-1)?.unit || "", no: (lessons.at(-1)?.no || 0) + 1, sims: [] }));
-  p.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => lessonForm(lessons.find(l => l.id === b.dataset.edit))));
+    <div class="shead" style="margin:0 0 12px"><p style="margin:0">단원 이름을 누르면 차시 목록이 열려요. 왼쪽 <b>⠿ 손잡이</b>를 끌어 차시 순서(진도 순서)를 바꾸고, 다른 단원으로 옮길 수도 있어요. 단원 손잡이를 끌면 단원 순서가 바뀌어요.</p><button class="btn pri" type="button" id="addL">+ 새 차시 추가</button></div>
+    ${units.length ? `<div class="ugrps" id="uList">${units.map((u, i) => `<details class="ugrp adm" data-unit="${esc(u.unit)}" ${openUnits.has(`${A.g}|${u.unit}`) ? "open" : ""}>
+      <summary><button class="dh" type="button" data-drag="unit" aria-label="단원 끌어서 옮기기">${grip}</button><span class="un">${i + 1}</span><b>${esc(u.unit)}</b><small>${u.items.length}차시</small>
+        <span class="uacts"><button class="btn sm ghost" type="button" data-addu="${esc(u.unit)}">+ 차시</button><button class="btn sm ghost" type="button" data-ren="${esc(u.unit)}">이름 바꾸기</button></span>
+        <svg class="i chv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="ubody llist">${u.items.map(row).join("")}</div></details>`).join("")}</div>
+      <p class="note" style="margin-top:12px">순서를 바꾸면 단원 안 차시 번호가 1, 2, 3…으로 자동으로 다시 매겨지고, 각 반의 '지금 차시'는 같은 차시를 그대로 가리켜요. 단, 지금 차시보다 뒤로 옮긴 차시는 그 반에서 다시 잠겨요.</p>`
+    : `<div class="empty">아직 등록된 차시가 없어요.</div>`}`;
+
+  const ul = p.querySelector("#uList");
+  ul?.querySelectorAll("details.ugrp").forEach(d => d.addEventListener("toggle", () => { const k = `${A.g}|${d.dataset.unit}`; d.open ? openUnits.add(k) : openUnits.delete(k); }));
+  p.querySelector("#addL").addEventListener("click", () => lessonForm({ unit: units.at(-1)?.unit || "", sims: [] }, lessons));
+  p.querySelectorAll("[data-addu]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); lessonForm({ unit: b.dataset.addu, sims: [] }, lessons); }));
+  p.querySelectorAll("[data-ren]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); renameUnit(b.dataset.ren, lessons); }));
+  p.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => lessonForm(lessons.find(l => l.id === b.dataset.edit), lessons)));
   p.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
     const l = lessons.find(x => x.id === b.dataset.del);
-    const m = openModal(`<h3>차시 삭제</h3><p>${esc(l.no)}차시 「${esc(l.title)}」을 지울까요? 학생 화면에서도 사라져요.</p>
+    const m = openModal(`<h3>차시 삭제</h3><p>${esc(l.unit)} ${esc(l.no)}차시 「${esc(l.title)}」을 지울까요? 학생 화면에서도 사라져요.</p>
       <div class="factions"><button class="btn ghost" type="button" data-close>취소</button><button class="btn pri" type="button" id="yes">삭제</button></div>`);
-    m.querySelector("#yes").addEventListener("click", async () => { try { await api.deleteLesson(A.g, l.id); closeModal(); toast("삭제했어요."); renderAdmin(); } catch (e) { toast(errMsg(e)); } });
+    m.querySelector("#yes").addEventListener("click", async () => {
+      try { await api.deleteLesson(A.g, l.id); await saveOrder(A.g, lessons.filter(x => x.id !== l.id)); closeModal(); toast("삭제했어요."); renderAdmin(); } catch (e) { toast(errMsg(e)); } });
   }));
+  if (ul) dragSort(ul, async () => {
+    const order = [...ul.querySelectorAll("details.ugrp")].flatMap(d => [...d.querySelectorAll(".lrow")].map(r => ({ ...lessons.find(l => l.id === r.dataset.id), unit: d.dataset.unit })));
+    try { if (await saveOrder(A.g, order, lessons)) toast("순서를 바꿨어요."); } catch (e) { toast(errMsg(e)); }
+    renderAdmin();
+  });
 }
 
-function lessonForm(l) {
+// 주어진 순서대로 seq(1,2,3…)와 단원 안 차시 번호를 다시 매겨 저장. 바뀐 게 없으면 false
+async function saveOrder(g, order, before = null) {
+  const cnt = {};
+  const items = groupUnits(order.map((l, i) => ({ ...l, seq: i + 1 }))).flatMap(u => u.items).map((l, i) => ({ id: l.id, seq: i + 1, unit: l.unit, no: (cnt[l.unit] = (cnt[l.unit] || 0) + 1) }));
+  const prev = new Map((before || order).map(l => [l.id, l]));
+  if (before && items.every(x => { const o = prev.get(x.id); return o && o.seq === x.seq && o.unit === x.unit && +o.no === x.no; })) return false;
+  if (!items.length) return false;
+  await api.reorderLessons(g, items);
+  if (D?.g === g) { await loadData(); }
+  return true;
+}
+
+function renameUnit(unit, lessons) {
+  const m = openModal(`<h3>단원 이름 바꾸기</h3><form id="rf" class="stack-sp"><label class="fld">새 이름<input id="rn" required value="${esc(unit)}"></label>
+    <p class="err" id="rerr" hidden></p><div class="factions"><button class="btn ghost" type="button" data-close>취소</button><button class="btn pri" type="submit">바꾸기</button></div></form>`);
+  m.querySelector("#rf").addEventListener("submit", async e => {
+    e.preventDefault();
+    const v = m.querySelector("#rn").value.trim(), er = m.querySelector("#rerr");
+    if (!v) { er.textContent = "이름을 적어 주세요."; er.hidden = false; return; }
+    try {
+      const order = lessons.map(l => l.unit === unit ? { ...l, unit: v } : l);
+      await saveOrder(A.g, order, lessons);
+      if (openUnits.delete(`${A.g}|${unit}`)) openUnits.add(`${A.g}|${v}`);
+      closeModal(); toast("단원 이름을 바꿨어요."); renderAdmin();
+    } catch (x) { er.textContent = errMsg(x); er.hidden = false; }
+  });
+}
+
+// 손잡이를 끌어 순서 바꾸기 (마우스·터치 모두). 차시 줄은 다른 단원으로도 옮길 수 있음
+function dragSort(root, onDrop) {
+  root.addEventListener("pointerdown", e => {
+    const h = e.target.closest("[data-drag]"); if (!h || e.button > 0) return;
+    e.preventDefault();
+    const kind = h.dataset.drag, item = kind === "row" ? h.closest(".lrow") : h.closest("details.ugrp");
+    const r = item.getBoundingClientRect(), dy = e.clientY - r.top;
+    const ghost = item.cloneNode(true);
+    ghost.classList.add("dghost"); Object.assign(ghost.style, { width: r.width + "px", left: r.left + "px", top: r.top + "px" });
+    document.body.appendChild(ghost);
+    const ph = document.createElement("div"); ph.className = "dph"; ph.style.height = (kind === "unit" ? Math.min(r.height, 64) : r.height) + "px";
+    if (kind === "unit") item.open = false;
+    item.after(ph); item.hidden = true;
+    let moved = false, openT = null, hoverD = null;
+    const move = ev => {
+      moved = true;
+      ghost.style.top = (ev.clientY - dy) + "px";
+      const y = ev.clientY;
+      if (kind === "unit") {
+        const gs = [...root.querySelectorAll("details.ugrp")].filter(d => d !== item);
+        const nx = gs.find(d => { const b = d.getBoundingClientRect(); return y < b.top + Math.min(b.height, 64) / 2; });
+        nx ? nx.before(ph) : root.appendChild(ph);
+      } else {
+        const gs = [...root.querySelectorAll("details.ugrp")];
+        const d = gs.find(g => { const b = g.getBoundingClientRect(); return y >= b.top && y <= b.bottom; })
+          || (y < gs[0].getBoundingClientRect().top ? gs[0] : gs.at(-1));
+        const list = d.querySelector(".llist");
+        if (!d.open) {
+          list.appendChild(ph);
+          if (hoverD !== d) { clearTimeout(openT); hoverD = d; openT = setTimeout(() => { d.open = true; }, 450); }
+        } else {
+          hoverD = null; clearTimeout(openT);
+          const rows = [...list.querySelectorAll(".lrow")].filter(x => x !== item);
+          const nx = rows.find(x => { const b = x.getBoundingClientRect(); return y < b.top + b.height / 2; });
+          nx ? nx.before(ph) : list.appendChild(ph);
+        }
+      }
+      const vh = innerHeight; if (y < 60) scrollBy(0, -12); else if (y > vh - 60) scrollBy(0, 12);
+    };
+    const up = () => {
+      removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+      clearTimeout(openT); ghost.remove(); ph.replaceWith(item); item.hidden = false; getSelection()?.removeAllRanges();
+      if (moved) onDrop();
+    };
+    addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  });
+  // 손잡이를 눌러도 단원이 접히거나 펼쳐지지 않게
+  root.addEventListener("click", e => { if (e.target.closest("[data-drag]")) e.preventDefault(); });
+}
+
+function lessonForm(l, lessons = []) {
   const sims = (l.sims || []).map(s => `${s.name} | ${s.url}`).join("\n");
   const m = openModal(`<h3>${l.id ? "차시 수정" : "새 차시"} · ${A.g}학년</h3>
     <form id="lf2" class="form" novalidate>
-      <label class="fld">순서<small>진도 순서 (1, 2, 3…)</small><input name="seq" type="number" min="1" required value="${esc(l.seq)}"></label>
-      <label class="fld">단원<small>&nbsp;</small><input name="unit" required value="${esc(l.unit)}"></label>
-      <label class="fld">차시 번호<small>단원 안에서의 차시</small><input name="no" type="number" min="1" required value="${esc(l.no)}"></label>
+      <label class="fld full">단원<small>있는 단원을 고르거나 새 이름을 적으면 새 단원이 생겨요. ${l.id ? `지금 ${esc(l.no)}차시` : "그 단원의 맨 끝 차시로 들어가요"}</small><input name="unit" list="unitList" required value="${esc(l.unit)}" autocomplete="off">
+        <datalist id="unitList">${[...new Set(lessons.map(x => x.unit))].map(u => `<option value="${esc(u)}">`).join("")}</datalist></label>
       <label class="fld full">제목<input name="title" required value="${esc(l.title)}"></label>
       <label class="fld full">슬라이드 링크<small>구글 슬라이드·드라이브 링크면 썸네일이 자동으로 떠요 (링크 공유: '링크가 있는 모든 사용자')</small><input name="slide" type="text" inputmode="url" placeholder="https://docs.google.com/presentation/d/…" value="${esc(l.slide === "#" ? "" : l.slide)}"></label>
       <label class="fld full">학습지 링크<input name="sheet" type="text" inputmode="url" placeholder="https://drive.google.com/file/d/…" value="${esc(l.sheet === "#" ? "" : l.sheet)}"></label>
@@ -1199,16 +1377,25 @@ function lessonForm(l) {
     e.preventDefault();
     const f = new FormData(e.target), v = k => String(f.get(k) || "").trim(), er = m.querySelector("#ferr");
     const raw = { slide: v("slide"), sheet: v("sheet"), thumb: v("thumb") };
-    const data = { seq: +v("seq"), unit: v("unit"), no: +v("no"), title: v("title"),
+    const unit = v("unit"), same = lessons.filter(x => x.unit === unit && x.id !== l.id);
+    // 새 차시(또는 단원을 옮긴 차시)는 그 단원의 끝에 넣고, 저장한 뒤 전체 번호를 다시 매김
+    const seq = l.id && l.unit === unit ? l.seq : same.length ? same.at(-1).seq + 0.5 : (lessons.at(-1)?.seq || 0) + 1;
+    const data = { seq, unit, no: l.id && l.unit === unit ? l.no : same.length + 1, title: v("title"),
       slide: cleanLink(raw.slide), sheet: cleanLink(raw.sheet), thumb: cleanLink(raw.thumb), sims: parseSims(v("sims")) };
     const LBL = { slide: "슬라이드 링크", sheet: "학습지 링크", thumb: "썸네일 이미지 주소" };
-    if (!data.seq || !data.unit || !data.no || !data.title) { er.textContent = "순서, 단원, 차시 번호, 제목은 꼭 적어 주세요."; er.hidden = false; return; }
+    if (!data.unit || !data.title) { er.textContent = "단원과 제목은 꼭 적어 주세요."; er.hidden = false; return; }
     const badF = Object.keys(LBL).find(k => data[k] && !isLink(data[k]));
     const badS = data.sims.find(x => !isLink(x.url));
     const cl = [data.slide, data.sheet, ...data.sims.map(x => x.url)].find(isClaudePage);
     if (cl) { er.innerHTML = "Claude 페이지 주소(claude.ai)는 학생이 열 수 없어요. 그 슬라이드를 HTML 파일로 받아 GitHub 저장소의 <b>slides</b> 폴더에 올린 뒤, 그 주소를 넣어 주세요. 예: " + esc(location.origin + location.pathname.replace(/[^/]*$/, "") + "slides/파일이름.html"); er.hidden = false; return; }
     if (badF || badS) { er.textContent = badF ? `${LBL[badF]}가 인터넷 주소가 아니에요. 주소 창의 주소를 통째로 복사해 붙여 넣어 주세요: ${raw[badF].slice(0, 60)}` : `시뮬레이션 '${badS.name}'의 주소를 확인해 주세요: ${badS.url.slice(0, 60)}`; er.hidden = false; return; }
-    try { await api.saveLesson(A.g, l.id ? { id: l.id, ...data } : data); closeModal(); toast("저장했어요."); renderAdmin(); if (D?.g === A.g) await loadData(); }
+    try {
+      const id = await api.saveLesson(A.g, l.id ? { id: l.id, ...data } : data);
+      const nid = l.id || id;
+      if (nid) { const all = lessons.filter(x => x.id !== nid).concat({ ...l, ...data, id: nid }).sort((a, b) => a.seq - b.seq); await saveOrder(A.g, all, await api.allLessons(A.g)); }
+      openUnits.add(`${A.g}|${unit}`);
+      closeModal(); toast("저장했어요."); renderAdmin(); if (D?.g === A.g) await loadData();
+    }
     catch (x) { er.textContent = errMsg(x); er.hidden = false; }
   });
 }
@@ -1216,10 +1403,12 @@ function lessonForm(l) {
 // 평가 일정
 async function paneExams(p) {
   const ex = (await api.listExams()).sort((a, b) => parse(a.date) - parse(b.date));
-  p.innerHTML = `<div class="shead" style="margin:0 0 12px"><p style="margin:0">수행평가·지필평가를 등록하면 해당 학년 학생 화면에 D-day로 보여요. 지난 평가는 자동으로 숨겨져요.</p><button class="btn pri" type="button" id="addE">+ 평가 추가</button></div>
+  p.innerHTML = `<div class="shead" style="margin:0 0 12px"><p style="margin:0">수행평가·지필평가를 등록하면 해당 학년 학생 화면에 D-day로 보여요. 반마다 날짜가 다르면 '반별 날짜'에 적어 주세요. 지난 평가는 자동으로 숨겨져요.</p><button class="btn pri" type="button" id="addE">+ 평가 추가</button></div>
     ${ex.length ? `<div class="panel" style="padding:8px 14px"><table class="tbl stack"><thead><tr><th>날짜</th><th>학년</th><th>제목</th><th>안내</th><th></th></tr></thead><tbody>
-      ${ex.map(e => `<tr style="${diff(e.end || e.date) < 0 ? "opacity:.5" : ""}"><td style="white-space:nowrap">${short(e.date)}${e.end ? "~" + short(e.end) : ""}</td><td>${e.grade ? e.grade + "학년" : "전체"}</td><td><b>${esc(e.title)}</b></td><td>${esc(e.detail)}</td>
-        <td><div class="acts"><button class="btn sm ghost" type="button" data-edit="${esc(e.id)}">수정</button><button class="btn sm danger" type="button" data-del="${esc(e.id)}">삭제</button></div></td></tr>`).join("")}
+      ${ex.map(e => { const cd = e.grade && e.classDates ? Object.entries(e.classDates).filter(([, v]) => v).sort((a, b) => a[0] - b[0]) : [];
+        const lastDay = [e.end || e.date, ...cd.map(x => x[1])].sort().at(-1);
+        return `<tr style="${diff(lastDay) < 0 ? "opacity:.5" : ""}"><td style="white-space:nowrap">${short(e.date)}${e.end ? "~" + short(e.end) : ""}${cd.length ? `<div class="cdl">${cd.map(([c, v]) => `<span>${c}반 ${short(v)}</span>`).join("")}</div>` : ""}</td><td>${e.grade ? e.grade + "학년" : "전체"}</td><td><b>${esc(e.title)}</b></td><td>${esc(e.detail)}</td>
+        <td><div class="acts"><button class="btn sm ghost" type="button" data-edit="${esc(e.id)}">수정</button><button class="btn sm danger" type="button" data-del="${esc(e.id)}">삭제</button></div></td></tr>`; }).join("")}
     </tbody></table></div>` : `<div class="empty">등록된 평가가 없어요.</div>`}`;
   p.querySelector("#addE").addEventListener("click", () => examForm({ grade: A.g }));
   p.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => examForm(ex.find(e => e.id === b.dataset.edit))));
@@ -1229,19 +1418,36 @@ function examForm(e) {
   const m = openModal(`<h3>${e.id ? "평가 수정" : "평가 추가"}</h3>
     <form id="ef" class="form" novalidate>
       <label class="fld">학년<select name="grade"><option value="0">전체 학년</option>${SCHOOL.grades.map(g => `<option value="${g}" ${e.grade === g ? "selected" : ""}>${g}학년</option>`).join("")}</select></label>
-      <label class="fld">날짜<input name="date" type="date" required value="${esc(e.date)}"></label>
-      <label class="fld">끝나는 날 (선택)<input name="end" type="date" value="${esc(e.end)}"></label>
+      <label class="fld">날짜<small>기본 날짜 (반별 날짜가 없는 반)</small><input name="date" type="date" required value="${esc(e.date)}"></label>
+      <label class="fld">끝나는 날 (선택)<small>기본 날짜에만 적용</small><input name="end" type="date" value="${esc(e.end)}"></label>
+      <div class="fld full cdbox" id="cdBox"></div>
       <label class="fld full">제목<small>'수행평가 · 옴의 법칙'처럼 쓰면 앞부분이 D-day 칩에 떠요</small><input name="title" required value="${esc(e.title)}"></label>
       <label class="fld full">안내 (범위, 준비물)<input name="detail" value="${esc(e.detail)}"></label>
       <p class="err full" id="ferr" hidden></p>
       <div class="factions"><button class="btn ghost" type="button" data-close>취소</button><button class="btn pri" type="submit">저장</button></div>
     </form>`);
+  const cdv = { ...(e.classDates || {}) };
+  const box = m.querySelector("#cdBox"), gSel = m.querySelector("select[name=grade]");
+  const drawCd = () => {
+    box.querySelectorAll("input[data-cd]").forEach(i => { cdv[i.dataset.cd] = i.value; });
+    const g = +gSel.value;
+    if (!g) { box.innerHTML = `<span class="cdh">반별 날짜</span><small>학년을 고르면 반마다 다른 날짜를 정할 수 있어요.</small>`; return; }
+    const on = Object.values(cdv).some(Boolean);
+    box.innerHTML = `<label class="cdt"><input type="checkbox" id="cdOn" ${on ? "checked" : ""}> 반마다 날짜가 달라요 <small>(비워 둔 반은 기본 날짜)</small></label>
+      <div class="cdg" ${on ? "" : "hidden"}>${classesOf(g).map(c => `<label><span>${c}반</span><input type="date" data-cd="${c}" value="${esc(cdv[c] || "")}"></label>`).join("")}</div>`;
+    box.querySelector("#cdOn").addEventListener("change", ev => { box.querySelector(".cdg").hidden = !ev.target.checked; });
+  };
+  drawCd(); gSel.addEventListener("change", drawCd);
   m.querySelector("#ef").addEventListener("submit", async ev => {
     ev.preventDefault();
     const f = new FormData(ev.target), v = k => String(f.get(k) || "").trim(), er = m.querySelector("#ferr");
     const data = { grade: +v("grade"), date: v("date"), end: v("end"), title: v("title"), detail: v("detail") };
     if (!data.date || !data.title) { er.textContent = "날짜와 제목은 꼭 적어 주세요."; er.hidden = false; return; }
     if (!data.end) delete data.end;
+    const cdOn = box.querySelector("#cdOn")?.checked;
+    const cd = {};
+    if (data.grade && cdOn) box.querySelectorAll("input[data-cd]").forEach(i => { if (i.value && i.value !== data.date) cd[i.dataset.cd] = i.value; });
+    if (Object.keys(cd).length) data.classDates = cd;
     try { await api.saveExam(e.id ? { id: e.id, ...data } : data); closeModal(); toast("저장했어요."); renderAdmin(); await loadData(); renderHeader(); }
     catch (x) { er.textContent = errMsg(x); er.hidden = false; }
   });
