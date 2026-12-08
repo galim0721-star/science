@@ -76,6 +76,40 @@ body:has(.dghost){cursor:grabbing;user-select:none}
 .yr-steps li>span:first-child{display:flex;flex-direction:column;gap:2px}.yr-steps small{color:var(--soft)}
 .yr-ok{font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap}
 .pwbig{font-size:48px;font-weight:900;letter-spacing:.12em;text-align:center;padding:18px;border-radius:16px;background:var(--chip);margin:10px 0;font-variant-numeric:tabular-nums}
+
+/* 공지 */
+.notice{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:12px 18px;border-radius:16px;background:#fff4d6;color:#5b4300;font-weight:700;font-size:16px;border:1px solid #f5dc93}
+.notice span{flex:1}.notice small{font-weight:700;opacity:.75}
+/* 이해도 체크 */
+.chk{display:flex;gap:6px;margin-top:8px}
+.chk button{flex:1;min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:20px;cursor:pointer;filter:grayscale(.85);opacity:.7}
+.chk button[aria-pressed=true]{filter:none;opacity:1;border-color:var(--navy);background:var(--chip);box-shadow:inset 0 0 0 1px var(--navy)}
+.chk-t{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.chk-r{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) repeat(3,auto);gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--chip)}
+.chk-r>span small{display:block;color:var(--soft)}
+.chk-bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--line);position:relative}
+.chk-bar i.v3{background:#40c057}.chk-bar i.v2{background:#fab005}.chk-bar i.v1{background:#fa5252}.chk-bar em{position:absolute;inset:0;font-size:11px;font-style:normal;text-align:center;line-height:14px;color:var(--soft)}
+.chk-n{border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer;background:var(--card)}.chk-n:disabled{opacity:.4;cursor:default}
+.chk-n.v1:not(:disabled){background:#ffe3e3;color:#a61e1e}
+/* 학기 기록 */
+.sr-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 12px}.sr-tools input{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+.sr-n{color:var(--soft);font-weight:700}.tblwrap{overflow:auto}.tbl.sr td,.tbl.sr th{white-space:nowrap}
+/* 복습 퀴즈·오답 노트 */
+.rv{display:flex;flex-direction:column;gap:12px;max-width:900px;margin:0 auto}
+.rv-h{display:flex;justify-content:space-between;gap:10px;color:var(--soft);font-weight:700}
+.rv-q{font-size:clamp(22px,3vw,30px);line-height:1.4;margin:6px 0;text-align:center}
+.rv-fb{margin-top:6px;padding:16px;border-radius:16px;background:var(--chip);text-align:center;font-size:17px}
+.rv-fb.ok{background:#e6f5ec}.rv-fb.no{background:#fdecec}.rv-fb b{font-size:22px}.rv-fb p{margin:6px 0}
+.rv-end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:640px;margin:0 auto;padding:32px}
+.rv-end>b{font-size:30px}.rv-end .sg-medal{font-size:84px!important}
+.nlist{display:flex;flex-direction:column;gap:12px}
+.ncard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.nh{display:flex;gap:8px;align-items:center}.nh small{color:var(--soft);font-weight:600}
+.nq{font-size:18px;line-height:1.45}.nmy{margin:0;color:#a61e1e;font-weight:600}.nok{margin:0;color:#1d7a46;font-weight:700}
+.nact{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.nplay:not(:empty){margin-top:8px}
+.aw .sg-opts button{min-height:12vh}.aw .sg-opts.ox button{min-height:22vh}
+.rvt{margin-left:10px;vertical-align:middle}
+@media(max-width:700px){.chk-r{grid-template-columns:1fr auto auto auto}.chk-bar{grid-column:1/-1;order:9}}
 </style>
 </head>
 <body>
@@ -151,7 +185,7 @@ main.wrap{padding-top:24px;min-height:60vh}
 a.row:hover{border-color:var(--soft)}
 .chev{width:30px;height:30px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--soft)}
 .chev svg{width:16px;height:16px}
-.menu{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:26px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.menu{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:26px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}
 .mi{display:grid;justify-items:center;gap:12px;text-decoration:none;font-weight:600;font-size:15px;padding:6px;border-radius:16px;text-align:center}
 .mi .c{width:76px;height:76px;border-radius:50%;background:var(--chip);display:grid;place-items:center;transition:transform .2s,background .2s;color:var(--navyInk)}
 .mi .c svg{width:30px;height:30px}
@@ -842,6 +876,12 @@ async function firebaseApi() {
     // 비밀번호를 잊은 학생: 새 임시 비밀번호로 계정을 바꿔 끼우고(도장은 그대로), 첫 로그인 때 새 비밀번호를 정하게 함
     async resetStudent(s, pw) { return this.createStudent(s.grade, s.cls, s.num, s.name || "", pw, { replace: true, mustChange: true }); },
     async clearMustChange() { if (me?.uid) await F.updateDoc(d("students", me.uid), { mustChange: false }); },
+    // 오답 노트·이해도 체크 (학생 본인만 쓰기)
+    async getNotes() { const s = await F.getDoc(d("notes", me.uid)); return s.exists() ? (s.data().items || []) : []; },
+    async saveNotes(items) { await F.setDoc(d("notes", me.uid), { items: items.slice(-300) }); },
+    async getChecks() { const s = await F.getDoc(d("checks", me.uid)); return s.exists() ? (s.data().m || {}) : {}; },
+    async saveCheck(lessonId, v) { await F.setDoc(d("checks", me.uid), { grade: me.grade, cls: me.cls, num: me.num, name: me.name || "", m: { [lessonId]: v } }, { merge: true }); },
+    async listChecks(g, c) { return rows(await F.getDocs(F.query(col("checks"), F.where("grade", "==", g), F.where("cls", "==", c)))); },
     // 백업·새 학년
     async allStudents() { return rows(await F.getDocs(col("students"))); },
     async allStamps() { return rows(await F.getDocs(col("stamps"))); },
@@ -994,7 +1034,7 @@ function demoApi() {
   // 로그인 상태는 탭마다 따로 (한 탭은 선생님, 다른 탭은 학생으로 체험)
   const sess = { get() { try { return sessionStorage.getItem(KEY + "-who"); } catch { return null; } }, set(v) { try { v ? sessionStorage.setItem(KEY + "-who", v) : sessionStorage.removeItem(KEY + "-who"); } catch {} } };
   Object.defineProperty(S, "session", { get: () => sess.get(), set: v => sess.set(v), enumerable: false, configurable: true });
-  const reload = () => { try { const n = JSON.parse(localStorage.getItem(KEY)); if (n) { for (const k of ["site", "lessons", "classes", "exams", "students", "stamps", "prep"]) S[k] = n[k] || S[k]; } } catch {} };
+  const reload = () => { try { const n = JSON.parse(localStorage.getItem(KEY)); if (n) { for (const k of ["site", "lessons", "classes", "exams", "students", "stamps", "prep", "notes", "checks"]) S[k] = n[k] || S[k]; } } catch {} };
   const clone = x => JSON.parse(JSON.stringify(x));
   const wait = () => new Promise(r => setTimeout(r, 120));
   const prof = () => {
@@ -1070,6 +1110,11 @@ function demoApi() {
     },
     async resetStudent(s, pw) { reload(); const x = S.students.find(y => y.uid === (s.uid || s.id)); if (!x) throw new ApiError("x", "학생을 찾지 못했어요."); x.pw = pw; x.mustChange = true; save(); return x.uid; },
     async clearMustChange() { const x = S.students.find(y => y.uid === S.session); if (x) { x.mustChange = false; save(); } },
+    async getNotes() { reload(); return clone((S.notes || {})[S.session] || []); },
+    async saveNotes(items) { reload(); S.notes = S.notes || {}; S.notes[S.session] = items.slice(-300); save(); },
+    async getChecks() { reload(); return clone(((S.checks || {})[S.session] || {}).m || {}); },
+    async saveCheck(lessonId, v) { reload(); S.checks = S.checks || {}; const s = S.students.find(x => x.uid === S.session) || {}; const c = S.checks[S.session] = S.checks[S.session] || { grade: s.grade, cls: s.cls, num: s.num, name: s.name || "", m: {} }; c.m[lessonId] = v; save(); },
+    async listChecks(g, c) { reload(); return Object.entries(S.checks || {}).filter(([, v]) => v.grade === g && v.cls === c).map(([id, v]) => ({ id, ...clone(v) })); },
     async allStudents() { reload(); return clone(S.students); },
     async allStamps() { reload(); return clone(S.stamps || []); },
     async allClasses() { reload(); return Object.entries(S.classes).map(([id, cur]) => ({ id, cur })); },
@@ -1089,7 +1134,7 @@ const api = DEMO ? demoApi() : await firebaseApi();
 
 
 clearTimeout(window.__bootTimer);
-const APP_VERSION = "12.09-1";
+const APP_VERSION = "12.09-2";
 
 // ---------------------------------------------------------------- 도우미
 const $ = s => document.querySelector(s);
@@ -1229,6 +1274,8 @@ const ugrp = (u, i, body, open, label) => `<details class="ugrp" ${open ? "open"
 async function loadData() {
   D = null;
   if (!me || (me.role !== "student" && me.role !== "teacher")) return;
+  CHK = null; NOTES = null;
+  if (me.role === "student") await loadChecks();
   const { g, c } = viewClass();
   // 예전에 저장한 반 문서에 '열린 차시 묶음'을 한 번 채워 둠 (선생님 로그인 때 한 번)
   if (me.role === "teacher" && api.refreshOpen && !loadData.bundled) { loadData.bundled = true; SCHOOL.grades.forEach(x => api.refreshOpen(x).catch(() => {})); }
@@ -1356,6 +1403,8 @@ const menu = `<nav class="menu" aria-label="자료 메뉴">
   <a class="mi" href="#slides"><span class="c">${I.screen}</span>지난 수업 슬라이드</a>
   <a class="mi" href="#worksheets"><span class="c">${I.sheet}</span>학습지 받기</a>
   <a class="mi" href="#lab"><span class="c">${I.flask}</span>실험실</a>
+  <a class="mi" href="#review"><span class="c">${I.pen}</span>복습 퀴즈</a>
+  <a class="mi" href="#notes"><span class="c">${I.doc}</span>오답 노트</a>
   <a class="mi" href="#stamps"><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.3 6.8 19l1-5.8-4.2-4.1 5.8-.8z"/></svg></span>칭찬 도장판</a></nav>`;
 
 function homeView() {
@@ -1365,7 +1414,7 @@ function homeView() {
 
   if (!me || !D) {
     const unknown = me && me.role === "unknown";
-    return `<div class="top"><div class="hero">${stars()}
+    return `${noticeBar()}<div class="top"><div class="hero">${stars()}
       <div class="kicker"><span class="pill">${pill}</span></div>
       <h1>${unknown ? "계정 정보를 찾을 수 없어요" : "로그인하면 우리 반 수업이 보여요"}</h1>
       <p class="cheer">${esc(cheer)}</p>
@@ -1379,7 +1428,7 @@ function homeView() {
   const cur = D.lessons.find(l => l.seq === D.cur) || D.lessons[D.lessons.length - 1];
   const lab = me.role === "teacher" ? `${D.g}학년 ${D.c}반의 오늘 수업` : "오늘 배울 내용";
   const first = D.exams[0];
-  return `<div class="top"><div class="hero">${stars()}
+  return `${noticeBar()}<div class="top"><div class="hero">${stars()}
     <div class="kicker"><span class="pill">${pill}</span><span>${lab}</span></div>
     <h1>${cur ? `${esc(cur.no)}차시 · ${esc(cur.title)}` : "아직 시작한 수업이 없어요"}</h1>
     <p class="cheer">${esc(cheer)}</p>
@@ -1410,7 +1459,7 @@ function slidesView() {
   return `<div class="sub"><a class="back" href="#home">← 처음으로</a>
     <div class="shead"><div><h2>지난 수업 슬라이드</h2><p>우리 반에서 배운 차시의 슬라이드를 단원별로 모았어요. 단원 이름을 누르면 열리고 닫혀요.</p></div></div>
     ${n ? `<div class="ugrps">${units.map((u, i) => [u, i]).reverse().map(([u, i]) => ugrp(u, i + 1,
-        `<div class="grid">${u.items.map(l => `<div class="scard">${thumb(l)}<div><b>${esc(l.no)}차시 · ${esc(l.title)}</b><small>${esc(u.unit)}</small></div></div>`).join("")}</div>`, i === n - 1)).join("")}</div>`
+        `<div class="grid">${u.items.map(l => `<div class="scard">${thumb(l)}<div><b>${esc(l.no)}차시 · ${esc(l.title)}</b><small>${esc(u.unit)}</small>${checkBar(l)}</div></div>`).join("")}</div>`, i === n - 1)).join("")}</div>`
       : `<div class="empty">아직 지난 수업이 없어요.</div>`}</div>`;
 }
 
@@ -1444,7 +1493,7 @@ function labView() {
 
 // ---------------------------------------------------------------- 관리 화면
 const A = { tab: store.get("atab") || "progress", g: SCHOOL.grades[0], c: 1 };
-const TABS = [["progress", "반별 진도"], ["lessons", "수업 자료"], ["prep", "수업 준비"], ["stamps", "칭찬 도장"], ["exams", "평가 일정"], ["students", "학생 계정"], ["site", "사이트 설정"], ["year", "백업·새 학년"]];
+const TABS = [["progress", "반별 진도"], ["lessons", "수업 자료"], ["prep", "수업 준비"], ["stamps", "칭찬 도장"], ["exams", "평가 일정"], ["students", "학생 계정"], ["record", "학생 기록"], ["site", "사이트 설정"], ["year", "백업·새 학년"]];
 
 function adminView() {
   if (me?.role !== "teacher") return `<div class="empty">선생님만 볼 수 있는 화면이에요.</div>`;
@@ -1459,7 +1508,7 @@ async function renderAdmin() {
   if (!SCHOOL.grades.includes(A.g)) A.g = SCHOOL.grades[0];
   if (!classesOf(A.g).includes(A.c)) A.c = classesOf(A.g)[0] || 1;
   document.querySelectorAll(".atab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === A.tab));
-  try { await ({ progress: paneProgress, lessons: paneLessons, prep: panePrep, exams: paneExams, students: paneStudents, stamps: paneStamps, site: paneSite, year: paneYear }[A.tab] || paneProgress)(p); }
+  try { await ({ progress: paneProgress, lessons: paneLessons, prep: panePrep, exams: paneExams, students: paneStudents, stamps: paneStamps, site: paneSite, year: paneYear, record: paneRecord }[A.tab] || paneProgress)(p); }
   catch (e) { p.innerHTML = `<div class="empty err">${esc(errMsg(e))}</div>`; }
 }
 document.addEventListener("click", e => {
@@ -1769,12 +1818,17 @@ async function paneSite(p) {
     <label class="fld">선생님 이름<small>'○○과 함께 하는 과학'에 들어가요</small><input name="teacher" value="${esc(site.teacher)}"></label>
     <label class="fld">과목<small>&nbsp;</small><input name="subject" value="${esc(site.subject)}"></label>
     <label class="fld">칭찬 도장판 크기<small>한 판에 들어가는 도장 수</small><select name="stampBoard">${[10, 15, 20, 30].map(n => `<option value="${n}" ${boardSize() === n ? "selected" : ""}>${n}칸</option>`).join("")}</select></label>
+    <label class="fld full">📢 공지 한 줄<small>홈 화면 맨 위에 떠요. 비우면 안 보여요. 예) 내일 준비물: 자, 색연필</small><input name="ntext" maxlength="120" value="${esc(site.notice?.text || "")}"></label>
+    <label class="fld">공지 보일 학년<select name="ngrade"><option value="0">모든 학년</option>${SCHOOL.grades.map(g => `<option value="${g}" ${+site.notice?.grade === g ? "selected" : ""}>${g}학년만</option>`).join("")}</select></label>
+    <label class="fld">공지 마지막 날 (선택)<small>이 날이 지나면 저절로 사라져요</small><input name="nuntil" type="date" value="${esc(site.notice?.until || "")}"></label>
+    <label class="fld full cdt" style="flex-direction:row"><input type="checkbox" name="gstamp" ${site.gameStamp === false ? "" : "checked"}> 🏆 퀴즈 대회가 끝나면 1~5등에게 '퀴즈 대회' 칭찬 도장을 자동으로 줘요</label>
     <label class="fld full">응원 문구<small>한 줄에 하나씩. 홈 화면에 무작위로 하나씩 떠요</small><textarea name="cheers" style="min-height:180px">${esc((site.cheers || []).join("\n"))}</textarea></label>
     <div class="factions"><button class="btn pri" type="submit">저장</button></div></form></div>`;
   p.querySelector("#stf").addEventListener("submit", async e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const data = { teacher: String(f.get("teacher")).trim(), subject: String(f.get("subject")).trim(), cheers: String(f.get("cheers")).split("\n").map(x => x.trim()).filter(Boolean), stampBoard: +f.get("stampBoard") || 20 };
+    const data = { teacher: String(f.get("teacher")).trim(), subject: String(f.get("subject")).trim(), cheers: String(f.get("cheers")).split("\n").map(x => x.trim()).filter(Boolean), stampBoard: +f.get("stampBoard") || 20,
+      notice: { text: String(f.get("ntext") || "").trim(), grade: +f.get("ngrade") || 0, until: String(f.get("nuntil") || "") }, gameStamp: !!f.get("gstamp") };
     try { await api.saveSite(data); site = { ...site, ...data }; renderHeader(); toast("저장했어요."); } catch (x) { toast(errMsg(x)); }
   });
 }
@@ -1783,10 +1837,11 @@ async function paneSite(p) {
 function render() {
   renderHeader();
   const v = (location.hash || "#home").slice(1);
-  const views = { home: homeView, slides: slidesView, worksheets: worksheetsView, lab: labView, admin: adminView, live: liveTeacherView, stamps: stampsView };
+  const views = { home: homeView, slides: slidesView, worksheets: worksheetsView, lab: labView, review: reviewView, notes: notesView, admin: adminView, live: liveTeacherView, stamps: stampsView };
   const main = $("#main");
   main.innerHTML = (views[v] || homeView)();
   wireThumbs(main);
+  wireChecks(main);
   checkNewStamps();
   main.querySelectorAll("[data-gotab]").forEach(a => a.addEventListener("click", () => { A.tab = a.dataset.gotab; store.set("atab", A.tab); }));
   if (v === "worksheets" && D) { renderWs(); $("#q").addEventListener("input", renderWs); }
@@ -1806,6 +1861,7 @@ const STAMPS = {
   talk:  { name: "발표왕", color: "#3b5bdb", icon: `<path d="M13 15h22a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H22l-6 5v-5h-3a3 3 0 0 1-3-3V18a3 3 0 0 1 3-3z"/><path d="M17 22h14M17 26h9" stroke-width="2.4" fill="none"/>` },
   bulb:  { name: "아이디어", color: "#e67700", icon: `<path d="M24 11a9 9 0 0 0-5 16.5V31h10v-3.5A9 9 0 0 0 24 11z"/><path d="M20 35h8" stroke-width="2.6" fill="none"/>` },
   flask: { name: "실험 척척", color: "#2b8a3e", icon: `<path d="M20 11h8M21 11v9l-8 13a2.5 2.5 0 0 0 2.2 3.8h17.6A2.5 2.5 0 0 0 35 33l-8-13v-9" /><path d="M16.5 29h15" stroke-width="2.4" fill="none"/>` },
+  trophy: { name: "퀴즈 대회", color: "#d4a20b", icon: `<path d="M17 12h14v6a7 7 0 0 1-14 0z"/><path d="M17 14h-4a4 4 0 0 0 4 6M31 14h4a4 4 0 0 1-4 6" fill="none" stroke-width="2.4"/><path d="M24 25v5M19 35h10l-1.5-5h-7z"/>` },
   heart: { name: "배려왕", color: "#c2255c", icon: `<path d="M24 35s-11-6.6-11-14a6 6 0 0 1 11-3.3A6 6 0 0 1 35 21c0 7.4-11 14-11 14z"/>` }
 };
 const stampKind = k => STAMPS[k] || STAMPS.star;
@@ -2206,6 +2262,7 @@ function endConfirm() {
       const rec = compileRecord(rt.now());
       await rt.set(`records/${TL.cls}/${TL.sess.sid}`, rec);
       await rt.set(`records/_idx/${TL.cls}/${TL.sess.sid}`, recIdxOf(rec));
+      await saveSum(TL.cls, TL.sess.sid, rec);
       stopBots();
       await rt.set(`live/${TL.cls}`, { session: { on: false } });
       const [g, c] = TL.cls.split("-").map(Number); api.setLive(g, c, null).catch(() => {});
@@ -3745,26 +3802,30 @@ async function panePrep(p) {
       <select class="sel" id="apL" aria-label="차시"><option value="*">모든 차시</option>${lessons.map(l => `<option value="${esc(l.id)}" ${AP.lesson === l.id ? "selected" : ""}>${lab(l)}</option>`).join("")}<option value="" ${AP.lesson === "" ? "selected" : ""}>차시 지정 안 함</option></select>
       <span class="prep-add">${Object.entries(PREP_KINDS).map(([k, v]) => `<button class="btn sm pri" type="button" data-padd="${k}">+ ${v}</button>`).join("")}</span>
     </div>
-    ${groups.length ? groups.map(g => `<div class="panel prep-g"><h3>${lab(g.l)}</h3>${g.items.map(x => `<div class="pitem"><span class="pk pk-${x.kind}">${PREP_KINDS[x.kind]}</span><span><b>${esc(prepText(x))}</b><small>${esc(prepMeta(x))}</small></span>
+    ${groups.length ? groups.map(g => `<div class="panel prep-g"><h3>${lab(g.l)}${g.l && mine.some(x => x.kind === "quiz" && x.lessonId === g.l.id && x.type !== "vote") ? `<button class="btn sm ${g.l.review ? "pri" : "ghost"} rvt" type="button" data-rvt="${esc(g.l.id)}" aria-pressed="${!!g.l.review}" title="학생 '복습 퀴즈'에 이 차시 퀴즈를 열어요 (그 반 진도까지 열린 차시만 보여요)">📚 복습 퀴즈 ${g.l.review ? "공개 중" : "공개하기"}</button>` : ""}</h3>${g.items.map(x => `<div class="pitem"><span class="pk pk-${x.kind}">${PREP_KINDS[x.kind]}</span><span><b>${esc(prepText(x))}</b><small>${esc(prepMeta(x))}</small></span>
       <div class="acts">${x.kind === "quiz" ? `<button class="btn sm ghost" type="button" data-pmv="${esc(x.id)}|-1" aria-label="위로" title="대회 순서 위로">▲</button><button class="btn sm ghost" type="button" data-pmv="${esc(x.id)}|1" aria-label="아래로" title="대회 순서 아래로">▼</button>` : ""}<button class="btn sm ghost" type="button" data-pe="${esc(x.id)}">수정</button><button class="btn sm ghost" type="button" data-pc="${esc(x.id)}">복사</button><button class="btn sm danger" type="button" data-pd="${esc(x.id)}">삭제</button></div></div>`).join("")}</div>`).join("")
       : `<div class="empty">${mine.length ? "고른 조건에 맞는 항목이 없어요." : `${A.g}학년에 저장한 항목이 아직 없어요. 위의 <b>+ 퀴즈</b> 같은 버튼으로 만들어 보세요.`}</div>`}`;
   p.querySelectorAll("[data-pk]").forEach(b => b.addEventListener("click", () => { AP.kind = b.dataset.pk; renderAdmin(); }));
   p.querySelector("#apL").addEventListener("change", e => { AP.lesson = e.target.value; renderAdmin(); });
   const defLesson = () => AP.lesson !== "*" ? AP.lesson : (lessons.at(-1)?.id || "");
   p.querySelectorAll("[data-padd]").forEach(b => b.addEventListener("click", () => prepForm({ kind: b.dataset.padd, grade: A.g, lessonId: defLesson(), type: "ox" }, lessons)));
+  p.querySelectorAll("[data-rvt]").forEach(b => b.addEventListener("click", async () => {
+    const on = b.getAttribute("aria-pressed") !== "true"; b.disabled = true;
+    try { await setReview(A.g, b.dataset.rvt, on); toast(on ? "복습 퀴즈로 열었어요. 학생 화면 '복습 퀴즈'에 나와요." : "복습 퀴즈를 닫았어요."); renderAdmin(); } catch (e) { toast(errMsg(e)); b.disabled = false; }
+  }));
   p.querySelectorAll("[data-pmv]").forEach(b => b.addEventListener("click", async () => {
     const [id, dir] = b.dataset.pmv.split("|"), x = items.find(y => y.id === id);
     const same = items.filter(y => y.kind === "quiz" && +y.grade === A.g && (y.lessonId || "") === (x.lessonId || "")).sort((a, c) => ordOf(a) - ordOf(c));
     const i = same.indexOf(x), j = i + +dir; if (j < 0 || j >= same.length) return;
     [same[i], same[j]] = [same[j], same[i]];
-    try { await Promise.all(same.map((y, k) => (y.ord === k ? null : api.savePrep({ ...y, ord: k }))).filter(Boolean)); renderAdmin(); } catch (e) { toast(errMsg(e)); }
+    try { await Promise.all(same.map((y, k) => (y.ord === k ? null : api.savePrep({ ...y, ord: k }))).filter(Boolean)); await loadPrep(true); await syncReviews(A.g); renderAdmin(); } catch (e) { toast(errMsg(e)); }
   }));
   p.querySelectorAll("[data-pe]").forEach(b => b.addEventListener("click", () => prepForm(items.find(x => x.id === b.dataset.pe), lessons)));
   p.querySelectorAll("[data-pc]").forEach(b => b.addEventListener("click", () => { const { id, ...x } = items.find(y => y.id === b.dataset.pc); prepForm({ ...x }, lessons); }));
   p.querySelectorAll("[data-pd]").forEach(b => b.addEventListener("click", async () => {
     const x = items.find(y => y.id === b.dataset.pd);
     const m = openModal(`<h3>삭제</h3><p>「${esc(prepText(x))}」을 지울까요?</p><div class="factions"><button class="btn ghost" type="button" data-close>취소</button><button class="btn pri" type="button" id="yes">삭제</button></div>`);
-    m.querySelector("#yes").addEventListener("click", async () => { try { await api.deletePrep(x.id); closeModal(); toast("삭제했어요."); renderAdmin(); } catch (e) { toast(errMsg(e)); } });
+    m.querySelector("#yes").addEventListener("click", async () => { try { await api.deletePrep(x.id); await loadPrep(true); if (x.kind === "quiz") await syncReviews(A.g); closeModal(); toast("삭제했어요."); renderAdmin(); } catch (e) { toast(errMsg(e)); } });
   }));
 }
 function prepForm(x, lessons) {
@@ -3787,7 +3848,7 @@ function prepForm(x, lessons) {
     const d = k === "quiz" ? readQuiz(f, t) : k === "write" ? readWriteForm(f) : k === "words" ? readWords(f) : readBoard(f);
     if (typeof d === "string") { er.textContent = d; er.hidden = false; return; }
     if (k === "board" && !d.prompt) { er.textContent = "화이트보드 주제를 적어 주세요."; er.hidden = false; return; }
-    try { await api.savePrep({ ...(x.id ? { id: x.id } : {}), kind: k, grade: x.grade, lessonId: String(f.get("lesson") || ""), ...d, at: x.at || Date.now() }); closeModal(); toast("저장했어요."); renderAdmin(); }
+    try { await api.savePrep({ ...(x.id ? { id: x.id } : {}), kind: k, grade: x.grade, lessonId: String(f.get("lesson") || ""), ...d, at: x.at || Date.now() }); await loadPrep(true); if (k === "quiz") await syncReviews(x.grade); closeModal(); toast("저장했어요."); renderAdmin(); }
     catch (y) { er.textContent = errMsg(y); er.hidden = false; }
   });
 }
@@ -3978,6 +4039,7 @@ async function gameNext() {
   const res = TL.gres?.[G.id] || {};
   const top = Object.values(res).sort((a, b) => a.rank - b.rank).slice(0, 5).map(r => ({ num: r.num, name: r.name, s: r.s, c: r.c }));
   await setSess({ "game/phase": "final", "game/top": top });
+  gameStamps(G, top);
 }
 function gameEnd() { TL.stageOpen = false; $("#gstage")?.remove(); setSess({ mode: "wait", game: null }); }
 async function saveGameLog(G, list, res) {
@@ -4194,6 +4256,7 @@ function renderGame(el, G) {
       : q.type === "essay" ? (last > 0 ? `<span class="sg-medal">⭐</span><b>선생님 보너스 +${last}점!</b>` : `<span class="sg-medal">✍️</span><b>${last === -1 ? "답을 냈어요" : "답을 내지 않았어요"}</b>${last === -1 ? "<span>잘 쓴 답에는 선생님이 보너스를 줄 수 있어요</span>" : ""}`)
       : r.ok ? `<span class="sg-medal">⭕</span><b>정답! +${r.last}점</b>` : `<span class="sg-medal">❌</span><b>${r.sent ? "아쉬워요, 0점" : "제출하지 않았어요"}</b>${G.res?.show ? `<span>정답: ${esc(G.res.show)}</span>` : ""}`;
     el.innerHTML = `<div class="sg-res ${fin ? "fin" : r.ok ? "ok" : ""}">${head}<div class="sg-score"><small>내 점수</small><strong>${r.s}점</strong><small>${fin ? "" : `지금 ${r.rank}등 / ${r.of}명`}</small></div>${fin && r.rank <= 5 ? `<p class="sg-pod">🎉 시상대에 올랐어요!</p>` : ""}</div>`;
+    if (!fin && r.ok === false && r.sent && SL.gNoted !== G.id + G.qk) { SL.gNoted = G.id + G.qk; noteFromGame(G, SL.gAns?.[G.id + G.qk] ?? ""); }
     const seen = G.id + G.qk + G.phase + (last > 0 ? "b" : "");
     if (SL.gSeen !== seen) { SL.gSeen = seen; sfx(fin ? (r.rank <= 3 ? "done" : "reveal") : r.ok ? "ding" : NOSCORE(q.type) ? "pop" : "clear"); }
   });
@@ -4286,7 +4349,7 @@ async function paneYear(p) {
       <li><span><b>① 전체 백업 받기</b><small>맨 위 '백업 파일 받기'</small></span><span class="yr-ok" id="ys0">${store.get("lastBackup") ? `마지막 백업 ${esc(store.get("lastBackup"))}` : "아직 안 받음"}</span></li>
       <li><span><b>② 가르치는 학년·반 정하기</b><small>바로 위 칸에서 저장</small></span></li>
       <li><span><b>③ 반별 진도 처음으로</b><small>모든 반의 '오늘 차시'를 비워요. 학생 홈에 지난 자료가 안 보여요</small></span><button class="btn sm ghost" type="button" data-step="progress">진도 비우기</button></li>
-      <li><span><b>④ 칭찬 도장 모두 지우기</b><small>모든 학생의 도장판을 비워요</small></span><button class="btn sm ghost" type="button" data-step="stamps">도장 지우기</button></li>
+      <li><span><b>④ 칭찬 도장·오답 노트·이해도 지우기</b><small>지난해 학생들의 도장판, 오답 노트, 차시별 이해도 표시를 비워요</small></span><button class="btn sm ghost" type="button" data-step="stamps">지우기</button></li>
       <li><span><b>⑤ 지난 수업 기록 지우기</b><small>실시간 수업 기록·퀴즈 대회 결과(엑셀로 받은 것은 그대로 있어요)</small></span><button class="btn sm ghost" type="button" data-step="records">기록 지우기</button></li>
       <li><span><b>⑥ 지난 평가 일정 지우기</b><small>오늘보다 지난 평가만 지워요</small></span><button class="btn sm ghost" type="button" data-step="exams">지난 평가 지우기</button></li>
       <li><span><b>⑦ 학생 명단 비우기</b><small>지난해 학생들은 더 이상 로그인할 수 없어요. 같은 학번으로 새 학생 계정을 만들 수 있게 돼요</small></span><button class="btn sm danger" type="button" data-step="students">명단 비우기</button></li>
@@ -4342,9 +4405,9 @@ async function paneYear(p) {
   p.querySelector("#goStu").addEventListener("click", () => { A.tab = "students"; store.set("atab", A.tab); renderAdmin(); });
   const STEP = {
     progress: ["반별 진도를 모두 비울까요?", async () => `${await api.resetProgress()}개 반 진도를 비웠어요.`],
-    stamps: ["모든 학생의 칭찬 도장을 지울까요?", async () => `도장 ${await api.deleteAll("stamps")}개를 지웠어요.`],
+    stamps: ["모든 학생의 칭찬 도장, 오답 노트, 이해도 체크를 지울까요?", async () => { const n = await api.deleteAll("stamps"); await api.deleteAll("notes").catch(() => {}); await api.deleteAll("checks").catch(() => {}); return `도장 ${n}개와 오답 노트·이해도 체크를 지웠어요.`; }],
     records: ["지난 실시간 수업 기록과 퀴즈 대회 결과를 지울까요?", async () => {
-      await rt.remove("records"); await rt.remove("keys").catch(() => {});
+      await rt.remove("records"); await rt.remove("keys").catch(() => {}); // records 안의 _idx·_sum(학기 누적)도 함께 지워짐
       for (const g of SCHOOL0.grades) for (let c = 1; c <= (SCHOOL.classes[g] || 0); c++) await rt.remove(`live/${g}-${c}`).catch(() => {});
       return "지난 수업 기록을 지웠어요."; }],
     exams: ["오늘보다 지난 평가 일정을 지울까요?", async () => {
@@ -4425,6 +4488,329 @@ function mustChangeModal(tempPw) {
     if (p1 === old) { er.textContent = "임시 비밀번호와 다른 비밀번호로 정해 주세요."; er.hidden = false; return; }
     try { await api.changePassword(old, p1); await api.clearMustChange(); me.mustChange = false; delete $("#mbox").dataset.lock; closeModal(); toast("새 비밀번호로 바꿨어요. 다음부터는 새 비밀번호로 로그인해요."); }
     catch (x) { er.textContent = errMsg(x); er.hidden = false; }
+  });
+}
+
+// =====================================================================
+// 학생 혼자 복습하기: 복습 퀴즈 · 내 오답 노트 · 차시별 이해도 체크
+// 그리고 공지 한 줄 · 퀴즈 대회 도장 · 학기 누적 기록
+// =====================================================================
+const CHECKS = [[3, "😊", "이해했어요"], [2, "🤔", "조금 헷갈려요"], [1, "😥", "어려워요"]];
+const lessonName = l => l ? `${l.unit} ${l.no}차시 · ${l.title}` : "";
+const nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+// ---------------------------------------------------------------- 공통: 어떤 형식이든 답을 받는 위젯
+// order·match는 화면에서 섞어 보여 주고, 결과는 '원래 순서' 기준 문자열로 돌려줌 → 정답은 "0,1,2…"
+function answerWidget(el, it, onSubmit) {
+  const t = it.type, C = it.choices || [];
+  const box = document.createElement("div"); box.className = "aw"; el.appendChild(box);
+  if (t === "ox" || t === "mc") {
+    const opts = t === "ox" ? ["O", "X"] : C;
+    box.innerHTML = `<div class="sg-opts n${opts.length} ${t}">${opts.map((o, k) => `<button type="button" data-v="${t === "ox" ? o : k + 1}" style="--c:${t === "ox" ? (k ? "#d23b3b" : "#2f6fde") : GCOL[k % 4]}">${t === "ox" ? (k ? "✕" : "○") : `<i>${k + 1}</i>${esc(o)}`}</button>`).join("")}</div>`;
+    box.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => onSubmit(b.dataset.v, t === "ox" ? b.dataset.v : `${b.dataset.v}번 ${C[+b.dataset.v - 1] || ""}`)));
+  } else if (t === "short" || t === "blank") {
+    box.innerHTML = `<form class="sq-short"><input maxlength="200" placeholder="${t === "blank" ? "빈칸에 들어갈 말" : "답을 적어 주세요"}" autocomplete="off"><button class="btn pri" type="submit">확인</button></form>`;
+    box.querySelector("form").addEventListener("submit", e => { e.preventDefault(); const v = box.querySelector("input").value.trim(); if (v) onSubmit(v, v); });
+    setTimeout(() => box.querySelector("input")?.focus(), 30);
+  } else if (t === "order") {
+    const perm = shuffleIdx(C.length), seq = [];
+    const draw = () => {
+      box.innerHTML = `<div class="sg-order"><p class="sg-tip">맞는 순서대로 눌러요. 위 칸을 누르면 빠져요.</p><ol class="sg-slots">${C.map((_, k) => `<li>${seq[k] != null ? `<button type="button" data-out="${k}"><i>${k + 1}</i>${esc(C[seq[k]])}</button>` : `<span><i>${k + 1}</i></span>`}</li>`).join("")}</ol>
+        <div class="sg-chips">${perm.filter(j => !seq.includes(j)).map(j => `<button type="button" data-in="${j}" style="--c:${GCOL[j % 4]}">${esc(C[j])}</button>`).join("")}</div>
+        <button class="btn pri sg-send" type="button" ${seq.length === C.length ? "" : "disabled"}>확인</button></div>`;
+      box.querySelectorAll("[data-in]").forEach(b => b.addEventListener("click", () => { seq.push(+b.dataset.in); draw(); }));
+      box.querySelectorAll("[data-out]").forEach(b => b.addEventListener("click", () => { seq.splice(+b.dataset.out, 1); draw(); }));
+      box.querySelector(".sg-send").addEventListener("click", () => onSubmit(seq.join(","), seq.map(j => C[j]).join(" → ")));
+    };
+    draw();
+  } else if (t === "match") {
+    const R = it.right || [], perm = shuffleIdx(R.length), pair = Array(C.length).fill(null);
+    let pick = 0;
+    const draw = () => {
+      box.innerHTML = `<div class="sg-match"><p class="sg-tip">왼쪽을 누르고 짝이 되는 오른쪽을 눌러요.</p><div class="sg-cols"><div>${C.map((c, i) => `<button type="button" data-l="${i}" class="${pick === i ? "on" : ""} ${pair[i] != null ? "done" : ""}" style="--c:${GCOL[i % 4]}"><i>${LETTERS[i]}</i>${esc(c)}${pair[i] != null ? `<b>→ ${perm.indexOf(pair[i]) + 1}</b>` : ""}</button>`).join("")}</div>
+        <div>${perm.map((j, k) => { const by = pair.indexOf(j); return `<button type="button" data-r="${j}" class="${by >= 0 ? "done" : ""}" style="--c:${by >= 0 ? GCOL[by % 4] : "#8a93a3"}"><i>${k + 1}</i>${esc(R[j])}${by >= 0 ? `<b>${LETTERS[by]}</b>` : ""}</button>`; }).join("")}</div></div>
+        <button class="btn pri sg-send" type="button" ${pair.some(x => x == null) ? "disabled" : ""}>확인</button></div>`;
+      box.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.l; if (pair[i] != null) pair[i] = null; pick = i; draw(); }));
+      box.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
+        const j = +b.dataset.r, by = pair.indexOf(j);
+        if (pick == null) { if (by >= 0) { pair[by] = null; draw(); } return; }
+        if (by >= 0) pair[by] = null; pair[pick] = j; pick = pair.findIndex(x => x == null); if (pick < 0) pick = null; draw();
+      }));
+      box.querySelector(".sg-send").addEventListener("click", () => onSubmit(pair.join(","), C.map((c, i) => `${c}–${R[pair[i]]}`).join(", ")));
+    };
+    draw();
+  } else if (t === "essay") {
+    box.innerHTML = `<form class="sg-essay"><textarea maxlength="1000" placeholder="생각을 적어 보세요"></textarea><div><small></small><button class="btn pri" type="submit">다 썼어요</button></div></form>`;
+    box.querySelector("form").addEventListener("submit", e => { e.preventDefault(); const v = box.querySelector("textarea").value.trim(); if (v) onSubmit(v, v); });
+  }
+}
+const canon = n => [...Array(n).keys()].join(",");
+function gradeItem(it, v) {
+  if (it.type === "order" || it.type === "match") return v === canon((it.choices || []).length);
+  if (it.type === "essay" || it.type === "vote") return null;
+  return !!isRight(it, v);
+}
+function rightText(it) {
+  if (it.type === "mc") return `${it.answer}번 ${it.choices?.[+it.answer - 1] || ""}`;
+  if (it.type === "order") return (it.choices || []).join(" → ");
+  if (it.type === "match") return (it.choices || []).map((c, i) => `${c}–${it.right?.[i] || ""}`).join(", ");
+  if (it.type === "essay") return it.answer || "";
+  return String(it.answer || "").split(",")[0].trim();
+}
+
+// ---------------------------------------------------------------- 오답 노트 (학생)
+let NOTES = null;
+async function loadNotes() { if (me?.role !== "student") return []; if (!NOTES) { try { NOTES = await api.getNotes(); } catch { NOTES = []; } } return NOTES; }
+async function addNote(n) {
+  if (me?.role !== "student") return;
+  const list = await loadNotes();
+  if (list.some(x => x.q === n.q && x.type === n.type && !x.done)) return; // 같은 문제는 한 번만
+  list.push({ id: nid(), at: Date.now(), ...n });
+  try { await api.saveNotes(list); } catch {}
+}
+// 퀴즈 대회에서 틀린 문제를 학생 화면에서 바로 오답 노트에 담기 (정답은 결과가 공개된 뒤에만 알 수 있음)
+function noteFromGame(G, my) {
+  const q = G.q || {}, res = G.res || {};
+  if (!res.answer || NOSCORE(q.type)) return;
+  let it = { type: q.type, q: q.q, choices: q.choices || [], answer: res.answer };
+  if (q.type === "order") { const a = String(res.answer).split(",").map(Number); it = { ...it, choices: a.map(j => q.choices[j]), answer: "" }; }
+  if (q.type === "match") { const a = String(res.answer).split(",").map(Number); it = { ...it, right: a.map(j => q.right[j]), answer: "" }; }
+  const myText = q.type === "order" ? String(my).split(",").map(j => q.choices?.[+j] ?? "?").join(" → ")
+    : q.type === "match" ? String(my).split(",").map((j, i) => `${q.choices?.[i] || ""}–${q.right?.[+j] ?? "?"}`).join(", ")
+    : q.type === "mc" ? `${my}번 ${q.choices?.[+my - 1] || ""}` : String(my ?? "");
+  const cur = D?.lessons?.find(l => l.seq === D.cur);
+  addNote({ src: "퀴즈 대회", lessonId: cur?.id || "", lesson: lessonName(cur), ...it, my: myText });
+}
+
+function notesView() {
+  if (!D || me?.role !== "student") return needLogin("오답 노트");
+  setTimeout(renderNotes, 0);
+  return `<div class="sub"><a class="back" href="#home">← 처음으로</a>
+    <div class="shead"><div><h2>📒 내 오답 노트</h2><p>복습 퀴즈와 퀴즈 대회에서 틀린 문제가 모여요. <b>다시 풀기</b>로 맞히면 '알았어요'로 옮겨져요.</p></div></div>
+    <div class="seg nseg" id="nTab" style="max-width:360px;grid-template-columns:1fr 1fr;margin-bottom:14px"><button type="button" data-nt="todo" aria-selected="true">다시 볼 문제</button><button type="button" data-nt="done" aria-selected="false">알았어요</button></div>
+    <div id="nList" class="nlist"><p class="none">불러오는 중…</p></div></div>`;
+}
+let NT = "todo";
+async function renderNotes() {
+  const box = $("#nList"); if (!box) return;
+  const list = await loadNotes();
+  $("#nTab")?.querySelectorAll("[data-nt]").forEach(b => { b.setAttribute("aria-selected", b.dataset.nt === NT); b.onclick = () => { NT = b.dataset.nt; renderNotes(); }; b.textContent = (b.dataset.nt === "todo" ? "다시 볼 문제" : "알았어요") + ` ${list.filter(x => !!x.done === (b.dataset.nt === "done")).length}`; });
+  const shown = list.filter(x => !!x.done === (NT === "done")).sort((a, b) => b.at - a.at);
+  if (!shown.length) { box.innerHTML = `<div class="empty">${NT === "todo" ? "다시 볼 문제가 없어요. 멋져요! 🎉" : "아직 '알았어요'로 옮긴 문제가 없어요."}</div>`; return; }
+  box.innerHTML = shown.map(n => `<div class="ncard" data-n="${esc(n.id)}"><div class="nh"><span class="pk pk-quiz">${QTYPE[n.type] || ""}</span><small>${esc(n.src || "")}${n.lesson ? " · " + esc(n.lesson) : ""} · ${new Date(n.at).getMonth() + 1}/${new Date(n.at).getDate()}</small></div>
+    <b class="nq">${esc(n.q)}</b>
+    ${n.my ? `<p class="nmy">내 답: ${esc(n.my)}</p>` : ""}<p class="nok">${n.type === "essay" ? "예시 답안" : "정답"}: ${esc(rightText(n))}</p>
+    <div class="nact"><button class="btn sm pri" type="button" data-again>다시 풀기</button>${n.done ? `<button class="btn sm ghost" type="button" data-undo>다시 볼 문제로</button>` : `<button class="btn sm ghost" type="button" data-ok>알았어요 ✓</button>`}<button class="btn sm ghost" type="button" data-del>지우기</button></div>
+    <div class="nplay"></div></div>`).join("");
+  const save = async () => { try { await api.saveNotes(NOTES); } catch (e) { toast(errMsg(e)); } renderNotes(); };
+  box.querySelectorAll(".ncard").forEach(card => {
+    const n = NOTES.find(x => x.id === card.dataset.n);
+    card.querySelector("[data-ok]")?.addEventListener("click", () => { n.done = true; save(); });
+    card.querySelector("[data-undo]")?.addEventListener("click", () => { n.done = false; save(); });
+    card.querySelector("[data-del]").addEventListener("click", () => { NOTES = NOTES.filter(x => x !== n); save(); });
+    card.querySelector("[data-again]").addEventListener("click", () => {
+      const pl = card.querySelector(".nplay"); pl.innerHTML = "";
+      card.querySelector(".nok").hidden = true; card.querySelector(".nmy") && (card.querySelector(".nmy").hidden = true);
+      answerWidget(pl, n, (v, label) => {
+        const ok = gradeItem(n, v);
+        pl.innerHTML = `<p class="rv-fb ${ok === false ? "no" : "ok"}">${ok === null ? `예시 답안: ${esc(rightText(n))}` : ok ? "정답이에요! 🎉 '알았어요'로 옮겼어요." : `아쉬워요. 정답은 ${esc(rightText(n))}`}</p>`;
+        sfx(ok === false ? "clear" : "ding");
+        if (ok) { n.done = true; setTimeout(save, 1200); }
+      });
+    });
+  });
+}
+
+// ---------------------------------------------------------------- 복습 퀴즈 (학생)
+const RV = { lesson: null, i: 0, score: 0, n: 0, items: [], wrong: 0 };
+const bestKey = id => `rvbest:${me?.uid}:${id}`;
+function reviewView() {
+  if (!D) return needLogin("복습 퀴즈");
+  setTimeout(renderReviewList, 0);
+  return `<div class="sub"><a class="back" href="#home">← 처음으로</a>
+    <div class="shead"><div><h2>📚 복습 퀴즈</h2><p>선생님이 열어 준 차시의 퀴즈를 혼자 다시 풀어 봐요. 틀린 문제는 <a href="#notes">오답 노트</a>에 담겨요.</p></div></div>
+    <div id="rvBox"></div></div>`;
+}
+function renderReviewList() {
+  const box = $("#rvBox"); if (!box) return;
+  RV.lesson = null;
+  const units = groupUnits(D.lessons.filter(l => (l.review || []).length));
+  if (!units.length) { box.innerHTML = `<div class="empty">아직 열린 복습 퀴즈가 없어요. 선생님이 열어 주면 여기에 나와요.</div>`; return; }
+  box.innerHTML = `<div class="ugrps">${units.map((u, i) => [u, i]).reverse().map(([u, i], k) => ugrp(u, i + 1, `<div class="rows">${u.items.map(l => { const best = store.get(bestKey(l.id));
+    return `<button class="row" type="button" data-rv="${esc(l.id)}" style="text-align:left;font:inherit;color:inherit;cursor:pointer">${I.pen}<span><b>${esc(l.no)}차시 · ${esc(l.title)}</b><small>${l.review.length}문제${best ? ` · 최고 ${best}` : ""}</small></span>${I.chev}</button>`; }).join("")}</div>`, k === 0, `${u.items.length}차시`)).join("")}</div>`;
+  box.querySelectorAll("[data-rv]").forEach(b => b.addEventListener("click", () => startReview(D.lessons.find(l => l.id === b.dataset.rv))));
+}
+function startReview(l) {
+  Object.assign(RV, { lesson: l, i: 0, score: 0, n: 0, wrong: 0, items: (l.review || []).filter(x => x.type !== "vote") });
+  renderReviewQ();
+}
+function renderReviewQ() {
+  const box = $("#rvBox"); if (!box || !RV.lesson) return;
+  const it = RV.items[RV.i];
+  if (!it) {
+    const pct = RV.n ? Math.round(RV.score / RV.n * 100) : 0, txt = `${RV.score}/${RV.n}`;
+    const prev = store.get(bestKey(RV.lesson.id)); const prevN = prev ? +prev.split("/")[0] : -1;
+    if (RV.score > prevN) store.set(bestKey(RV.lesson.id), txt);
+    box.innerHTML = `<div class="panel rv-end"><span class="sg-medal">${pct === 100 ? "🏆" : pct >= 70 ? "👍" : "💪"}</span><b>${txt} 맞혔어요</b><p>${RV.wrong ? `틀린 ${RV.wrong}문제는 오답 노트에 담았어요.` : "모두 맞혔어요! 완벽해요."}</p>
+      <div class="factions" style="justify-content:center"><button class="btn ghost" type="button" id="rvList">목록으로</button><button class="btn ghost" type="button" id="rvAgain">다시 풀기</button>${RV.wrong ? `<a class="btn pri" href="#notes">오답 노트 보기</a>` : ""}</div></div>`;
+    sfx(pct >= 70 ? "done" : "reveal");
+    box.querySelector("#rvList").addEventListener("click", renderReviewList);
+    box.querySelector("#rvAgain").addEventListener("click", () => startReview(RV.lesson));
+    return;
+  }
+  box.innerHTML = `<div class="panel rv"><div class="rv-h"><small>${esc(lessonName(RV.lesson))}</small><span>${RV.i + 1} / ${RV.items.length} · ${QTYPE[it.type] || ""}</span></div>
+    <div class="gs-bar"><i style="width:${Math.round(RV.i / RV.items.length * 100)}%"></i></div>
+    <h2 class="rv-q">${esc(it.q)}</h2><div id="rvA"></div><div id="rvF"></div>
+    <div class="factions" style="justify-content:space-between"><button class="btn ghost" type="button" id="rvQuit">그만하기</button><span></span></div></div>`;
+  box.querySelector("#rvQuit").addEventListener("click", renderReviewList);
+  answerWidget(box.querySelector("#rvA"), it, (v, label) => {
+    box.querySelector("#rvA").innerHTML = "";
+    const ok = gradeItem(it, v), fb = box.querySelector("#rvF");
+    const next = () => { RV.i++; renderReviewQ(); };
+    if (ok === null) { // 서술형: 예시 답안을 보고 스스로 채점
+      fb.innerHTML = `<div class="rv-fb"><p><b>내 답</b> ${esc(label)}</p>${it.answer ? `<p><b>예시 답안</b> ${esc(it.answer)}</p>` : ""}<p>스스로 확인해 볼까요?</p>
+        <div class="factions" style="justify-content:center"><button class="btn ghost" type="button" data-self="0">아직 부족해요</button><button class="btn pri" type="button" data-self="1">잘 썼어요</button></div></div>`;
+      fb.querySelectorAll("[data-self]").forEach(b => b.addEventListener("click", () => { RV.n++; if (b.dataset.self === "1") RV.score++; else { RV.wrong++; addNote({ src: "복습 퀴즈", lessonId: RV.lesson.id, lesson: lessonName(RV.lesson), ...it, my: label }); } next(); }));
+      return;
+    }
+    RV.n++; if (ok) RV.score++; else { RV.wrong++; addNote({ src: "복습 퀴즈", lessonId: RV.lesson.id, lesson: lessonName(RV.lesson), ...it, my: label }); }
+    sfx(ok ? "ding" : "clear");
+    fb.innerHTML = `<div class="rv-fb ${ok ? "ok" : "no"}"><b>${ok ? "⭕ 정답!" : "❌ 아쉬워요"}</b>${ok ? "" : `<p>내 답: ${esc(label)}</p><p>정답: <b>${esc(rightText(it))}</b></p>`}
+      <div class="factions" style="justify-content:center"><button class="btn pri" type="button" id="rvNext">${RV.i + 1 < RV.items.length ? "다음 문제 ▶" : "결과 보기"}</button></div></div>`;
+    fb.querySelector("#rvNext").addEventListener("click", next); fb.querySelector("#rvNext").focus();
+  });
+}
+
+// ---------------------------------------------------------------- 복습 퀴즈 공개 (선생님: 수업 준비 탭)
+// 차시의 퀴즈를 그 차시 자료 안에 복사해 둠 → 학생은 그 반 진도까지 열린 차시만 볼 수 있음
+async function setReview(g, lessonId, on) {
+  const lessons = await api.allLessons(g), l = lessons.find(x => x.id === lessonId); if (!l) return;
+  const items = (PREP || await loadPrep(true)).filter(p => p.kind === "quiz" && +p.grade === g && p.lessonId === lessonId && p.type !== "vote")
+    .sort((a, b) => (a.ord ?? a.at ?? 0) - (b.ord ?? b.at ?? 0))
+    .map(p => ({ type: p.type, q: p.q, choices: p.choices || [], ...(p.right ? { right: p.right } : {}), answer: p.answer ?? "" }));
+  const { review, ...rest } = l;
+  await api.saveLesson(g, on ? { ...rest, review: items } : rest);
+}
+async function syncReviews(g) { // 문제를 고치면 이미 공개한 복습 퀴즈에도 반영
+  try { const ls = await api.allLessons(g); for (const l of ls) if (l.review) await setReview(g, l.id, true); } catch {}
+}
+
+// ---------------------------------------------------------------- 차시별 이해도 체크
+let CHK = null;
+async function loadChecks() { if (me?.role !== "student") return {}; if (!CHK) { try { CHK = await api.getChecks(); } catch { CHK = {}; } } return CHK; }
+const checkBar = l => me?.role === "student" ? `<div class="chk" data-chk="${esc(l.id)}">${CHECKS.map(([v, e, t]) => `<button type="button" data-cv="${v}" aria-pressed="${(CHK || {})[l.id] === v}" title="${t}" aria-label="${t}">${e}</button>`).join("")}</div>` : "";
+function wireChecks(root) {
+  root.querySelectorAll("[data-chk]").forEach(bar => bar.querySelectorAll("[data-cv]").forEach(b => b.addEventListener("click", async e => {
+    e.preventDefault(); e.stopPropagation();
+    const id = bar.dataset.chk, v = +b.dataset.cv;
+    CHK = CHK || {}; CHK[id] = v;
+    bar.querySelectorAll("[data-cv]").forEach(x => x.setAttribute("aria-pressed", +x.dataset.cv === v));
+    sfx("pop");
+    try { await api.saveCheck(id, v); toast(`'${CHECKS.find(c => c[0] === v)[2]}'로 표시했어요.`); } catch (x) { toast(errMsg(x)); }
+  })));
+}
+
+// ---------------------------------------------------------------- 공지 한 줄
+function noticeBar() {
+  const n = site.notice; if (!n?.text) return "";
+  if (n.until && n.until < ymdToday()) return "";
+  if (+n.grade && D && me?.role === "student" && +n.grade !== D.g) return "";
+  return `<div class="notice" role="status">📢 <span>${esc(n.text)}</span>${n.until ? `<small>~${+n.until.slice(5, 7)}/${+n.until.slice(8)}</small>` : ""}</div>`;
+}
+
+// ---------------------------------------------------------------- 퀴즈 대회 1~5등 도장
+async function gameStamps(G, top) {
+  if (site.gameStamp === false || G.stamped) return;
+  const [g, c] = TL.cls.split("-").map(Number);
+  const res = TL.gres?.[G.id] || {};
+  const winners = Object.entries(res).filter(([, r]) => r.rank <= 5 && r.s > 0).sort((a, b) => a[1].rank - b[1].rank);
+  if (!winners.length) return;
+  const at = Date.now();
+  try {
+    await setSess({ "game/stamped": true });
+    await api.addStamps(winners.map(([uid, r], i) => ({ uid, grade: g, cls: c, num: r.num, name: r.name || "", kind: "trophy", reason: `퀴즈 대회 ${r.rank}등`, at: at + i })));
+    toast(`퀴즈 대회 1~${winners.length}등에게 도장을 줬어요. 🏆`);
+  } catch (e) { toast(errMsg(e)); }
+}
+
+// ---------------------------------------------------------------- 학기 누적 기록 (수업을 끝낼 때마다 학생별 요약을 따로 저장)
+function sumOf(rec) {
+  const byNum = {}; (rec.rows || []).forEach(r => { byNum[r.num] = { uid: r.uid || "", num: r.num, name: r.name, qc: r.correct || 0, qt: r.total || 0, qa: r.answered || 0, away: r.away || 0, judge: judgeAway(r), w: 0, g: [] }; });
+  (rec.writes || []).forEach(w => (w.entries || []).forEach(e => { if (byNum[e.num] && (e.text || "").trim()) byNum[e.num].w++; }));
+  (rec.games || []).forEach(gm => (gm.rows || []).forEach(r => { if (byNum[r.num]) byNum[r.num].g.push([r.rank, (gm.rows || []).length, r.s]); }));
+  const rows = {}; Object.values(byNum).forEach(r => { rows["n" + r.num] = r; });
+  return { at: rec.startedAt, rows };
+}
+async function saveSum(cls, sid, rec) { try { await rt.set(`records/_sum/${cls}/${sid}`, sumOf(rec)); } catch {} }
+
+// ---------------------------------------------------------------- 관리 → 학생 기록 (이해도 + 학기 누적)
+const SR = { from: "", to: "" };
+function termRange(which) {
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1;
+  if (which === 1) { const yy = m <= 2 ? y - 1 : y; return [`${yy}-03-01`, `${yy}-08-31`]; }
+  const yy = m <= 2 ? y - 1 : y; return [`${yy}-09-01`, `${yy + 1}-02-${(yy + 1) % 4 ? 28 : 29}`];
+}
+async function paneRecord(p) {
+  if (!SR.from) { const m = new Date().getMonth() + 1; [SR.from, SR.to] = termRange(m >= 3 && m <= 8 ? 1 : 2); }
+  const g = A.g, c = A.c, cls = `${g}-${c}`;
+  const [lessonsAll, cl, checks, studs, stamps] = await Promise.all([api.allLessons(g), api.getClass(g, c), api.listChecks(g, c).catch(() => []), api.listStudents(g, c), api.listStamps({ grade: g, cls: c }).catch(() => [])]);
+  const opened = lessonsAll.filter(l => l.seq <= (cl.cur || 0));
+  let sums = {};
+  try { sums = await rt.get(`records/_sum/${cls}`) || {}; } catch {}
+  const t0 = new Date(SR.from + "T00:00").getTime(), t1 = new Date(SR.to + "T23:59:59").getTime();
+  const sess = Object.values(sums).filter(s => s.at >= t0 && s.at <= t1);
+  const nameOf = num => studs.find(s => s.num === num)?.name || "";
+  // 학생별 합계
+  const acc = {};
+  studs.forEach(s => { acc[s.num] = { num: s.num, name: s.name || "", uid: s.uid || s.id, att: 0, qc: 0, qa: 0, w: 0, warn: 0, care: 0, gN: 0, gTop3: 0, gRank: 0, gS: 0, st: 0, hard: 0 }; });
+  sess.forEach(s => Object.values(s.rows || {}).forEach(r => {
+    const a = acc[r.num] = acc[r.num] || { num: r.num, name: r.name || nameOf(r.num), att: 0, qc: 0, qa: 0, w: 0, warn: 0, care: 0, gN: 0, gTop3: 0, gRank: 0, gS: 0, st: 0, hard: 0 };
+    a.att++; a.qc += r.qc || 0; a.qa += r.qa || 0; a.w += r.w || 0; if (r.judge === "경고") a.warn++; if (r.judge === "주의") a.care++;
+    (r.g || []).forEach(([rank, of, s]) => { a.gN++; a.gRank += rank; a.gS += s; if (rank <= 3) a.gTop3++; });
+  }));
+  stamps.filter(s => { const t = s.at || 0; return t >= t0 && t <= t1; }).forEach(s => { if (acc[s.num]) acc[s.num].st++; });
+  checks.forEach(ch => { if (acc[ch.num]) acc[ch.num].hard = Object.values(ch.m || {}).filter(v => v === 1).length; });
+  const list = Object.values(acc).sort((a, b) => a.num - b.num);
+  // 차시별 이해도
+  const lc = opened.map(l => { const n = { 1: [], 2: [], 3: [] }; checks.forEach(ch => { const v = ch.m?.[l.id]; if (n[v]) n[v].push(`${ch.num}번 ${ch.name || ""}`); }); return { l, n }; });
+  const respond = checks.length;
+
+  p.innerHTML = `${gradeTabs()}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${classesOf(g).map(x => `<button class="gtab" type="button" data-cls="${x}" aria-selected="${c === x}">${x}반</button>`).join("")}</div>
+    <div class="panel yr"><h3>🤔 차시별 이해도 <small style="color:var(--soft);font-weight:600">${g}학년 ${c}반 · 응답한 학생 ${respond}명</small></h3>
+      <p class="note">학생이 '지난 수업 슬라이드'에서 차시마다 😊 이해했어요 / 🤔 조금 헷갈려요 / 😥 어려워요를 눌러요. 숫자를 누르면 누가 골랐는지 보여요.</p>
+      ${lc.length ? `<div class="chk-t">${lc.slice().reverse().map(({ l, n }) => { const tot = n[1].length + n[2].length + n[3].length;
+        return `<div class="chk-r"><span><b>${esc(l.no)}차시 · ${esc(l.title)}</b><small>${esc(l.unit)}</small></span>
+          <div class="chk-bar" title="응답 ${tot}명">${[3, 2, 1].map(v => `<i class="v${v}" style="flex:${n[v].length || 0}"></i>`).join("")}${tot ? "" : `<em>응답 없음</em>`}</div>
+          ${[3, 2, 1].map(v => `<button class="chk-n v${v}" type="button" data-who="${esc(l.id)}|${v}" ${n[v].length ? "" : "disabled"}>${CHECKS.find(x => x[0] === v)[1]} ${n[v].length}</button>`).join("")}</div>`; }).join("")}</div>`
+        : `<p class="none">이 반에 열린 차시가 아직 없어요.</p>`}
+    </div>
+    <div class="panel yr"><h3>📈 학기 누적 기록</h3>
+      <p class="note">실시간 수업을 끝낼 때마다 학생별 요약이 쌓여요. 세특·상담 참고 자료로 쓰세요. (이 기능을 넣은 뒤 수업부터 쌓여요)</p>
+      <div class="sr-tools"><button class="btn sm ghost" type="button" data-term="1">1학기</button><button class="btn sm ghost" type="button" data-term="2">2학기</button>
+        <label>부터 <input type="date" id="srFrom" value="${SR.from}"></label><label>까지 <input type="date" id="srTo" value="${SR.to}"></label>
+        <span class="sr-n">수업 ${sess.length}번</span><button class="btn sm pri" type="button" id="srXl" ${list.length ? "" : "disabled"}>엑셀로 받기</button></div>
+      ${list.length ? `<div class="tblwrap"><table class="tbl sr"><thead><tr><th>번호</th><th>이름</th><th>수업 참여</th><th>퀴즈 정답</th><th>퀴즈 대회</th><th>글쓰기</th><th>이탈 주의/경고</th><th>칭찬 도장</th><th>어려워요</th></tr></thead><tbody>
+        ${list.map(a => `<tr><td>${a.num}</td><td>${esc(a.name || "")}</td><td>${a.att}/${sess.length}</td><td>${a.qa ? `${a.qc}/${a.qa} (${Math.round(a.qc / a.qa * 100)}%)` : "-"}</td>
+          <td>${a.gN ? `${a.gN}회 · 평균 ${(a.gRank / a.gN).toFixed(1)}등${a.gTop3 ? ` · 🏅${a.gTop3}` : ""}` : "-"}</td><td>${a.w}</td><td>${a.care || a.warn ? `${a.care}/${a.warn}` : "-"}</td><td>${a.st}</td><td>${a.hard || "-"}</td></tr>`).join("")}</tbody></table></div>`
+        : `<p class="none">학생 명단이 없어요.</p>`}
+    </div>`;
+  p.querySelectorAll("[data-cls]").forEach(b => b.addEventListener("click", () => { A.c = +b.dataset.cls; renderAdmin(); }));
+  p.querySelectorAll("[data-who]").forEach(b => b.addEventListener("click", () => {
+    const [id, v] = b.dataset.who.split("|"), row = lc.find(x => x.l.id === id);
+    openModal(`<h3>${CHECKS.find(x => x[0] === +v)[1]} ${CHECKS.find(x => x[0] === +v)[2]}</h3><p>${esc(row.l.no)}차시 · ${esc(row.l.title)}</p><p class="gmiss">${row.n[v].map(esc).join(" · ")}</p><div class="factions"><button class="btn pri" type="button" data-close>닫기</button></div>`);
+  }));
+  p.querySelectorAll("[data-term]").forEach(b => b.addEventListener("click", () => { [SR.from, SR.to] = termRange(+b.dataset.term); renderAdmin(); }));
+  p.querySelector("#srFrom").addEventListener("change", e => { SR.from = e.target.value; renderAdmin(); });
+  p.querySelector("#srTo").addEventListener("change", e => { SR.to = e.target.value; renderAdmin(); });
+  p.querySelector("#srXl")?.addEventListener("click", () => {
+    const rows = [["번호", "이름", "수업 참여", "전체 수업", "퀴즈 맞힘", "퀴즈 푼 수", "정답률(%)", "퀴즈 대회 참여", "대회 평균 등수", "대회 1~3등", "대회 총점", "글쓰기 제출", "이탈 주의", "이탈 경고", "칭찬 도장", "어려워요 표시"]];
+    list.forEach(a => rows.push([a.num, a.name || "", a.att, sess.length, a.qc, a.qa, a.qa ? Math.round(a.qc / a.qa * 100) : "", a.gN, a.gN ? +(a.gRank / a.gN).toFixed(1) : "", a.gTop3, a.gS, a.w, a.care, a.warn, a.st, a.hard]));
+    const crow = [["차시", "단원", "😊 이해했어요", "🤔 조금 헷갈려요", "😥 어려워요", "어려워요 학생"]];
+    lc.forEach(({ l, n }) => crow.push([`${l.no}차시 ${l.title}`, l.unit, n[3].length, n[2].length, n[1].length, n[1].join(", ")]));
+    downloadBytes(makeXlsx([{ name: "학기 누적", cols: [6, 10, 9, 9, 9, 9, 9, 11, 12, 10, 10, 10, 9, 9, 9, 11], header: 1, rows },
+      { name: "차시별 이해도", cols: [30, 16, 12, 14, 12, 40], header: 1, rows: crow }]),
+      `${g}학년${c}반_학기기록_${SR.from}_${SR.to}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   });
 }
 
