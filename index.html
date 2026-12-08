@@ -243,6 +243,8 @@ body.wide main.wrap{max-width:none;padding-top:14px}
 .bz-rank li{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--chip);font-size:15px}
 .bz-rank li.first{background:#ffd84d;color:#2a2200;font-size:18px}
 .bz-rank b{font-weight:800}.bz-rank small{color:inherit;opacity:.75;font-variant-numeric:tabular-nums}
+.deckctl{display:grid;gap:8px;flex:1 1 100%}
+.deckctl .sl-nav{flex-wrap:wrap}
 .deckthumb{position:absolute;inset:0;overflow:hidden;background:#fff;pointer-events:none}
 .deckthumb iframe{position:absolute;left:0;top:0;width:100%;height:calc(100% + 58px);border:0;pointer-events:none}
 /* ---------- 실시간 수업: 학생 ---------- */
@@ -1807,7 +1809,11 @@ function pPush(el, S) {
   const L = [...TL.lessons].reverse();
   const cur = S.mode === "push" ? S.push : null;
   el.innerHTML = `${cur ? `<div class="lv-now"><span><small>지금 보내는 화면 · ${viewOf(cur) === "embed" ? "화면 안에 띄움" : "새 창 버튼"}</small><b>${esc(cur.title)}</b></span>
-      ${cur.kind === "deck" ? `<span class="sl-nav"><button class="btn sm ghost" type="button" id="dPrev" aria-label="이전 장">◀ 이전 장</button><b>${cur.slide || 1}장${cur.step ? ` · ${cur.step}단계` : ""}</b><button class="btn sm pri" type="button" id="dStep" aria-label="다음 단계">다음 ▶</button><button class="btn sm ghost" type="button" id="dNext" aria-label="다음 장">다음 장 ▶▶</button></span>` : ""}
+      ${cur.kind === "deck" ? `<div class="deckctl">
+        <button class="btn pri" type="button" id="dPresent">${presenterOpen() ? "발표 창으로 가기" : "발표 창 열기 (전자칠판용)"}</button>
+        <span class="sl-nav"><button class="btn sm ghost" type="button" id="dPrev" aria-label="이전 장">◀ 이전 장</button><b>${cur.slide || 1}장${cur.step ? ` · ${cur.step}단계` : ""}</b><button class="btn sm pri" type="button" id="dStep" aria-label="다음 단계">다음 ▶</button><button class="btn sm ghost" type="button" id="dNext" aria-label="다음 장">다음 장 ▶▶</button></span>
+        <label class="rad"><input type="checkbox" id="dLock" ${cur.lock !== false ? "checked" : ""}> 학생이 혼자 넘기지 못하게 하기</label>
+        <small class="none" style="color:var(--soft)">${presenterOpen() ? "발표 창에서 넘기면 학생 화면이 따라와요." : "발표 창을 전자칠판에 띄우고 평소처럼 넘기면 학생 화면이 따라와요."}</small></div>` : ""}
       ${cur.kind === "slide" ? `<span class="sl-nav"><button class="btn sm ghost" type="button" id="sPrev" aria-label="이전 슬라이드">◀</button><b>${cur.slide || 1}쪽</b><button class="btn sm ghost" type="button" id="sNext" aria-label="다음 슬라이드">▶</button></span>` : ""}
       <button class="btn sm danger" type="button" id="pStop">보내기 멈추기</button></div>` : ""}
     <div class="form">
@@ -1827,18 +1833,57 @@ function pPush(el, S) {
   el.querySelector("#pL").addEventListener("change", btns); btns();
   el.querySelector("#pGo").addEventListener("click", () => { const u = cleanLink(el.querySelector("#pU").value); if (!isLink(u)) return toast("인터넷 주소를 붙여 넣어 주세요."); sendPush(/docs\.google\.com\/presentation/.test(u) ? "slide" : "link", u, "보낸 링크"); });
   el.querySelector("#pStop")?.addEventListener("click", () => setSess({ mode: "wait" }));
-  el.querySelector("#dPrev")?.addEventListener("click", () => setSess({ "push/slide": Math.max(1, (cur.slide || 1) - 1), "push/step": 0 }));
-  el.querySelector("#dNext")?.addEventListener("click", () => setSess({ "push/slide": (cur.slide || 1) + 1, "push/step": 0 }));
-  el.querySelector("#dStep")?.addEventListener("click", () => setSess({ "push/step": (cur.step || 0) + 1 }));
+  const drive = (fn, fallback) => { const d = presenterDeck(); if (d) { fn(d); pollPresenter(true); } else setSess(fallback()); };
+  el.querySelector("#dPrev")?.addEventListener("click", () => drive(d => d.go(Math.max(0, (cur.slide || 1) - 2)), () => ({ "push/slide": Math.max(1, (cur.slide || 1) - 1), "push/step": 0 })));
+  el.querySelector("#dNext")?.addEventListener("click", () => drive(d => d.go((cur.slide || 1)), () => ({ "push/slide": (cur.slide || 1) + 1, "push/step": 0 })));
+  el.querySelector("#dStep")?.addEventListener("click", () => drive(d => d.next(), () => ({ "push/step": (cur.step || 0) + 1 })));
+  el.querySelector("#dLock")?.addEventListener("change", e => setSess({ "push/lock": e.target.checked }));
+  el.querySelector("#dPresent")?.addEventListener("click", () => openPresenter(cur));
   el.querySelector("#sPrev")?.addEventListener("click", () => setSess({ "push/slide": Math.max(1, (cur.slide || 1) - 1) }));
   el.querySelector("#sNext")?.addEventListener("click", () => setSess({ "push/slide": (cur.slide || 1) + 1 }));
 }
+// ---- 발표 창: 선생님이 전자칠판에 띄운 HTML 슬라이드를 넘기면 학생 화면이 따라옴
+function deckState(win) {
+  try {
+    const doc = win.document;
+    const slides = [...doc.querySelectorAll("#stage > section.slide")];
+    const idx = slides.findIndex(x => x.classList.contains("active"));
+    if (idx < 0) return null;
+    const s = slides[idx];
+    const list = [...new Set([...s.querySelectorAll("[data-step],[data-fill]")].map(e => +(e.dataset.step || e.dataset.fill)))].sort((a, b) => a - b);
+    const shown = [...s.querySelectorAll("[data-step].shown")].map(e => +e.dataset.step);
+    const max = shown.length ? Math.max(...shown) : 0;
+    return { slide: idx + 1, step: list.filter(v => v <= max).length };
+  } catch { return null; }
+}
+const presenterOpen = () => { try { return !!TL.presentWin && !TL.presentWin.closed; } catch { return false; } };
+const presenterDeck = () => { try { return presenterOpen() ? TL.presentWin.__deck || null : null; } catch { return null; } };
+function openPresenter(cur) {
+  if (presenterOpen()) { try { TL.presentWin.focus(); } catch {} return; }
+  const w = window.open(cur.url, "garim-present", "popup=yes,width=1280,height=760");
+  if (!w) return toast("팝업이 막혔어요. 주소창 오른쪽의 팝업 차단 아이콘에서 이 사이트를 허용해 주세요.");
+  TL.presentWin = w; TL.presentUrl = cur.url;
+  w.addEventListener("load", () => { try { const d = w.__deck; if (d) { d.go(Math.max(0, (cur.slide || 1) - 1)); for (let k = 0; k < (cur.step || 0); k++) d.next(); } } catch {} });
+  clearInterval(TL.presentIv);
+  TL.presentIv = setInterval(() => pollPresenter(false), 250);
+  TL.panelKey = ""; renderPanel();
+  toast("발표 창을 열었어요. 전자칠판 화면으로 옮겨서 평소처럼 넘기세요.");
+}
+function pollPresenter(now) {
+  if (!presenterOpen()) { if (TL.presentWin) { TL.presentWin = null; clearInterval(TL.presentIv); TL.panelKey = ""; renderPanel(); } return; }
+  const S = TL.sess, p = S?.push;
+  if (!S || S.mode !== "push" || !p || p.kind !== "deck") return;
+  const st = deckState(TL.presentWin); if (!st) return;
+  if (st.slide !== (p.slide || 1) || st.step !== (p.step || 0)) setSess({ "push/slide": st.slide, "push/step": st.step });
+}
+
 function sendPush(kind, url, title) {
   if (!/^https?:\/\//.test(url)) return toast("링크가 올바르지 않아요.");
   const view = $("#pV")?.value || "auto";
   if (isClaudePage(url)) return toast("Claude 페이지 주소는 학생이 열 수 없어요. HTML 파일로 GitHub에 올린 주소를 써 주세요.");
   const k = isDeck(url) ? "deck" : /docs\.google\.com\/presentation/.test(url) ? "slide" : "link";
-  setSess({ mode: "push", push: { kind: k, url, title, slide: 1, step: 0, view, at: rt.now() } });
+  setSess({ mode: "push", push: { kind: k, url, title, slide: 1, step: 0, lock: true, view, at: rt.now() } });
+  if (k === "deck" && presenterOpen() && TL.presentUrl !== url) { try { TL.presentWin.location.href = url; TL.presentUrl = url; } catch {} }
   toast("학생 화면에 보냈어요.");
 }
 
@@ -2119,6 +2164,7 @@ function evalState() {
   rt.update(myPath(), { state: st, t: rt.now(), online: true }).catch(() => {});
   myLog(st);
 }
+setInterval(() => { if (SL.sess?.push?.kind === "deck" && SL.sess.mode === "push") syncDeck(); }, 800);
 function wireAway() {
   document.addEventListener("visibilitychange", evalState);
   addEventListener("blur", () => { blurred = true; setTimeout(evalState, 80); });
@@ -2161,13 +2207,33 @@ function renderTop() {
 }
 
 // 선생님이 넘긴 장·단계를 학생 화면의 HTML 슬라이드에 적용 (같은 사이트 파일이라 직접 조종 가능)
-function syncDeck() {
+function lockDeck(win, on) {
+  try {
+    const doc = win.document;
+    win.__garimLock = on;
+    if (!win.__garimLockWired) {
+      win.__garimLockWired = true;
+      // 넘기기(화면 클릭, 화살표·스페이스 키, 아래 막대)만 막고 빈칸·버튼·실험은 그대로
+      doc.addEventListener("click", e => { if (win.__garimLock && !e.target.closest("button:not(.bbtn),.blank,.interactive,a,input,.opt,.gb")) { e.stopPropagation(); e.preventDefault(); } }, true);
+      win.addEventListener("keydown", e => { if (win.__garimLock && ["ArrowRight", "ArrowLeft", " ", "PageDown", "PageUp", "Enter", "t", "T"].includes(e.key)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+      const st = doc.createElement("style"); st.id = "garimLockCss"; doc.head.appendChild(st);
+    }
+    if (win.__garimLockState !== on) {
+      win.__garimLockState = on;
+      doc.getElementById("garimLockCss").textContent = on ? "#bar{display:none!important}#viewport{bottom:0!important}" : "";
+      win.dispatchEvent(new Event("resize"));
+    }
+  } catch {}
+}
+function syncDeck(force) {
   const p = SL.sess?.push; if (!p || p.kind !== "deck") return;
-  const want = `${p.slide || 1}-${p.step || 0}`;
-  if (SL.deckAt === want) return;
-  const f = $("#slFrame"); let d = null;
-  try { d = f?.contentWindow?.__deck; } catch {}
+  const f = $("#slFrame"); let d = null, win = null;
+  try { win = f?.contentWindow; d = win?.__deck; } catch {}
   if (!d) return; // 아직 로딩 중이면 load 때 다시 적용
+  lockDeck(win, p.lock !== false);
+  if (p.lock !== false) { const st = deckState(win); if (st && (st.slide !== (p.slide || 1) || st.step !== Math.min(p.step || 0, d.steps(st.slide - 1)))) SL.deckAt = ""; }
+  const want = `${p.slide || 1}-${p.step || 0}`;
+  if (SL.deckAt === want && !force) return;
   const i = Math.min(Math.max(0, (p.slide || 1) - 1), d.count - 1);
   d.go(i);
   const n = Math.min(p.step || 0, d.steps(i));
