@@ -569,11 +569,13 @@ async function firebaseApi() {
   const app = AP.initializeApp(FIREBASE_CONFIG);
   const auth = A.getAuth(app);
   const db = F.getFirestore(app);
-  const rdb = R.getDatabase(app);
-  const rr = p => R.ref(rdb, p);
-  let offset = 0;
-  R.onValue(rr(".info/serverTimeOffset"), s => { offset = s.val() || 0; });
+  // 실시간 데이터베이스(동시 접속 100명 한도)는 실시간 수업에 필요할 때만 연결. 평소 자료 보기는 Firestore만 씀
+  let rdb = null, offset = 0;
+  const RDB = () => { if (!rdb) { rdb = R.getDatabase(app); R.onValue(R.ref(rdb, ".info/serverTimeOffset"), s => { offset = s.val() || 0; }); } return rdb; };
+  const rr = p => R.ref(RDB(), p);
   const rt = {
+    sleep: () => { if (rdb) R.goOffline(rdb); },
+    wake: () => { if (rdb) R.goOnline(rdb); },
     on: (p, cb) => R.onValue(rr(p), s => cb(s.val()), () => cb(null)),
     get: async p => (await R.get(rr(p))).val(),
     set: (p, v) => R.set(rr(p), v),
@@ -624,7 +626,7 @@ async function firebaseApi() {
     async getSite() { try { const s = await F.getDoc(d("site", "main")); return s.exists() ? s.data() : {}; } catch { return {}; } },
     saveSite: data => F.setDoc(d("site", "main"), data, { merge: true }),
     async getClass(g, c) {
-      try { const s = await F.getDoc(d("classes", `${g}-${c}`)); return { cur: s.exists() ? (s.data().cur || 0) : 0 }; }
+      try { const s = await F.getDoc(d("classes", `${g}-${c}`)); const x = s.exists() ? s.data() : {}; return { cur: x.cur || 0, open: x.open || null }; }
       catch { return { cur: 0 }; }
     },
     async listClasses(g) {
@@ -634,16 +636,21 @@ async function firebaseApi() {
     },
     // 반 진도: 그 차시까지의 자료 id 목록(ids)도 함께 저장 → 학생은 이 목록의 자료만 하나씩 불러옴
     async setClass(g, c, cur) {
-      const ids = (await this.allLessons(g)).filter(l => l.seq <= cur).map(l => l.id);
-      await F.setDoc(d("classes", `${g}-${c}`), { grade: g, cls: c, cur, ids, updated: F.serverTimestamp() });
+      const open = (await this.allLessons(g)).filter(l => l.seq <= cur);
+      await F.setDoc(d("classes", `${g}-${c}`), { grade: g, cls: c, cur, ids: open.map(l => l.id), open, updated: F.serverTimestamp() }, { merge: true });
     },
+    // 실시간 수업 중인지 알림판 (학생은 이걸 보고 있다가 수업이 열릴 때만 실시간 연결)
+    setLive: (g, c, sid) => F.setDoc(d("classes", `${g}-${c}`), { grade: g, cls: c, live: sid || null }, { merge: true }),
+    watchClass: (g, c, cb) => F.onSnapshot(d("classes", `${g}-${c}`), s => cb(s.exists() ? s.data() : {}), () => cb(null)),
     async refreshOpen(g) { // 차시를 추가·수정·삭제하면 그 학년 모든 반의 목록을 다시 맞춤
       const lessons = await this.allLessons(g);
       const cls = rows(await F.getDocs(col("classes"))).filter(r => r.grade === g);
-      await Promise.all(cls.map(r => F.setDoc(d("classes", r.id), { ids: lessons.filter(l => l.seq <= (r.cur || 0)).map(l => l.id) }, { merge: true })));
+      await Promise.all(cls.map(r => { const open = lessons.filter(l => l.seq <= (r.cur || 0)); return F.setDoc(d("classes", r.id), { ids: open.map(l => l.id), open }, { merge: true }); }));
     },
-    async lessonsUpTo(g, c, cur) {
+    // 학생 홈: 반 문서에 함께 저장해 둔 '열린 차시 묶음'을 쓰면 읽기 1번으로 끝남 (무료 한도 절약)
+    async lessonsUpTo(g, c, cur, open) {
       if (!cur) return [];
+      if (Array.isArray(open)) return open.filter(l => l.seq <= cur).sort((a, b) => a.seq - b.seq);
       const cd = await F.getDoc(d("classes", `${g}-${c}`));
       const ids = (cd.exists() && cd.data().ids) || [];
       const docs = await Promise.all(ids.map(id => F.getDoc(d("grades", String(g), "lessons", id)).catch(() => null)));
@@ -669,7 +676,8 @@ async function firebaseApi() {
       cls.forEach(r => {
         const cur = r.cur || 0, at = cur ? old.filter(l => l.seq <= cur).at(-1) : null;
         const nc = at ? (seqOf.get(at.id) ?? cur) : 0;
-        b.set(d("classes", r.id), { cur: nc, ids: items.filter(x => x.seq <= nc).map(x => x.id) }, { merge: true });
+        const open = items.filter(x => x.seq <= nc).map(x => ({ ...old.find(l => l.id === x.id), ...x }));
+        b.set(d("classes", r.id), { cur: nc, ids: open.map(l => l.id), open }, { merge: true });
       });
       await b.commit();
     },
@@ -768,6 +776,7 @@ function demoRt() {
     if (!pending) { pending = true; queueMicrotask(() => { pending = false; notify(); try { ch?.postMessage(1); } catch {} }); }
   }
   const rt = {
+    sleep() {}, wake() {},
     on(p, cb) { const s = { path: p, cb, last: UNSET }; subs.add(s); queueMicrotask(() => { if (subs.has(s)) { const v = getAt(p); s.last = JSON.stringify(v ?? null); cb(v == null ? null : JSON.parse(s.last)); } }); return () => subs.delete(s); },
     async get(p) { load(); const v = getAt(p); return v == null ? null : JSON.parse(JSON.stringify(v)); },
     async set(p, v) { writePath(p, v); commit(); },
@@ -784,6 +793,7 @@ function demoRt() {
 
 // ------------------------------------------------------------------ 체험 모드
 function demoApi() {
+  const DRT = demoRt();
   const KEY = "class-site-demo-v3";
   const seed = () => {
     const L = (seq, unit, no, title, sims = []) => ({ id: "L" + seq, seq, unit, no, title, slide: "#", thumb: "", sheet: "#", sims });
@@ -872,6 +882,8 @@ function demoApi() {
     async getClass(g, c) { reload(); return { cur: S.classes[`${g}-${c}`] || 0 }; },
     async listClasses(g) { const o = {}; Object.entries(S.classes).forEach(([k, v]) => { const [gg, cc] = k.split("-").map(Number); if (gg === g) o[cc] = v; }); return o; },
     async setClass(g, c, cur) { S.classes[`${g}-${c}`] = cur; save(); },
+    setLive: (g, c, sid) => DRT.set(`liveflag/${g}-${c}`, sid || null),
+    watchClass: (g, c, cb) => DRT.on(`liveflag/${g}-${c}`, v => cb({ live: v || null })),
     async lessonsUpTo(g, c, cur) { return clone((S.lessons[g] || []).filter(l => l.seq <= cur).sort((a, b) => a.seq - b.seq)); },
     async allLessons(g) { return clone((S.lessons[g] || []).slice().sort((a, b) => a.seq - b.seq)); },
     async saveLesson(g, l) {
@@ -911,7 +923,7 @@ function demoApi() {
     async addStamps(list) { reload(); S.stamps = S.stamps || []; list.forEach((s, i) => S.stamps.push({ id: "S" + Date.now().toString(36) + i, ...s })); save(); },
     async deleteStamp(id) { reload(); S.stamps = (S.stamps || []).filter(s => s.id !== id); save(); },
     resetDemo() { const keep = S.session; S = seed(); Object.defineProperty(S, "session", { get: () => sess.get(), set: v => sess.set(v), enumerable: false, configurable: true }); save(); try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("class-site-rt-v1")) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); } catch {} },
-    rt: demoRt()
+    rt: DRT
   };
 }
 
@@ -919,7 +931,7 @@ const api = DEMO ? demoApi() : await firebaseApi();
 
 
 clearTimeout(window.__bootTimer);
-const APP_VERSION = "12.08-10";
+const APP_VERSION = "12.08-12";
 
 // ---------------------------------------------------------------- 도우미
 const $ = s => document.querySelector(s);
@@ -1048,9 +1060,11 @@ async function loadData() {
   D = null;
   if (!me || (me.role !== "student" && me.role !== "teacher")) return;
   const { g, c } = viewClass();
+  // 예전에 저장한 반 문서에 '열린 차시 묶음'을 한 번 채워 둠 (선생님 로그인 때 한 번)
+  if (me.role === "teacher" && api.refreshOpen && !loadData.bundled) { loadData.bundled = true; SCHOOL.grades.forEach(x => api.refreshOpen(x).catch(() => {})); }
   try {
-    const { cur } = await api.getClass(g, c);
-    const lessons = me.role === "student" ? await api.lessonsUpTo(g, c, cur) : (await api.allLessons(g)).filter(l => l.seq <= cur);
+    const { cur, open } = await api.getClass(g, c);
+    const lessons = me.role === "student" ? await api.lessonsUpTo(g, c, cur, open) : (await api.allLessons(g)).filter(l => l.seq <= cur);
     const exams = (await api.listExams()).filter(e => !e.grade || e.grade === g).map(e => examFor(e, c))
       .filter(e => diff(e.end || e.date) >= 0).sort((a, b) => parse(a.date) - parse(b.date));
     const stamps = me.role === "student" ? await api.listStamps({ uid: me.uid }).catch(() => []) : [];
@@ -1867,7 +1881,8 @@ async function subscribeClass(cls) {
   loadPrep(true);
   const base = `live/${cls}/`;
   const on = (k, f) => TL.unsub.push(rt.on(base + k, v => { if (TL.cls === cls) f(v || {}); }));
-  on("session", v => { const was = TL.sess?.on; TL.sess = v.on ? v : null; if (!!was !== !!TL.sess) TL.panelKey = ""; if (TL.sess && DEMO) startBots(); if (!TL.sess) stopBots(); if (TL.mounted) renderTeacher(); });
+  on("session", v => { if (v?.on && TL.flagSid !== v.sid) { TL.flagSid = v.sid; api.setLive(g, c, v.sid).catch(() => {}); }
+    const was = TL.sess?.on; TL.sess = v.on ? v : null; if (!!was !== !!TL.sess) TL.panelKey = ""; if (TL.sess && DEMO) startBots(); if (!TL.sess) stopBots(); if (TL.mounted) renderTeacher(); });
   on("students", v => { TL.studs = v; fixGroups(); autoPresent(); paint(); });
   on("answers", v => { TL.answers = v; paint(); });
   on("boards", v => { TL.boards = v; paint(); });
@@ -1998,6 +2013,7 @@ async function startSession() {
   const sid = Date.now().toString(36);
   try {
     await rt.set(`live/${TL.cls}`, { session: { on: true, sid, startedAt: rt.now(), mode: "wait", signal: false } });
+    const [g, c] = TL.cls.split("-").map(Number); await api.setLive(g, c, sid);
     toast(`${clsName(TL.cls)} 수업을 열었어요.`);
   } catch (e) { toast(errMsg(e)); }
 }
@@ -2014,6 +2030,7 @@ function endConfirm() {
       await rt.set(`records/_idx/${TL.cls}/${TL.sess.sid}`, recIdxOf(rec));
       stopBots();
       await rt.set(`live/${TL.cls}`, { session: { on: false } });
+      const [g, c] = TL.cls.split("-").map(Number); api.setLive(g, c, null).catch(() => {});
       closeModal(); toast("수업을 끝내고 기록을 저장했어요.");
     } catch (e) { toast(errMsg(e)); }
   });
@@ -2659,16 +2676,36 @@ function stopBots() { if (TL.bots) { clearInterval(TL.bots); TL.bots = null; } }
 // =====================================================================
 const SL = { cls: null, sess: null, unsub: null, mine: {}, mineOff: null, state: "in", joinedSid: null, mainKey: "", answers: {}, pickShown: null, wired: false, boardOff: null };
 
+// 학생: 평소에는 Firestore의 반 알림판만 지켜봄(동시 접속 한도 없음).
+// 선생님이 실시간 수업을 열면 그때만 실시간 데이터베이스에 연결하고, 수업이 끝나면 연결을 끊음
 function studentLiveStart() {
-  if (me?.role !== "student" || SL.unsub) return;
+  if (me?.role !== "student" || SL.watchOff) return;
   SL.cls = `${me.grade}-${me.cls}`;
-  SL.unsub = rt.on(`live/${SL.cls}/session`, s => onSess(s && s.on ? s : null));
   if (!SL.wired) { SL.wired = true; wireAway(); }
+  SL.watchOff = api.watchClass(me.grade, me.cls, d => {
+    if (!d) return; // 읽기 실패: 그대로 둠
+    if (d.live) liveConnect(); else if (SL.unsub && !SL.sess) liveDisconnect();
+  });
+}
+function liveConnect() {
+  clearTimeout(SL.sleepT);
+  if (SL.unsub) return;
+  rt.wake();
+  SL.unsub = rt.on(`live/${SL.cls}/session`, s => {
+    onSess(s && s.on ? s : null);
+    if (!(s && s.on)) { clearTimeout(SL.sleepT); SL.sleepT = setTimeout(() => { if (!SL.sess) liveDisconnect(); }, 4000); }
+  });
+}
+function liveDisconnect() {
+  SL.unsub?.(); SL.unsub = null; SL.mineOff?.(); SL.mineOff = null; SL.studsOff?.(); SL.studsOff = null; SL.boardOff?.(); SL.boardOff = null;
+  rt.sleep();
 }
 function studentLiveStop() {
-  SL.unsub?.(); SL.unsub = null; SL.mineOff?.(); SL.mineOff = null; SL.boardOff?.(); SL.boardOff = null;
+  SL.watchOff?.(); SL.watchOff = null; clearTimeout(SL.sleepT);
   if (SL.sess && SL.joinedSid) rt.update(myPath(), { online: false }).catch(() => {});
+  SL.unsub?.(); SL.unsub = null; SL.mineOff?.(); SL.mineOff = null; SL.studsOff?.(); SL.studsOff = null; SL.boardOff?.(); SL.boardOff = null;
   SL.sess = null; SL.joinedSid = null; $("#slive").hidden = true; $("#slive").innerHTML = ""; document.body.classList.remove("in-live");
+  setTimeout(() => rt.sleep(), 1500);
 }
 const myPath = () => `live/${SL.cls}/students/${me.uid}`;
 const myLog = type => { if (SL.sess) rt.push(`live/${SL.cls}/logs`, { uid: me.uid, num: me.num, name: me.name || "", type, at: rt.now() }); };
