@@ -436,6 +436,32 @@ body.in-live{overflow:hidden}
 .spick button[aria-pressed=true]{border-color:var(--navyInk);background:light-dark(#eef0ff,#262d52)}
 @media(max-width:760px){.sc-body{grid-template-columns:1fr}}
 @media(max-width:600px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:18px}.kpick{grid-template-columns:repeat(3,minmax(0,1fr))}.sboard{gap:6px;padding:10px}}
+
+/* 미리 저장한 목록 */
+.prepbox{border:1.5px solid var(--line);border-radius:16px;margin-bottom:14px;background:var(--chip)}
+.prepbox>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;min-height:44px}
+.prepbox>summary::-webkit-details-marker{display:none}
+.prepbox>summary small{color:var(--soft);font-weight:600}
+.prepbox>summary::after{content:"▾";margin-left:auto;color:var(--soft)}
+.prepbox[open]>summary::after{content:"▴"}
+.prepbox .sel{margin:0 12px 8px;width:calc(100% - 24px)}
+.prepbox .none{margin:0;padding:0 14px 12px;color:var(--soft);font-size:14px}
+.plist{display:flex;flex-direction:column;gap:6px;padding:0 12px 12px;max-height:260px;overflow:auto}
+.pitem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.pitem>span b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.pitem>span small{display:block;color:var(--soft);font-size:12.5px}
+.prep-g .pitem{grid-template-columns:auto minmax(0,1fr) auto;margin-top:8px}
+.prep-g h3{font-size:16px;margin:0 0 4px}
+.prep-g{margin-bottom:12px;padding:16px 18px}
+.pk{font-size:12px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap;background:var(--chip)}
+.pk-quiz{color:#2f6fde}.pk-write{color:#1d8a4f}.pk-words{color:#c2255c}.pk-board{color:#b5481f}
+.prep-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.prep-tools .seg{width:auto}.prep-tools .seg button small{color:var(--soft);font-weight:600}
+.prep-tools .sel{flex:1 1 220px}
+.prep-add{display:flex;flex-wrap:wrap;gap:6px}
+.bp-row{display:flex;gap:8px;margin:0 0 10px}.bp-row .sel{flex:1;min-width:0}
+.bd-prompt{font-size:clamp(18px,2.4vw,24px);font-weight:800;line-height:1.35;padding:10px 14px;margin:8px 0;border-radius:14px;background:var(--chip)}
+@media (max-width:640px){.pitem{grid-template-columns:1fr 1fr}.pitem>span{grid-column:1/-1}.prep-g .pitem{grid-template-columns:1fr}}
 </style>
 
 <main class="wrap" id="main"><div class="loading" id="boot">불러오는 중…</div></main>
@@ -625,6 +651,10 @@ async function firebaseApi() {
     async listExams() { return rows(await F.getDocs(col("exams"))); },
     async saveExam(e) { const { id, ...data } = e; if (id) await F.setDoc(d("exams", id), data); else await F.addDoc(col("exams"), data); },
     deleteExam: id => F.deleteDoc(d("exams", id)),
+    // 실시간 수업 준비 목록 (퀴즈·글쓰기·낱말·화이트보드 주제) — 선생님만
+    async listPrep() { return rows(await F.getDocs(col("prep"))); },
+    async savePrep(p) { const { id, ...data } = p; if (id) { await F.setDoc(d("prep", id), data); return id; } return (await F.addDoc(col("prep"), data)).id; },
+    deletePrep: id => F.deleteDoc(d("prep", id)),
     async listStudents(g, c) {
       const r = rows(await F.getDocs(F.query(col("students"), F.where("grade", "==", g), F.where("cls", "==", c))));
       return r.sort((a, b) => a.num - b.num);
@@ -729,7 +759,7 @@ function demoRt() {
 
 // ------------------------------------------------------------------ 체험 모드
 function demoApi() {
-  const KEY = "class-site-demo-v2";
+  const KEY = "class-site-demo-v3";
   const seed = () => {
     const L = (seq, unit, no, title, sims = []) => ({ id: "L" + seq, seq, unit, no, title, slide: "#", thumb: "", sheet: "#", sims });
     const P = n => "https://phet.colorado.edu/ko/simulations/" + n;
@@ -761,6 +791,13 @@ function demoApi() {
       students: DEMO_NAMES.map((n, i) => ({ uid: "u" + sidOf(2, 3, i + 1), grade: 2, cls: 3, num: i + 1, name: n, sid: sidOf(2, 3, i + 1), pw: "1234" })),
       stamps: [["star", "발표를 잘했어요", 9], ["flask", "실험에 적극 참여", 7], ["talk", "좋은 질문", 6], ["heart", "모둠 활동 협력", 5], ["bulb", "아이디어", 3], ["star", "과제 성실", 2], ["flask", "정리 정돈", 1]]
         .map(([kind, reason, ago], i) => ({ id: "S0" + i, uid: "u20301", grade: 2, cls: 3, num: 1, name: "김하나", kind, reason, at: Date.now() - ago * 864e5 })),
+      prep: [
+        { id: "P1", kind: "quiz", grade: 2, lessonId: "L6", type: "ox", q: "전압이 일정할 때 저항이 커지면 전류도 커진다.", choices: [], answer: "X", at: 1 },
+        { id: "P2", kind: "quiz", grade: 2, lessonId: "L6", type: "mc", q: "저항의 단위는?", choices: ["A", "V", "Ω", "W"], answer: "3", at: 2 },
+        { id: "P3", kind: "write", grade: 2, lessonId: "L6", prompt: "옴의 법칙을 우리 생활의 예로 설명해 보세요.", min: 80, at: 3 },
+        { id: "P4", kind: "words", grade: 2, lessonId: "L6", prompt: "'전기' 하면 떠오르는 낱말은?", at: 4 },
+        { id: "P5", kind: "board", grade: 2, lessonId: "L6", prompt: "전압-전류 그래프를 그려 보세요.", mode: "solo", at: 5 },
+        { id: "P6", kind: "quiz", grade: 2, lessonId: "L7", type: "short", q: "저항을 직렬로 연결하면 전체 저항은 어떻게 될까요? (한 단어)", choices: [], answer: "커진다, 커짐", at: 6 }],
       session: null
     };
   };
@@ -771,7 +808,7 @@ function demoApi() {
   // 로그인 상태는 탭마다 따로 (한 탭은 선생님, 다른 탭은 학생으로 체험)
   const sess = { get() { try { return sessionStorage.getItem(KEY + "-who"); } catch { return null; } }, set(v) { try { v ? sessionStorage.setItem(KEY + "-who", v) : sessionStorage.removeItem(KEY + "-who"); } catch {} } };
   Object.defineProperty(S, "session", { get: () => sess.get(), set: v => sess.set(v), enumerable: false, configurable: true });
-  const reload = () => { try { const n = JSON.parse(localStorage.getItem(KEY)); if (n) { for (const k of ["site", "lessons", "classes", "exams", "students", "stamps"]) S[k] = n[k] || S[k]; } } catch {} };
+  const reload = () => { try { const n = JSON.parse(localStorage.getItem(KEY)); if (n) { for (const k of ["site", "lessons", "classes", "exams", "students", "stamps", "prep"]) S[k] = n[k] || S[k]; } } catch {} };
   const clone = x => JSON.parse(JSON.stringify(x));
   const wait = () => new Promise(r => setTimeout(r, 120));
   const prof = () => {
@@ -834,6 +871,9 @@ function demoApi() {
     async listExams() { return clone(S.exams); },
     async saveExam(e) { if (!e.id) e = { ...e, id: "E" + Date.now() }; const i = S.exams.findIndex(x => x.id === e.id); if (i >= 0) S.exams[i] = e; else S.exams.push(e); save(); },
     async deleteExam(id) { S.exams = S.exams.filter(x => x.id !== id); save(); },
+    async listPrep() { reload(); return clone(S.prep || []); },
+    async savePrep(p) { S.prep = S.prep || []; if (!p.id) p = { ...p, id: "P" + Date.now() + Math.floor(Math.random() * 1000) }; const i = S.prep.findIndex(x => x.id === p.id); if (i >= 0) S.prep[i] = p; else S.prep.push(p); save(); return p.id; },
+    async deletePrep(id) { S.prep = (S.prep || []).filter(x => x.id !== id); save(); },
     async listStudents(g, c) { reload(); return clone(S.students.filter(s => s.grade === g && s.cls === c).sort((a, b) => a.num - b.num)); },
     async createStudent(g, c, n, name, pw) {
       await new Promise(r => setTimeout(r, 40));
@@ -854,7 +894,7 @@ const api = DEMO ? demoApi() : await firebaseApi();
 
 
 clearTimeout(window.__bootTimer);
-const APP_VERSION = "12.08-4";
+const APP_VERSION = "12.08-6";
 
 // ---------------------------------------------------------------- 도우미
 const $ = s => document.querySelector(s);
@@ -1193,7 +1233,7 @@ function labView() {
 
 // ---------------------------------------------------------------- 관리 화면
 const A = { tab: store.get("atab") || "progress", g: SCHOOL.grades[0], c: 1 };
-const TABS = [["progress", "반별 진도"], ["lessons", "수업 자료"], ["stamps", "칭찬 도장"], ["exams", "평가 일정"], ["students", "학생 계정"], ["site", "사이트 설정"]];
+const TABS = [["progress", "반별 진도"], ["lessons", "수업 자료"], ["prep", "수업 준비"], ["stamps", "칭찬 도장"], ["exams", "평가 일정"], ["students", "학생 계정"], ["site", "사이트 설정"]];
 
 function adminView() {
   if (me?.role !== "teacher") return `<div class="empty">선생님만 볼 수 있는 화면이에요.</div>`;
@@ -1206,7 +1246,7 @@ const gradeTabs = () => `<div class="gtabs">${SCHOOL.grades.map(g => `<button cl
 async function renderAdmin() {
   const p = $("#apane"); if (!p) return;
   document.querySelectorAll(".atab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === A.tab));
-  try { await ({ progress: paneProgress, lessons: paneLessons, exams: paneExams, students: paneStudents, stamps: paneStamps, site: paneSite }[A.tab] || paneProgress)(p); }
+  try { await ({ progress: paneProgress, lessons: paneLessons, prep: panePrep, exams: paneExams, students: paneStudents, stamps: paneStamps, site: paneSite }[A.tab] || paneProgress)(p); }
   catch (e) { p.innerHTML = `<div class="empty err">${esc(errMsg(e))}</div>`; }
 }
 document.addEventListener("click", e => {
@@ -1792,6 +1832,8 @@ async function subscribeClass(cls) {
   Object.assign(TL, { cls, sess: null, buzz: {}, writes: {}, writelog: {}, words: {}, wordlog: {}, boardlog: {}, prevLeaders: null, doneShown: "", studs: {}, answers: {}, boards: {}, logs: {}, results: {}, quizlog: {}, unsub: [], panelKey: "", pickedSet: new Set() });
   const [g, c] = cls.split("-").map(Number);
   try { [TL.roster, TL.lessons] = await Promise.all([api.listStudents(g, c), api.allLessons(g)]); } catch (e) { TL.roster = []; TL.lessons = []; toast(errMsg(e)); }
+  try { TL.curSeq = (await api.getClass(g, c)).cur || 0; } catch { TL.curSeq = 0; }
+  loadPrep(true);
   const base = `live/${cls}/`;
   const on = (k, f) => TL.unsub.push(rt.on(base + k, v => { if (TL.cls === cls) f(v || {}); }));
   on("session", v => { const was = TL.sess?.on; TL.sess = v.on ? v : null; if (!!was !== !!TL.sess) TL.panelKey = ""; if (TL.sess && DEMO) startBots(); if (!TL.sess) stopBots(); if (TL.mounted) renderTeacher(); });
@@ -1958,8 +2000,8 @@ function compileRecord(endAt) {
   const words = Object.keys(TL.wordlog || {}).sort().map(w => ({ prompt: TL.wordlog[w].prompt,
     list: wordCounts(TL.words?.[w], TL.sess.words?.id === w ? TL.sess.words : (TL.wordlog[w].hidden ? TL.wordlog[w] : null)).map(c => [c.text, c.n, c.hidden ? 1 : 0]) }));
   const boards = [];
-  Object.values(TL.boardlog || {}).sort((a, b) => a.at - b.at).forEach(b => Object.values(b.boards || {}).forEach(x => boards.push({ label: x.label, names: x.names || null, strokes: x.strokes, at: b.at })));
-  if (TL.sess.board?.on) boardKeys().forEach(k => { if (TL.boards[k.key]) boards.push({ label: k.label, names: k.L ? k.L.names : null, strokes: TL.boards[k.key], at: endAt }); });
+  Object.values(TL.boardlog || {}).sort((a, b) => a.at - b.at).forEach(b => Object.values(b.boards || {}).forEach(x => boards.push({ label: x.label, names: x.names || null, strokes: x.strokes, at: b.at, prompt: b.prompt || "" })));
+  if (TL.sess.board?.on) boardKeys().forEach(k => { if (TL.boards[k.key]) boards.push({ label: k.label, names: k.L ? k.L.names : null, strokes: TL.boards[k.key], at: endAt, prompt: TL.sess.board.prompt || "" }); });
   const missing = all.filter(p => p.missing).map(p => ({ num: p.num || 0, name: p.name || "" }));
   const logs = Object.values(TL.logs || {}).sort((a, b) => a.at - b.at).map(l => ({ at: l.at, num: l.num || 0, name: l.name || "", type: l.type }));
   quizzes.forEach((q, i) => { const id = qids[i]; const ans = {}; Object.entries(TL.answers[id] || {}).forEach(([u, a]) => { ans[u] = a.a; }); q.answers = ans; q.right = TL.results[id] || {}; });
@@ -2101,7 +2143,7 @@ function renderPanel() {
   const el = $("#lvPanel"); if (!el || !TL.sess) return;
   const S = TL.sess;
   const key = TL.tool + "|" + JSON.stringify({ push: TL.tool === "push" ? [S.mode, S.push] : 0, quiz: TL.tool === "quiz" ? [S.mode, S.quiz, TL.tool === "quiz" ? TL.answers[S.quiz?.id] : 0] : 0,
-    board: TL.tool === "board" ? [S.mode, S.board?.on, S.board?.size] : 0, signal: TL.tool === "signal" ? [S.signal, Object.values(TL.studs).map(s => s.light)] : 0,
+    board: TL.tool === "board" ? [S.mode, S.board?.on, S.board?.size, S.board?.prompt] : 0, signal: TL.tool === "signal" ? [S.signal, Object.values(TL.studs).map(s => s.light)] : 0,
     buzzer: TL.tool === "buzzer" ? [S.mode, S.buzzer, S.buzzer && rt.now() >= S.buzzer.openAt, TL.buzz?.[S.buzzer?.id]] : 0,
     write: TL.tool === "write" ? [S.mode, S.write, Object.entries(TL.writes?.[S.write?.id] || {}).map(([u, v]) => u + (v.at || 0)), S.groups, TL.tool === "write" && S.write?.target === "leader" ? [...leaderUids(S, TL.studs)] : 0] : 0,
     words: TL.tool === "words" ? [S.mode, S.words, TL.words?.[S.words?.id]] : 0,
@@ -2240,34 +2282,15 @@ function pQuiz(el, S) {
   }
   const t = TL.qtype || "ox";
   el.innerHTML = `<div class="seg" style="max-width:360px;grid-template-columns:repeat(3,1fr);margin-bottom:12px">${[["ox", "OX"], ["mc", "객관식"], ["short", "단답형"]].map(([k, v]) => `<button type="button" data-qt="${k}" aria-selected="${t === k}">${v}</button>`).join("")}</div>
-    <form id="qf" class="form" novalidate>
-      <label class="fld full">문제<input name="q" required placeholder="${t === "ox" ? "저항을 병렬로 연결하면 전체 저항이 커진다." : t === "mc" ? "전류의 단위는?" : "전압의 단위 기호는?"}"></label>
-      ${t === "ox" ? `<div class="fld">정답<div class="seg" style="grid-template-columns:1fr 1fr"><label class="rad"><input type="radio" name="a" value="O" checked> O</label><label class="rad"><input type="radio" name="a" value="X"> X</label></div></div>`
-      : t === "mc" ? [1, 2, 3, 4].map(i => `<label class="fld"><span><input type="radio" name="a" value="${i}" ${i === 1 ? "checked" : ""} aria-label="${i}번을 정답으로"> ${i}번 보기 ${i === 1 ? "<small>(동그라미 = 정답)</small>" : ""}</span><input name="c${i}" ${i <= 2 ? "required" : ""} placeholder="${i > 2 ? "비워 두면 빠져요" : ""}"></label>`).join("")
-      : `<label class="fld">정답 (선택)<small>여러 개면 쉼표로: 볼트, V</small><input name="a"></label>`}
-      <div class="factions"><button class="btn pri" type="submit">학생에게 보내기</button></div>
+    <form id="qf" class="form" novalidate>${quizFields(t, TL.quizDraft?.type === t ? TL.quizDraft : {})}
+      <div class="factions"><button class="btn ghost" type="button" id="qSave">목록에 저장</button><button class="btn pri" type="submit">학생에게 보내기</button></div>
     </form>`;
+  TL.quizDraft = null;
+  prepBox(el, "quiz", { send: p => sendQuiz(p), load: p => { TL.qtype = p.type || "ox"; TL.quizDraft = p; TL.panelKey = ""; pQuiz(el, S); } });
   el.querySelectorAll("[data-qt]").forEach(b => b.addEventListener("click", () => { TL.qtype = b.dataset.qt; TL.panelKey = ""; pQuiz(el, S); }));
-  el.querySelector("#qf").addEventListener("submit", async e => {
-    e.preventDefault();
-    const f = new FormData(e.target), q = String(f.get("q") || "").trim();
-    if (!q) return toast("문제를 적어 주세요.");
-    let choices = [], answer = String(f.get("a") || "").trim();
-    if (t === "mc") {
-      const raw = [1, 2, 3, 4].map(i => String(f.get("c" + i) || "").trim());
-      if (!raw[+answer - 1]) return toast("정답으로 고른 보기가 비어 있어요.");
-      const keep = raw.map((c, i) => [c, i + 1]).filter(([c]) => c);
-      if (keep.length < 2) return toast("보기를 2개 이상 적어 주세요.");
-      choices = keep.map(([c]) => c); answer = String(keep.findIndex(([, i]) => String(i) === answer) + 1);
-    }
-    const id = "q" + Date.now().toString(36);
-    try {
-      await rt.set(`keys/${TL.cls}/${id}`, { answer });
-      await rt.set(`live/${TL.cls}/quizlog/${id}`, { q, type: t, answer });
-      await setSess({ mode: "quiz", quiz: { id, type: t, q, choices, reveal: false } });
-      TL.quizAns = { id, answer }; toast("퀴즈를 보냈어요.");
-    } catch (x) { toast(errMsg(x)); }
-  });
+  const qf = el.querySelector("#qf");
+  qf.addEventListener("submit", e => { e.preventDefault(); const d = readQuiz(new FormData(qf), t); if (typeof d === "string") return toast(d); sendQuiz(d); });
+  el.querySelector("#qSave").addEventListener("click", () => { const d = readQuiz(new FormData(qf), t); if (typeof d === "string") return toast(d); savePrepFromLive("quiz", d); });
 }
 async function revealQuiz(q) {
   try {
@@ -2313,21 +2336,16 @@ function pBuzzer(el, S) {
 function pWrite(el, S) {
   const w = S.mode === "write" ? S.write : null;
   if (!w) {
-    el.innerHTML = `<form id="wf" class="form" novalidate>
-      <label class="fld full">글쓰기 주제·질문<textarea name="prompt" style="min-height:110px" placeholder="예) 지구 내부를 직접 조사하기 어려운 까닭을 두 가지 이상 써 보세요."></textarea></label>
-      <label class="fld">최소 글자 수 (선택)<input name="min" type="number" min="0" step="10" placeholder="예: 100"></label>
+    el.innerHTML = `<form id="wf" class="form" novalidate>${writeFields(TL.writeDraft || {})}
       ${targetSelect("wTarget", "all")}
-      <div class="factions"><button class="btn pri" type="submit">학생에게 보내기</button></div></form>
+      <div class="factions"><button class="btn ghost" type="button" id="wSave">목록에 저장</button><button class="btn pri" type="submit">학생에게 보내기</button></div></form>
       <p class="note" style="margin:12px 0 0">학생 화면에 큰 글쓰기 칸이 떠요. 쓰던 글은 학생 태블릿에 저절로 저장되고, 마감 전까지는 고쳐서 다시 낼 수 있어요.</p>`;
-    el.querySelector("#wf").addEventListener("submit", async e => {
-      e.preventDefault();
-      const f = new FormData(e.target), prompt = String(f.get("prompt") || "").trim(), min = Math.max(0, +f.get("min") || 0);
-      if (!prompt) return toast("글쓰기 주제를 적어 주세요.");
-      const id = "w" + Date.now().toString(36);
-      const target = TL.sess?.groups?.size && $("#wTarget")?.value === "leader" ? "leader" : "all";
-      try { await rt.set(`live/${TL.cls}/writelog/${id}`, { prompt, min, target, at: rt.now() }); await setSess({ mode: "write", write: { id, prompt, min, target, closed: false } }); toast("글쓰기를 보냈어요."); }
-      catch (x) { toast(errMsg(x)); }
-    });
+    TL.writeDraft = null;
+    const tg = () => $("#wTarget")?.value || "all";
+    prepBox(el, "write", { send: p => sendWrite(p, tg()), load: p => { TL.writeDraft = p; TL.panelKey = ""; pWrite(el, S); } });
+    const wf = el.querySelector("#wf");
+    wf.addEventListener("submit", e => { e.preventDefault(); const d = readWriteForm(new FormData(wf)); if (typeof d === "string") return toast(d); sendWrite(d, tg()); });
+    el.querySelector("#wSave").addEventListener("click", () => { const d = readWriteForm(new FormData(wf)); if (typeof d === "string") return toast(d); savePrepFromLive("write", d); });
     return;
   }
   const map = TL.writes?.[w.id] || {};
@@ -2398,30 +2416,25 @@ function checkAllDone() {
 function pBoard(el, S) {
   if (S.mode === "board" && S.board?.on) {
     const mode = S.board.mode || (S.board.size ? "cells" : "solo");
-    el.innerHTML = `<div class="lv-now"><span><small>화이트보드 진행 중</small><b>${{ solo: "개인 보드", cells: `모둠 보드 · 각자 칸 (${S.board.size}명씩)`, leader: `모둠 보드 · 👑 모둠장만 (${S.board.size}명씩)` }[mode]}</b></span>
+    el.innerHTML = `<div class="lv-now"><span><small>화이트보드 진행 중 · ${{ solo: "개인 보드", cells: `모둠 보드 · 각자 칸 (${S.board.size}명씩)`, leader: `모둠 보드 · 👑 모둠장만 (${S.board.size}명씩)` }[mode]}</small><b>${S.board.prompt ? esc(S.board.prompt) : "주제 없음"}</b></span>
       <button class="btn sm danger" type="button" id="bAll">모든 보드 지우기</button><button class="btn sm ghost" type="button" id="bEnd">화이트보드 끝내기</button></div>
+      <form id="bpf" class="bp-row"><input class="sel" name="prompt" value="${esc(S.board.prompt || "")}" placeholder="주제·질문을 바꾸거나 새로 띄우기" aria-label="화이트보드 주제"><button class="btn sm ghost" type="submit">주제 바꾸기</button></form>
       <p class="none" style="color:var(--soft);margin-bottom:10px">보드를 누르면 크게 볼 수 있어요.</p><div id="lvBoards" class="lv-boards"></div>`;
+    prepBox(el, "board", { send: p => setSess({ "board/prompt": p.prompt || "" }), load: p => { const i = el.querySelector("#bpf [name=prompt]"); i.value = p.prompt || ""; i.focus(); } });
+    el.querySelector("#bpf").addEventListener("submit", e => { e.preventDefault(); setSess({ "board/prompt": String(new FormData(e.target).get("prompt") || "").trim() }); toast("주제를 바꿨어요."); });
     el.querySelector("#bAll").addEventListener("click", () => { archiveBoards(); rt.remove(`live/${TL.cls}/boards`); });
     el.querySelector("#bEnd").addEventListener("click", () => { archiveBoards(); setSess({ mode: "wait", board: { on: false } }); });
     return;
   }
-  const has = !!S.groups?.size;
-  el.innerHTML = `<form id="bf" class="form" novalidate>
-    <div class="fld">방식<div class="bmodes">
-      <label class="rad"><input type="radio" name="m" value="solo" checked> 개인 보드 <small>한 사람이 한 장씩</small></label>
-      <label class="rad"><input type="radio" name="m" value="cells" ${has ? "" : "disabled"}> 모둠 보드 · 각자 칸 <small>한 장을 나눠 내 칸에만 그려요</small></label>
-      <label class="rad"><input type="radio" name="m" value="leader" ${has ? "" : "disabled"}> 모둠 보드 · 👑 모둠장만 <small>모둠장 태블릿에서만 그려요</small></label></div>
-      ${has ? `<small>모둠: ${S.groups.size}명씩 (위쪽 '모둠 설정'에서 바꿀 수 있어요)</small>` : `<small>모둠 보드는 위쪽 '모둠 설정'에서 모둠을 먼저 정해야 해요.</small>`}</div>
-    <div class="factions"><button class="btn pri" type="submit">화이트보드 시작</button></div></form>`;
-  el.querySelector("#bf").addEventListener("submit", e => {
-    e.preventDefault();
-    const mode = new FormData(e.target).get("m") || "solo", size = mode === "solo" ? 0 : (TL.sess.groups?.size || 0);
-    if (mode !== "solo" && !size) return toast("모둠을 먼저 정해 주세요.");
-    const groups = {};
-    if (size) Object.entries(TL.studs).forEach(([uid, v]) => { if (v.num) groups[uid] = grpOf(v.num, size); });
-    rt.remove(`live/${TL.cls}/boards`);
-    setSess({ mode: "board", board: { on: true, mode, size, groups } });
-  });
+  const has = !!S.groups?.size, dr = TL.boardDraft || {};
+  TL.boardDraft = null;
+  el.innerHTML = `<form id="bf" class="form" novalidate>${boardPromptField(dr)}
+    ${boardModeField(dr.mode || "solo", has, has ? `<small>모둠: ${S.groups.size}명씩 (위쪽 '모둠 설정'에서 바꿀 수 있어요)</small>` : `<small>모둠 보드는 위쪽 '모둠 설정'에서 모둠을 먼저 정해야 해요.</small>`)}
+    <div class="factions"><button class="btn ghost" type="button" id="bSave">목록에 저장</button><button class="btn pri" type="submit">화이트보드 시작</button></div></form>`;
+  prepBox(el, "board", { send: p => startBoard(p), load: p => { TL.boardDraft = p; TL.panelKey = ""; pBoard(el, S); } });
+  const bf = el.querySelector("#bf");
+  bf.addEventListener("submit", e => { e.preventDefault(); const d = readBoard(new FormData(bf)); if (d.mode !== "solo" && !has) return toast("모둠을 먼저 정해 주세요."); startBoard(d); });
+  el.querySelector("#bSave").addEventListener("click", () => { const d = readBoard(new FormData(bf)); if (!d.prompt) return toast("주제를 적어 주세요."); savePrepFromLive("board", d); });
 }
 
 function pSignal(el, S) {
@@ -2632,7 +2645,7 @@ function renderStudentLive() {
   if (needLead && myG && SL.wasLeader !== undefined && SL.wasLeader !== (myG.leader === me.uid) && myG.leader === me.uid) toast("👑 이제 내가 모둠장이에요!");
   SL.wasLeader = needLead && myG ? myG.leader === me.uid : undefined;
   const wordsKey = S.mode === "words" && S.words ? [S.words.id, !!S.words.closed] : 0;
-  const boardKey = S.mode === "board" ? [S.board?.mode, S.board?.size, S.board?.groups?.[me.uid], S.board?.mode === "cells" ? groupMembersFor(S.board?.groups?.[me.uid] || grpOf(me.num, S.board?.size), S, SL.studs).map(m => m.uid).join() : 0] : 0;
+  const boardKey = S.mode === "board" ? [S.board?.prompt, S.board?.mode, S.board?.size, S.board?.groups?.[me.uid], S.board?.mode === "cells" ? groupMembersFor(S.board?.groups?.[me.uid] || grpOf(me.num, S.board?.size), S, SL.studs).map(m => m.uid).join() : 0] : 0;
   const key = JSON.stringify([S.mode, S.mode === "buzzer" ? S.buzzer?.id : 0, pushKey, writeKey, wordsKey, leadKey, S.mode === "quiz" ? S.quiz : 0, boardKey]);
   if (key !== SL.mainKey) { SL.mainKey = key; renderMain(); }
   handleMute();
@@ -2789,7 +2802,7 @@ function renderWrite(el, w) {
   const mine = SL.writeMine?.[w.id];
   const draft = store.get(dk) ?? mine?.text ?? "";
   el.innerHTML = `<div class="sl-write"><small>글쓰기${w.min ? ` · ${w.min}자 이상` : ""}</small><h2>${esc(w.prompt)}</h2>
-    <textarea id="wTxt" placeholder="여기에 글을 써 주세요" ${w.closed ? "readonly" : ""}>${esc(draft)}</textarea>
+    <textarea id="wTxt" maxlength="2000" placeholder="여기에 글을 써 주세요" ${w.closed ? "readonly" : ""}>${esc(draft)}</textarea>
     <div class="sw-foot"><span id="wCnt"></span><span id="wMsg" class="sq-msg"></span>
       <button class="btn pri" type="button" id="wSend" ${w.closed ? "disabled" : ""}>${w.closed ? "마감되었어요" : "제출하기"}</button></div></div>`;
   const ta = el.querySelector("#wTxt"), cnt = el.querySelector("#wCnt"), msg = el.querySelector("#wMsg"), btn = el.querySelector("#wSend");
@@ -2819,9 +2832,9 @@ async function renderQuiz(el, q) {
   if (SL.sess?.quiz?.id !== q.id) return;
   const res = q.reveal && mine != null ? isRight(q, mine) : null;
   const label = { ox: "OX 퀴즈", mc: "객관식", short: "단답형" }[q.type];
-  const opts = q.type === "ox" ? ["O", "X"] : q.type === "mc" ? q.choices : [];
+  const opts = q.type === "ox" ? ["O", "X"] : q.type === "mc" ? (q.choices || []) : [];
   el.innerHTML = `<div class="sl-quiz"><small>${label}</small><h2>${esc(q.q)}</h2>
-    ${q.type === "short" ? `<form id="sqf" class="sq-short"><input id="sqa" value="${esc(mine ?? "")}" placeholder="답을 적어 주세요" ${q.reveal ? "disabled" : ""} autocomplete="off"><button class="btn pri" type="submit" ${q.reveal ? "disabled" : ""}>${mine != null ? "다시 제출" : "제출"}</button></form>`
+    ${q.type === "short" ? `<form id="sqf" class="sq-short"><input id="sqa" maxlength="200" value="${esc(mine ?? "")}" placeholder="답을 적어 주세요" ${q.reveal ? "disabled" : ""} autocomplete="off"><button class="btn pri" type="submit" ${q.reveal ? "disabled" : ""}>${mine != null ? "다시 제출" : "제출"}</button></form>`
       : `<div class="sq-opts ${q.type}">${opts.map((o, i) => { const v = q.type === "ox" ? o : String(i + 1);
         const cls = [mine === v ? "chosen" : "", q.reveal && String(q.answer) === v ? "correct" : ""].join(" ");
         return `<button type="button" class="${cls}" data-v="${v}" ${q.reveal ? "disabled" : ""}>${q.type === "ox" ? o : `<i>${i + 1}</i>${esc(o)}`}</button>`; }).join("")}</div>`}
@@ -2846,6 +2859,7 @@ function renderBoard(el, board, readOnly) {
       ${canDraw ? `<span class="bd-tools">${COLORS.map((c, i) => `<button type="button" class="sw ${i === 0 ? "on" : ""}" data-c="${c}" style="background:${c}" aria-label="펜 색"></button>`).join("")}
       <button type="button" class="btn sm ghost" data-w="0.006">가늘게</button><button type="button" class="btn sm ghost" data-w="0.014">굵게</button>
       <button type="button" class="btn sm ghost" id="bdE">지우개</button><button type="button" class="btn sm danger" id="bdC">${mode === "cells" ? "내 칸 지우기" : mode === "leader" ? "모둠 보드 지우기" : "다 지우기"}</button></span>` : ""}</div>
+    ${board.prompt ? `<div class="bd-prompt">${esc(board.prompt)}</div>` : ""}
     <div class="bd-wrap"><canvas id="bdc" class="${canDraw ? "" : "ro"}"></canvas></div></div>`;
   const cv = el.querySelector("#bdc"); let strokes = {}, cur = null;
   const redraw = () => drawStrokes(cv, strokes, cur, L, myIdx);
@@ -2862,7 +2876,8 @@ function renderBoard(el, board, readOnly) {
     if (!inBox(p)) { if (Date.now() - warned > 2000) { toast("내 칸에서만 그릴 수 있어요 ✏"); warned = Date.now(); } return; }
     cv.setPointerCapture(e.pointerId); cur = { c: eraser ? "#ffffff" : color, w: eraser ? 0.04 * Math.min(1, box.w * 1.5) : width, p: fmt(clampP(...p)), at: rt.now(), o: me.uid }; redraw();
   });
-  cv.addEventListener("pointermove", e => { if (!cur) return; const p = fmt(clampP(...raw(e))); if (!cur.p.endsWith(p)) { cur.p += ";" + p; redraw(); } });
+  cv.addEventListener("pointermove", e => { if (!cur) return; const p = fmt(clampP(...raw(e))); if (!cur.p.endsWith(p)) { cur.p += ";" + p;
+    if (cur.p.length > 7000) { const nx = { ...cur, p, at: rt.now() }; done(); cur = nx; } redraw(); } });
   const done = () => { if (!cur) return; const s = cur; cur = null; strokes["_local" + Date.now()] = s; redraw(); rt.push(`live/${SL.cls}/boards/${key}`, s); };
   cv.addEventListener("pointerup", done); cv.addEventListener("pointercancel", done);
   el.querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => { color = b.dataset.c; eraser = false; el.querySelectorAll(".sw,#bdE").forEach(x => x.classList.remove("on")); b.classList.add("on"); }));
@@ -3018,18 +3033,14 @@ function renderCloud(box, items, onClick) {
 function pWords(el, S) {
   const wd = S.mode === "words" ? S.words : null;
   if (!wd) {
-    el.innerHTML = `<form id="wdf" class="form" novalidate>
-      <label class="fld full">질문<input name="prompt" placeholder="예) '지구 내부' 하면 떠오르는 낱말은?"></label>
-      <div class="factions"><button class="btn pri" type="submit">학생에게 보내기</button></div></form>
+    el.innerHTML = `<form id="wdf" class="form" novalidate>${wordsFields(TL.wordsDraft || {})}
+      <div class="factions"><button class="btn ghost" type="button" id="wdSave">목록에 저장</button><button class="btn pri" type="submit">학생에게 보내기</button></div></form>
       <p class="note" style="margin:12px 0 0">학생 한 명이 낱말을 <b>3개까지</b> 낼 수 있어요. 많이 나온 낱말일수록 크게 보이고, <b>이름 없이</b> 모두에게 보여요. 욕설 같은 부적절한 낱말은 저절로 숨겨지고, 선생님이 낱말을 눌러 숨기거나 다시 보일 수 있어요.</p>`;
-    el.querySelector("#wdf").addEventListener("submit", async e => {
-      e.preventDefault();
-      const prompt = String(new FormData(e.target).get("prompt") || "").trim();
-      if (!prompt) return toast("질문을 적어 주세요.");
-      const id = "d" + Date.now().toString(36);
-      try { await rt.set(`live/${TL.cls}/wordlog/${id}`, { prompt, at: rt.now() }); await setSess({ mode: "words", words: { id, prompt, closed: false } }); toast("낱말 모으기를 보냈어요."); }
-      catch (x) { toast(errMsg(x)); }
-    });
+    TL.wordsDraft = null;
+    prepBox(el, "words", { send: p => sendWords(p), load: p => { TL.wordsDraft = p; TL.panelKey = ""; pWords(el, S); } });
+    const wdf = el.querySelector("#wdf");
+    wdf.addEventListener("submit", e => { e.preventDefault(); const d = readWords(new FormData(wdf)); if (typeof d === "string") return toast(d); sendWords(d); });
+    el.querySelector("#wdSave").addEventListener("click", () => { const d = readWords(new FormData(wdf)); if (typeof d === "string") return toast(d); savePrepFromLive("words", d); });
     return;
   }
   const map = TL.words?.[wd.id] || {}, items = wordCounts(map, wd);
@@ -3058,8 +3069,17 @@ function pWords(el, S) {
   el.querySelector("#wdEnd").addEventListener("click", () => setSess({ mode: "wait", words: null }));
 }
 function refreshBigCloud() {
+  publishCloud();
   const b = $("#bigCloud"), wd = TL.sess?.words; if (!b || !wd) return;
   renderCloud(b, wordCounts(TL.words?.[wd.id], wd));
+}
+// 학생 화면에는 '누가 썼는지' 없이 낱말과 개수만 보냄 (학생은 다른 학생의 원본 답을 읽을 수 없음)
+let lastCloud = "";
+function publishCloud() {
+  const wd = TL.sess?.mode === "words" ? TL.sess.words : null; if (!wd || !TL.cls) return;
+  const l = wordCounts(TL.words?.[wd.id], wd).map(c => [c.text, c.n]);
+  const k = TL.cls + wd.id + JSON.stringify(l); if (k === lastCloud) return; lastCloud = k;
+  rt.set(`live/${TL.cls}/cloud/${wd.id}`, { l, at: rt.now() }).catch(() => {});
 }
 // 학생 화면
 function renderWords(el, wd) {
@@ -3080,9 +3100,9 @@ function renderWords(el, wd) {
     if (!w.length) return toast("낱말을 하나 이상 써 주세요.");
     try { await rt.set(`${path}/${me.uid}`, { w, at: rt.now() }); mine = { w }; toast("보냈어요!"); draw(); } catch (x) { toast(errMsg(x)); }
   });
-  SL.boardOff = rt.on(path, v => {
-    all = v || {};
-    if (all[me.uid] && !mine) { mine = all[me.uid]; (mine.w || []).forEach((t, i) => { if (ins[i] && !ins[i].value) ins[i].value = t; }); }
+  rt.get(`${path}/${me.uid}`).then(v => { if (v && !mine) { mine = v; (mine.w || []).forEach((t, i) => { if (ins[i] && !ins[i].value) ins[i].value = t; }); draw(); } }).catch(() => {});
+  SL.boardOff = rt.on(`live/${SL.cls}/cloud/${wd.id}`, v => {
+    all = {}; (v?.l || []).forEach(([t, n], i) => { all["c" + i] = { w: Array(Math.min(+n || 0, 999)).fill(t) }; });
     draw();
   });
   new ResizeObserver(() => renderCloud(cloud, wordCounts(all, SL.sess?.words || wd))).observe(cloud);
@@ -3160,15 +3180,15 @@ async function recordXlsx(r) {
   (r.logs || []).forEach(l => lg.push([hhmm(l.at) + ":" + String(new Date(l.at).getSeconds()).padStart(2, "0"), l.num, l.name, TXT[l.type] || l.type]));
   sheets.push({ name: "이탈 기록", cols: [10, 7, 12, 26], header: 1, rows: lg });
   if (boards.length) {
-    const br = [["화이트보드", "그림"]], images = [], heights = {};
+    const br = [["화이트보드", "주제", "그림"]], images = [], heights = {};
     for (let i = 0; i < boards.length; i++) {
       const b = boards[i];
       const png = await strokesToPng(b.strokes, b.names ? cellsLayout(b.names) : null);
-      br.push([b.label + (b.at ? ` (${hhmm(b.at)})` : ""), ""]);
+      br.push([b.label + (b.at ? ` (${hhmm(b.at)})` : ""), b.prompt || "", ""]);
       heights[i + 2] = 160;
-      if (png) images.push({ png, row: i + 1, col: 1, w: 280, h: 210 });
+      if (png) images.push({ png, row: i + 1, col: 2, w: 280, h: 210 });
     }
-    sheets.push({ name: "화이트보드", cols: [22, 42], header: 1, rows: br, images, rowHeights: heights });
+    sheets.push({ name: "화이트보드", cols: [22, 30, 42], header: 1, rows: br, images, rowHeights: heights });
   }
   return makeXlsx(sheets);
 }
@@ -3179,6 +3199,186 @@ async function downloadRecord(r) {
     const ok = downloadBytes(bytes, `수업기록_${clsName(r.cls).replace(/\s/g, "")}_${d.getMonth() + 1}월${d.getDate()}일.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     toast(ok ? "엑셀 파일을 내려받았어요." : "이 화면에서는 내려받기가 막혀 있어요.");
   } catch (e) { console.error(e); toast("엑셀 파일을 만들지 못했어요."); }
+}
+
+// 실시간 수업 준비: 퀴즈·글쓰기 주제·낱말 질문·화이트보드 주제를 미리 저장해 두고, 수업 중에 골라서 바로 보내기
+const PREP_KINDS = { quiz: "퀴즈", write: "글쓰기", words: "낱말 모으기", board: "화이트보드" };
+const QTYPE = { ox: "OX", mc: "객관식", short: "단답형" };
+const BMODE = { solo: "개인 보드", cells: "모둠 보드 · 각자 칸", leader: "모둠 보드 · 👑 모둠장만" };
+let PREP = null;
+async function loadPrep(force) { if (!PREP || force) { try { PREP = await api.listPrep(); } catch (e) { PREP = []; toast(errMsg(e)); } } return PREP; }
+const prepText = p => (p.kind === "quiz" ? p.q : p.prompt) || "";
+function prepMeta(p) {
+  if (p.kind === "quiz") return `${QTYPE[p.type] || ""}${p.type === "mc" ? ` · 보기 ${(p.choices || []).length}개` : ""}${p.answer ? ` · 정답 ${p.type === "mc" ? p.answer + "번" : p.answer}` : ""}`;
+  if (p.kind === "write") return p.min ? `최소 ${p.min}자` : "";
+  if (p.kind === "board") return BMODE[p.mode || "solo"];
+  return "";
+}
+
+// ---------------------------------------------------------------- 입력 칸 (관리 화면·실시간 수업 공통)
+function quizFields(t, p = {}) {
+  const ch = p.choices || [];
+  return `<label class="fld full">문제<input name="q" required value="${esc(p.q || "")}" placeholder="${t === "ox" ? "저항을 병렬로 연결하면 전체 저항이 커진다." : t === "mc" ? "전류의 단위는?" : "전압의 단위 기호는?"}"></label>
+    ${t === "ox" ? `<div class="fld">정답<div class="seg" style="grid-template-columns:1fr 1fr"><label class="rad"><input type="radio" name="a" value="O" ${p.answer !== "X" ? "checked" : ""}> O</label><label class="rad"><input type="radio" name="a" value="X" ${p.answer === "X" ? "checked" : ""}> X</label></div></div>`
+    : t === "mc" ? [1, 2, 3, 4].map(i => `<label class="fld"><span><input type="radio" name="a" value="${i}" ${String(p.answer || "1") === String(i) ? "checked" : ""} aria-label="${i}번을 정답으로"> ${i}번 보기 ${i === 1 ? "<small>(동그라미 = 정답)</small>" : ""}</span><input name="c${i}" ${i <= 2 ? "required" : ""} value="${esc(ch[i - 1] || "")}" placeholder="${i > 2 ? "비워 두면 빠져요" : ""}"></label>`).join("")
+    : `<label class="fld">정답 (선택)<small>여러 개면 쉼표로: 볼트, V</small><input name="a" value="${esc(p.answer || "")}"></label>`}`;
+}
+function readQuiz(f, t) {
+  const q = String(f.get("q") || "").trim();
+  if (!q) return "문제를 적어 주세요.";
+  let choices = [], answer = String(f.get("a") || "").trim();
+  if (t === "mc") {
+    const raw = [1, 2, 3, 4].map(i => String(f.get("c" + i) || "").trim());
+    if (!raw[+answer - 1]) return "정답으로 고른 보기가 비어 있어요.";
+    const keep = raw.map((c, i) => [c, i + 1]).filter(([c]) => c);
+    if (keep.length < 2) return "보기를 2개 이상 적어 주세요.";
+    choices = keep.map(([c]) => c); answer = String(keep.findIndex(([, i]) => String(i) === answer) + 1);
+  }
+  return { q, type: t, choices, answer };
+}
+const writeFields = (p = {}) => `<label class="fld full">글쓰기 주제·질문<textarea name="prompt" style="min-height:110px" placeholder="예) 지구 내부를 직접 조사하기 어려운 까닭을 두 가지 이상 써 보세요.">${esc(p.prompt || "")}</textarea></label>
+  <label class="fld">최소 글자 수 (선택)<input name="min" type="number" min="0" step="10" placeholder="예: 100" value="${p.min ? esc(p.min) : ""}"></label>`;
+function readWriteForm(f) { const prompt = String(f.get("prompt") || "").trim(); return prompt ? { prompt, min: Math.max(0, +f.get("min") || 0) } : "글쓰기 주제를 적어 주세요."; }
+const wordsFields = (p = {}) => `<label class="fld full">질문<input name="prompt" value="${esc(p.prompt || "")}" placeholder="예) '지구 내부' 하면 떠오르는 낱말은?"></label>`;
+function readWords(f) { const prompt = String(f.get("prompt") || "").trim(); return prompt ? { prompt } : "질문을 적어 주세요."; }
+const boardPromptField = (p = {}) => `<label class="fld full">주제·질문 (선택)<small>학생 화이트보드 위쪽에 크게 보여요</small><input name="prompt" value="${esc(p.prompt || "")}" placeholder="예) 직렬연결과 병렬연결 회로를 그려 보세요."></label>`;
+const boardModeField = (mode = "solo", has = true, note = "") => `<div class="fld full">방식<div class="bmodes">
+    <label class="rad"><input type="radio" name="m" value="solo" ${mode === "solo" || !has ? "checked" : ""}> 개인 보드 <small>한 사람이 한 장씩</small></label>
+    <label class="rad"><input type="radio" name="m" value="cells" ${mode === "cells" && has ? "checked" : ""} ${has ? "" : "disabled"}> 모둠 보드 · 각자 칸 <small>한 장을 나눠 내 칸에만 그려요</small></label>
+    <label class="rad"><input type="radio" name="m" value="leader" ${mode === "leader" && has ? "checked" : ""} ${has ? "" : "disabled"}> 모둠 보드 · 👑 모둠장만 <small>모둠장 태블릿에서만 그려요</small></label></div>${note}</div>`;
+function readBoard(f) { return { prompt: String(f.get("prompt") || "").trim(), mode: String(f.get("m") || "solo") }; }
+
+// ---------------------------------------------------------------- 보내기
+async function sendQuiz(d) {
+  const id = "q" + Date.now().toString(36);
+  try {
+    await rt.set(`keys/${TL.cls}/${id}`, { answer: d.answer });
+    await rt.set(`live/${TL.cls}/quizlog/${id}`, { q: d.q, type: d.type, answer: d.answer });
+    await setSess({ mode: "quiz", quiz: { id, type: d.type, q: d.q, choices: d.choices || [], reveal: false } });
+    TL.quizAns = { id, answer: d.answer }; toast("퀴즈를 보냈어요.");
+  } catch (x) { toast(errMsg(x)); }
+}
+async function sendWrite(d, target = "all") {
+  const id = "w" + Date.now().toString(36);
+  target = TL.sess?.groups?.size && target === "leader" ? "leader" : "all";
+  try { await rt.set(`live/${TL.cls}/writelog/${id}`, { prompt: d.prompt, min: d.min || 0, target, at: rt.now() }); await setSess({ mode: "write", write: { id, prompt: d.prompt, min: d.min || 0, target, closed: false } }); toast("글쓰기를 보냈어요."); }
+  catch (x) { toast(errMsg(x)); }
+}
+async function sendWords(d) {
+  const id = "d" + Date.now().toString(36);
+  try { await rt.set(`live/${TL.cls}/wordlog/${id}`, { prompt: d.prompt, at: rt.now() }); await setSess({ mode: "words", words: { id, prompt: d.prompt, closed: false } }); toast("낱말 모으기를 보냈어요."); }
+  catch (x) { toast(errMsg(x)); }
+}
+function startBoard(d) {
+  let mode = d.mode || "solo", size = mode === "solo" ? 0 : (TL.sess?.groups?.size || 0);
+  if (mode !== "solo" && !size) { toast("모둠이 정해지지 않아 개인 보드로 시작해요."); mode = "solo"; }
+  const groups = {};
+  if (size) Object.entries(TL.studs).forEach(([uid, v]) => { if (v.num) groups[uid] = grpOf(v.num, size); });
+  rt.remove(`live/${TL.cls}/boards`);
+  setSess({ mode: "board", board: { on: true, mode, size, groups, prompt: d.prompt || "" } });
+}
+// 지운 보드·끝낸 보드도 수업 기록(엑셀)에 남도록 보관
+function archiveBoards() {
+  const S = TL.sess; if (!S?.board?.on) return;
+  const boards = {};
+  boardKeys().forEach((k, i) => { const st = TL.boards?.[k.key]; if (st && Object.keys(st).length) boards["b" + i] = { label: k.label, names: k.L ? k.L.names : null, strokes: st }; });
+  if (!Object.keys(boards).length) return;
+  rt.set(`live/${TL.cls}/boardlog/a${Date.now().toString(36)}`, { at: rt.now(), prompt: S.board.prompt || "", boards }).catch(() => {});
+}
+
+// ---------------------------------------------------------------- 실시간 수업: 저장해 둔 목록에서 고르기
+const curLessonId = () => TL.lessons.find(l => l.seq === TL.curSeq)?.id || "";
+const lessonLabel = id => { const l = TL.lessons.find(x => x.id === id) || (A_LESSONS || []).find(x => x.id === id); return l ? `${l.unit} ${l.no}차시 · ${l.title}` : "차시 지정 안 함"; };
+let A_LESSONS = [];
+function prepBox(el, kind, { send, load }) {
+  const box = document.createElement("details");
+  box.className = "prepbox"; box.open = TL.prepOpen !== false;
+  el.prepend(box);
+  box.addEventListener("toggle", () => { TL.prepOpen = box.open; });
+  const g = +TL.cls.split("-")[0];
+  const draw = () => {
+    const all = (PREP || []).filter(p => p.kind === kind && +p.grade === g).sort((a, b) => (a.at || 0) - (b.at || 0));
+    const cur = curLessonId();
+    const lids = [...new Set(all.map(p => p.lessonId || ""))];
+    let sel = TL.prepSel?.[kind];
+    if (sel == null || (sel !== "*" && !lids.includes(sel))) sel = all.some(p => (p.lessonId || "") === cur) ? cur : "*";
+    const order = TL.lessons.map(l => l.id);
+    const opts = lids.sort((a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
+    const list = sel === "*" ? all : all.filter(p => (p.lessonId || "") === sel);
+    box.innerHTML = `<summary><b>📋 미리 저장한 ${PREP_KINDS[kind]}</b><small>${all.length}개</small></summary>
+      ${all.length ? `<select class="sel" data-ps aria-label="차시 고르기"><option value="*" ${sel === "*" ? "selected" : ""}>모든 차시 (${all.length})</option>${opts.map(id => `<option value="${esc(id)}" ${sel === id ? "selected" : ""}>${id === cur && id ? "⭐ 오늘 · " : ""}${esc(lessonLabel(id))} (${all.filter(p => (p.lessonId || "") === id).length})</option>`).join("")}</select>
+      <div class="plist">${list.map(p => `<div class="pitem"><span><b>${esc(prepText(p))}</b><small>${esc([prepMeta(p), sel === "*" ? lessonLabel(p.lessonId) : ""].filter(Boolean).join(" · "))}</small></span>
+        <button class="btn sm ghost" type="button" data-pl="${esc(p.id)}">고쳐서 보내기</button><button class="btn sm pri" type="button" data-pg="${esc(p.id)}">바로 보내기</button></div>`).join("")}</div>`
+      : `<p class="none">아직 저장한 ${PREP_KINDS[kind]}가 없어요. 수업 전에 <b>관리 → 수업 준비</b>에서 만들어 두거나, 아래에서 쓰고 <b>목록에 저장</b>을 누르세요.</p>`}`;
+    box.querySelector("[data-ps]")?.addEventListener("change", e => { TL.prepSel = { ...(TL.prepSel || {}), [kind]: e.target.value }; draw(); });
+    box.querySelectorAll("[data-pg]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); const p = PREP.find(x => x.id === b.dataset.pg); if (p) send(p); }));
+    box.querySelectorAll("[data-pl]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); const p = PREP.find(x => x.id === b.dataset.pl); if (p) load(p); }));
+  };
+  if (PREP) draw(); else { box.innerHTML = `<summary><b>📋 미리 저장한 ${PREP_KINDS[kind]}</b><small>불러오는 중…</small></summary>`; loadPrep().then(() => { if (box.isConnected) draw(); }); }
+  return { redraw: draw };
+}
+// 실시간 수업 화면의 입력 내용을 목록에 저장 (오늘 차시에 묶임)
+async function savePrepFromLive(kind, data) {
+  const g = +TL.cls.split("-")[0], sel = TL.prepSel?.[kind];
+  const lessonId = sel && sel !== "*" ? sel : curLessonId();
+  try { await api.savePrep({ kind, grade: g, lessonId, ...data, at: Date.now() }); await loadPrep(true); TL.panelKey = ""; toast(`목록에 저장했어요 (${lessonLabel(lessonId)}).`); renderPanel(); }
+  catch (e) { toast(errMsg(e)); }
+}
+
+// ---------------------------------------------------------------- 관리 화면: 수업 준비
+const AP = { kind: "all", lesson: "*" };
+async function panePrep(p) {
+  const [lessons, items] = await Promise.all([api.allLessons(A.g), loadPrep(true)]);
+  A_LESSONS = lessons;
+  const mine = items.filter(x => +x.grade === A.g);
+  const shown = mine.filter(x => (AP.kind === "all" || x.kind === AP.kind) && (AP.lesson === "*" || (x.lessonId || "") === AP.lesson));
+  const groups = [...lessons.map(l => ({ id: l.id, l })), { id: "", l: null }].map(g => ({ ...g, items: shown.filter(x => (x.lessonId || "") === g.id).sort((a, b) => (a.at || 0) - (b.at || 0)) })).filter(g => g.items.length);
+  const lab = l => l ? `${esc(l.unit)} · ${esc(l.no)}차시 ${esc(l.title)}` : "차시 지정 안 함";
+  p.innerHTML = `${gradeTabs()}
+    <p class="note">수업 전에 퀴즈, 글쓰기 주제, 낱말 모으기 질문, 화이트보드 주제를 <b>차시별로</b> 만들어 두세요. 실시간 수업의 각 탭 위쪽 <b>📋 미리 저장한 목록</b>에서 골라 <b>바로 보내기</b>만 누르면 돼요. 그 반의 오늘 차시 것이 먼저 보여요.</p>
+    <div class="prep-tools">
+      <div class="seg" style="grid-template-columns:repeat(5,auto)">${[["all", "전체"], ...Object.entries(PREP_KINDS)].map(([k, v]) => `<button type="button" data-pk="${k}" aria-selected="${AP.kind === k}">${v} <small>${k === "all" ? mine.length : mine.filter(x => x.kind === k).length}</small></button>`).join("")}</div>
+      <select class="sel" id="apL" aria-label="차시"><option value="*">모든 차시</option>${lessons.map(l => `<option value="${esc(l.id)}" ${AP.lesson === l.id ? "selected" : ""}>${lab(l)}</option>`).join("")}<option value="" ${AP.lesson === "" ? "selected" : ""}>차시 지정 안 함</option></select>
+      <span class="prep-add">${Object.entries(PREP_KINDS).map(([k, v]) => `<button class="btn sm pri" type="button" data-padd="${k}">+ ${v}</button>`).join("")}</span>
+    </div>
+    ${groups.length ? groups.map(g => `<div class="panel prep-g"><h3>${lab(g.l)}</h3>${g.items.map(x => `<div class="pitem"><span class="pk pk-${x.kind}">${PREP_KINDS[x.kind]}</span><span><b>${esc(prepText(x))}</b><small>${esc(prepMeta(x))}</small></span>
+      <div class="acts"><button class="btn sm ghost" type="button" data-pe="${esc(x.id)}">수정</button><button class="btn sm ghost" type="button" data-pc="${esc(x.id)}">복사</button><button class="btn sm danger" type="button" data-pd="${esc(x.id)}">삭제</button></div></div>`).join("")}</div>`).join("")
+      : `<div class="empty">${mine.length ? "고른 조건에 맞는 항목이 없어요." : `${A.g}학년에 저장한 항목이 아직 없어요. 위의 <b>+ 퀴즈</b> 같은 버튼으로 만들어 보세요.`}</div>`}`;
+  p.querySelectorAll("[data-pk]").forEach(b => b.addEventListener("click", () => { AP.kind = b.dataset.pk; renderAdmin(); }));
+  p.querySelector("#apL").addEventListener("change", e => { AP.lesson = e.target.value; renderAdmin(); });
+  const defLesson = () => AP.lesson !== "*" ? AP.lesson : (lessons.at(-1)?.id || "");
+  p.querySelectorAll("[data-padd]").forEach(b => b.addEventListener("click", () => prepForm({ kind: b.dataset.padd, grade: A.g, lessonId: defLesson(), type: "ox" }, lessons)));
+  p.querySelectorAll("[data-pe]").forEach(b => b.addEventListener("click", () => prepForm(items.find(x => x.id === b.dataset.pe), lessons)));
+  p.querySelectorAll("[data-pc]").forEach(b => b.addEventListener("click", () => { const { id, ...x } = items.find(y => y.id === b.dataset.pc); prepForm({ ...x }, lessons); }));
+  p.querySelectorAll("[data-pd]").forEach(b => b.addEventListener("click", async () => {
+    const x = items.find(y => y.id === b.dataset.pd);
+    const m = openModal(`<h3>삭제</h3><p>「${esc(prepText(x))}」을 지울까요?</p><div class="factions"><button class="btn ghost" type="button" data-close>취소</button><button class="btn pri" type="button" id="yes">삭제</button></div>`);
+    m.querySelector("#yes").addEventListener("click", async () => { try { await api.deletePrep(x.id); closeModal(); toast("삭제했어요."); renderAdmin(); } catch (e) { toast(errMsg(e)); } });
+  }));
+}
+function prepForm(x, lessons) {
+  const k = x.kind;
+  let t = x.type || "ox";
+  const m = openModal(`<h3>${x.id ? "수정" : "새"} ${PREP_KINDS[k]} · ${x.grade}학년</h3>
+    ${k === "quiz" ? `<div class="seg" style="max-width:360px;grid-template-columns:repeat(3,1fr);margin-bottom:12px">${Object.entries(QTYPE).map(([a, v]) => `<button type="button" data-qt="${a}" aria-selected="${t === a}">${v}</button>`).join("")}</div>` : ""}
+    <form id="pf2" class="form" novalidate>
+      <label class="fld full">차시<select name="lesson"><option value="">차시 지정 안 함</option>${lessons.map(l => `<option value="${esc(l.id)}" ${x.lessonId === l.id ? "selected" : ""}>${esc(l.unit)} · ${esc(l.no)}차시 ${esc(l.title)}</option>`).join("")}</select></label>
+      <div class="full form" id="pfF" style="padding:0"></div>
+      <p class="err full" id="ferr" hidden></p>
+      <div class="factions"><button class="btn ghost" type="button" data-close>취소</button><button class="btn pri" type="submit">저장</button></div>
+    </form>`, true);
+  const fill = () => { m.querySelector("#pfF").innerHTML = k === "quiz" ? quizFields(t, x.type === t ? x : { q: m.querySelector("[name=q]")?.value || x.q }) : k === "write" ? writeFields(x) : k === "words" ? wordsFields(x) : boardPromptField(x) + boardModeField(x.mode || "solo", true, `<small>모둠 보드는 실시간 수업에서 모둠을 정해 두었을 때만 열려요. 모둠이 없으면 개인 보드로 시작해요.</small>`); };
+  fill();
+  m.querySelectorAll("[data-qt]").forEach(b => b.addEventListener("click", () => { t = b.dataset.qt; m.querySelectorAll("[data-qt]").forEach(y => y.setAttribute("aria-selected", y === b)); fill(); }));
+  m.querySelector("#pf2").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = new FormData(e.target), er = m.querySelector("#ferr");
+    const d = k === "quiz" ? readQuiz(f, t) : k === "write" ? readWriteForm(f) : k === "words" ? readWords(f) : readBoard(f);
+    if (typeof d === "string") { er.textContent = d; er.hidden = false; return; }
+    if (k === "board" && !d.prompt) { er.textContent = "화이트보드 주제를 적어 주세요."; er.hidden = false; return; }
+    try { await api.savePrep({ ...(x.id ? { id: x.id } : {}), kind: k, grade: x.grade, lessonId: String(f.get("lesson") || ""), ...d, at: x.at || Date.now() }); closeModal(); toast("저장했어요."); renderAdmin(); }
+    catch (y) { er.textContent = errMsg(y); er.hidden = false; }
+  });
 }
 
 // =====================================================================
