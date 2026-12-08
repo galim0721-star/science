@@ -483,6 +483,8 @@ body.in-live{overflow:hidden}
 .pbtn{display:inline-flex;gap:2px}.pbtn .btn.ghost{padding-inline:10px}
 
 #lvMode{display:block;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.rec-row{display:flex;gap:6px;align-items:stretch;margin-bottom:8px}.rec-row .row{margin:0}
 </style>
 
 <main class="wrap" id="main"><div class="loading" id="boot">불러오는 중…</div></main>
@@ -917,7 +919,7 @@ const api = DEMO ? demoApi() : await firebaseApi();
 
 
 clearTimeout(window.__bootTimer);
-const APP_VERSION = "12.08-9";
+const APP_VERSION = "12.08-10";
 
 // ---------------------------------------------------------------- 도우미
 const $ = s => document.querySelector(s);
@@ -1966,14 +1968,29 @@ async function renderStart(el) {
   loadRecords(el.querySelector("#lvRec"));
 }
 
+// 지난 수업 기록: 목록은 작은 색인(records/_idx)만 읽고, 기록 본문(그림 포함)은 누를 때만 내려받음 → 사용량 절약
+const recIdxOf = r => ({ startedAt: r.startedAt || 0, endedAt: r.endedAt || 0, n: (r.rows || []).length, q: (r.quizzes || []).length });
 async function loadRecords(box) {
   try {
-    const recs = await rt.get(`records/${TL.cls}`) || {};
-    const list = Object.entries(recs).sort((a, b) => b[1].startedAt - a[1].startedAt);
-    box.innerHTML = list.length ? list.slice(0, 20).map(([id, r]) => { const d = new Date(r.startedAt);
-      return `<button class="row" type="button" data-rec="${esc(id)}" style="text-align:left;cursor:pointer;font:inherit;color:inherit">${I.cal}<span><b>${d.getMonth() + 1}월 ${d.getDate()}일 ${hhmm(r.startedAt)}~${hhmm(r.endedAt)}</b><small>학생 ${(r.rows || []).length}명 · 퀴즈 ${(r.quizzes || []).length}개</small></span>${I.chev}</button>`; }).join("")
+    let idx = await rt.get(`records/_idx/${TL.cls}`);
+    if (!idx) { // 예전 방식으로 저장된 기록이 있으면 한 번만 색인을 만들어 둠
+      const recs = await rt.get(`records/${TL.cls}`) || {};
+      idx = {}; Object.entries(recs).forEach(([id, r]) => { idx[id] = recIdxOf(r); });
+      if (Object.keys(idx).length) await rt.set(`records/_idx/${TL.cls}`, idx).catch(() => {});
+    }
+    const list = Object.entries(idx || {}).sort((a, b) => b[1].startedAt - a[1].startedAt);
+    box.innerHTML = list.length ? `<p class="none" style="color:var(--soft);margin:0 0 6px">저장된 기록 ${list.length}개 · 필요 없는 기록은 ✕로 지울 수 있어요.</p>` + list.map(([id, r]) => { const d = new Date(r.startedAt);
+      return `<div class="rec-row"><button class="row" type="button" data-rec="${esc(id)}" style="text-align:left;cursor:pointer;font:inherit;color:inherit;flex:1">${I.cal}<span><b>${d.getMonth() + 1}월 ${d.getDate()}일 ${hhmm(r.startedAt)}~${hhmm(r.endedAt)}</b><small>학생 ${r.n}명 · 퀴즈 ${r.q}개</small></span>${I.chev}</button><button class="btn sm ghost" type="button" data-recdel="${esc(id)}" aria-label="이 기록 지우기" title="이 기록 지우기">✕</button></div>`; }).join("")
       : `<p class="none" style="color:var(--soft)">아직 기록이 없어요. 수업을 끝내면 자동으로 저장돼요.</p>`;
-    box.querySelectorAll("[data-rec]").forEach(b => b.addEventListener("click", () => showRecord(recs[b.dataset.rec])));
+    box.querySelectorAll("[data-rec]").forEach(b => b.addEventListener("click", async () => {
+      try { const r = await rt.get(`records/${TL.cls}/${b.dataset.rec}`); r ? showRecord(r) : toast("기록을 찾지 못했어요."); } catch (e) { toast(errMsg(e)); }
+    }));
+    box.querySelectorAll("[data-recdel]").forEach(b => b.addEventListener("click", () => {
+      const m = openModal(`<h3>기록 지우기</h3><p>이 수업 기록을 지울까요? 지우기 전에 엑셀로 내려받아 두면 안전해요.</p><div class="factions"><button class="btn ghost" type="button" data-close>취소</button><button class="btn pri" type="button" id="yes">지우기</button></div>`);
+      m.querySelector("#yes").addEventListener("click", async () => {
+        try { await rt.remove(`records/${TL.cls}/${b.dataset.recdel}`); await rt.remove(`records/_idx/${TL.cls}/${b.dataset.recdel}`); closeModal(); toast("기록을 지웠어요."); loadRecords(box); } catch (e) { toast(errMsg(e)); }
+      });
+    }));
   } catch (e) { box.innerHTML = `<p class="err">${esc(errMsg(e))}</p>`; }
 }
 
@@ -1994,6 +2011,7 @@ function endConfirm() {
     try {
       const rec = compileRecord(rt.now());
       await rt.set(`records/${TL.cls}/${TL.sess.sid}`, rec);
+      await rt.set(`records/_idx/${TL.cls}/${TL.sess.sid}`, recIdxOf(rec));
       stopBots();
       await rt.set(`live/${TL.cls}`, { session: { on: false } });
       closeModal(); toast("수업을 끝내고 기록을 저장했어요.");
@@ -2093,10 +2111,17 @@ function tileBoards(S) {
   });
   return out;
 }
+// 학생 30명이 그려도 버벅이지 않게: 바뀐 보드만 다시 그리고 나머지는 저장해 둔 그림을 씀
+const thumbCache = new Map();
 function drawThumb(cv, strokes, L, idx) {
   const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   const CW = Math.max(1, Math.round(r.width)), CH = Math.max(1, Math.round(r.height));
+  const vals = Object.values(strokes || {});
+  const sig = `${CW}x${CH}|${idx ?? -1}|${vals.length}|${vals.reduce((m, s) => Math.max(m, s.at || 0), 0)}|${L ? L.n : 0}`;
+  const ck = cv.dataset.tb + "|" + (L && idx >= 0 ? idx : "");
+  const hit = thumbCache.get(ck);
   cv.width = CW * dpr; cv.height = CH * dpr;
+  if (hit && hit.sig === sig) { cv.getContext("2d").drawImage(hit.img, 0, 0); return; }
   const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
   const c = L && idx >= 0 ? cellRect(L, idx) : { x: 0, y: 0, w: 1, h: 1 };
   const ra = (c.w * 4) / (c.h * 3);
@@ -2107,6 +2132,9 @@ function drawThumb(cv, strokes, L, idx) {
   drawOn(x, W, H, strokes, null, null, -1);
   x.restore();
   x.strokeStyle = "#d9dce6"; x.lineWidth = 1; x.strokeRect(ox + .5, oy + .5, w - 1, h - 1);
+  const img = document.createElement("canvas"); img.width = cv.width; img.height = cv.height; img.getContext("2d").drawImage(cv, 0, 0);
+  thumbCache.set(ck, { sig, img });
+  if (thumbCache.size > 200) thumbCache.delete(thumbCache.keys().next().value);
 }
 
 function boardKeys() {
