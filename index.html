@@ -63,6 +63,19 @@ body:has(.dghost){cursor:grabbing;user-select:none}
 .cdg label{display:flex;align-items:center;gap:8px}
 .cdg label span{font-weight:700;min-width:30px}
 .cdg input{flex:1;min-width:0}
+
+/* 백업·새 학년 */
+.panel.yr{margin-bottom:16px}.panel.yr h3{margin:0 0 6px}
+.tch-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tch-row>b{min-width:48px}.tch-row .sel{width:auto}
+.tch-cls{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;min-height:36px}
+.chip input{width:18px;height:18px}
+.yr-steps{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.yr-steps li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.yr-steps li>span:first-child{display:flex;flex-direction:column;gap:2px}.yr-steps small{color:var(--soft)}
+.yr-ok{font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap}
+.pwbig{font-size:48px;font-weight:900;letter-spacing:.12em;text-align:center;padding:18px;border-radius:16px;background:var(--chip);margin:10px 0;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -562,6 +575,34 @@ body.in-live{overflow:hidden}
 .gpop-b li em{font-style:normal;font-weight:800}.gpop-b li.ok em{color:#14613a}.gpop-b li.no em{color:#9c2525}
 .gpop-b li.ok{background:#e6f5ec}.gpop-b li.no{background:#fbecec}
 .gmiss{margin:0;color:var(--soft);line-height:1.7}
+
+/* 2단계: 순서형·선잇기·서술형 */
+.ponly{grid-column:span 2;justify-self:end;font-size:12.5px;font-weight:700;color:#8a5a00;background:#fff4d6;border-radius:8px;padding:4px 8px}
+.gs-chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.gs-chips span{background:rgba(255,255,255,.14);border-radius:14px;padding:16px 22px;font-size:clamp(20px,2.4vw,30px);font-weight:800}
+.gs-match{display:grid;grid-template-columns:1fr 1fr;gap:4vw}.gs-match>div{display:flex;flex-direction:column;gap:12px}
+.gs-match span{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.12);border-radius:14px;padding:14px 18px;font-size:clamp(18px,2.2vw,28px);font-weight:800}
+.gs-match i{font-style:normal;display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:10px;background:#ffd23f;color:#1b1f4b;font-size:.85em}
+.sg-tip{margin:0 0 10px;text-align:center;color:var(--soft);font-weight:600}
+.sg-slots{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:8px}
+.sg-slots li>*{width:100%;display:flex;align-items:center;gap:10px;min-height:54px;border-radius:14px;padding:8px 12px;font:inherit;font-size:19px;font-weight:800}
+.sg-slots li span{border:2px dashed var(--line);color:var(--soft)}
+.sg-slots li button{border:0;background:var(--navy,#2e3768);color:#fff;cursor:pointer;text-align:left}
+.sg-slots i,.sg-cols i{font-style:normal;display:grid;place-items:center;min-width:32px;height:32px;border-radius:9px;background:rgba(127,127,127,.2);font-size:16px}
+.sg-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+.sg-chips button{background:var(--c);color:#fff;border:0;border-radius:14px;padding:14px 18px;min-height:58px;font:inherit;font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);touch-action:manipulation}
+.sg-send{align-self:center;min-width:200px;min-height:54px;font-size:19px}
+.sg-order,.sg-match{display:flex;flex-direction:column}
+.sg-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}.sg-cols>div{display:flex;flex-direction:column;gap:10px}
+.sg-cols button{display:flex;align-items:center;gap:10px;min-height:60px;border-radius:14px;padding:8px 12px;font:inherit;font-size:18px;font-weight:800;text-align:left;cursor:pointer;background:var(--card);border:3px solid var(--line);color:inherit;touch-action:manipulation}
+.sg-cols button b{margin-left:auto;background:var(--c);color:#fff;border-radius:8px;padding:2px 8px;font-size:15px}
+.sg-cols button.on{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.sg-cols button.done{border-color:var(--c)}
+.sg-essay{display:flex;flex-direction:column;gap:10px}.sg-essay textarea{min-height:34vh;font:inherit;font-size:19px;line-height:1.6;padding:14px;border-radius:14px;border:2px solid var(--line);resize:vertical}
+.sg-essay>div{display:flex;justify-content:space-between;align-items:center}.sg-essay small{color:var(--soft);font-weight:700}
+.gpop-b ul.essays{grid-template-columns:1fr}
+.gpop-b li.essay{flex-direction:column;align-items:stretch;gap:6px;background:var(--chip)}
+.gpop-b li.essay>div{display:flex;align-items:center;gap:8px}.gpop-b li.essay p{margin:0;line-height:1.55;white-space:pre-wrap}
+.gpop-b li.essay .bon{color:#b45309;font-style:normal;font-weight:800}
 </style>
 
 <main class="wrap" id="main"><div class="loading" id="boot">불러오는 중…</div></main>
@@ -632,7 +673,8 @@ const SCHOOL = {
 const DEMO = !FIREBASE_CONFIG || new URLSearchParams(location.search).has("demo");
 const DEMO_ON_REAL = !!FIREBASE_CONFIG && DEMO;
 const sidOf = (g, c, n) => `${g}${String(c).padStart(2, "0")}${String(n).padStart(2, "0")}`;
-const emailOf = (g, c, n) => `s${sidOf(g, c, n)}@${STUDENT_DOMAIN}`;
+// 같은 학번이라도 비밀번호 초기화·새 학년으로 계정을 새로 만들면 v2, v3…처럼 다른 주소를 씀 (site/logins에 현재 번호 기록)
+const emailOf = (g, c, n, v = 1) => `s${sidOf(g, c, n)}${v > 1 ? "v" + v : ""}@${STUDENT_DOMAIN}`;
 const isTeacherEmail = e => TEACHER_EMAILS.map(x => x.toLowerCase()).includes(String(e || "").toLowerCase());
 
 class ApiError extends Error { constructor(code, msg) { super(msg || code); this.code = code; } }
@@ -670,6 +712,7 @@ async function firebaseApi() {
   let me = null;
   let secAuth = null; // 학생 계정 만들 때 선생님 로그인이 풀리지 않도록 별도 앱 사용
 
+  async function loginVer(sid) { try { const s = await F.getDoc(d("site", "logins")); return (s.exists() && s.data().m?.[sid]) || 1; } catch { return 1; } }
   async function profile(user) {
     if (!user) return null;
     if (isTeacherEmail(user.email)) return { role: "teacher", uid: user.uid, email: user.email };
@@ -684,7 +727,7 @@ async function firebaseApi() {
       return me;
     },
     async loginStudent(g, c, n, pw) {
-      const cred = await A.signInWithEmailAndPassword(auth, emailOf(g, c, n), pw);
+      const cred = await A.signInWithEmailAndPassword(auth, emailOf(g, c, n, await loginVer(sidOf(g, c, n))), pw);
       me = await profile(cred.user);
       if (me.role !== "student") { await A.signOut(auth); throw new ApiError("no-profile"); }
       return me;
@@ -769,16 +812,42 @@ async function firebaseApi() {
       const r = rows(await F.getDocs(F.query(col("students"), F.where("grade", "==", g), F.where("cls", "==", c))));
       return r.sort((a, b) => a.num - b.num);
     },
-    async createStudent(g, c, n, name, pw) {
+    // 학생 계정 만들기. 같은 학번 계정이 명단에 있으면 '이미 있음' (opts.replace면 새 계정으로 바꿔 끼움)
+    async createStudent(g, c, n, name, pw, opts = {}) {
       if (!secAuth) secAuth = A.getAuth(AP.initializeApp(FIREBASE_CONFIG, "student-maker"));
-      const cred = await A.createUserWithEmailAndPassword(secAuth, emailOf(g, c, n), pw);
-      // 같은 학번의 옛 기록(계정을 지우고 다시 만든 경우) 정리
-      const old = await F.getDocs(F.query(col("students"), F.where("sid", "==", sidOf(g, c, n))));
-      await Promise.all(old.docs.map(x => F.deleteDoc(x.ref)));
-      await F.setDoc(d("students", cred.user.uid), { grade: g, cls: c, num: n, name: name || "", sid: sidOf(g, c, n) });
-      await rt.set("roster/" + cred.user.uid, { cls: `${g}-${c}`, num: n, name: name || "" });
+      const sid = sidOf(g, c, n);
+      const old = await F.getDocs(F.query(col("students"), F.where("sid", "==", sid)));
+      if (old.size && !opts.replace) throw new ApiError("auth/email-already-in-use");
+      let v = await loginVer(sid), cred = null;
+      for (let k = 0; k < 8 && !cred; k++) { // 예전에 쓴 주소면 다음 번호로
+        try { cred = await A.createUserWithEmailAndPassword(secAuth, emailOf(g, c, n, v), pw); }
+        catch (e) { if (e.code === "auth/email-already-in-use") v++; else throw e; }
+      }
+      if (!cred) throw new ApiError("x", "새 계정 주소를 만들지 못했어요.");
+      await F.setDoc(d("site", "logins"), { m: { [sid]: v } }, { merge: true });
+      const keep = old.docs[0]?.data() || {};
+      await F.setDoc(d("students", cred.user.uid), { grade: g, cls: c, num: n, name: name ?? keep.name ?? "", sid, ...(opts.mustChange ? { mustChange: true } : {}) });
+      // 옛 계정 정리 + 도장 옮기기
+      for (const x of old.docs) {
+        if (opts.replace) {
+          const st = await F.getDocs(F.query(col("stamps"), F.where("uid", "==", x.id)));
+          for (let i = 0; i < st.docs.length; i += 400) { const b = F.writeBatch(db); st.docs.slice(i, i + 400).forEach(y => b.update(y.ref, { uid: cred.user.uid })); await b.commit(); }
+        }
+        await F.deleteDoc(x.ref); await rt.remove("roster/" + x.id).catch(() => {});
+      }
+      await rt.set("roster/" + cred.user.uid, { cls: `${g}-${c}`, num: n, name: name ?? keep.name ?? "" });
       await A.signOut(secAuth);
+      return cred.user.uid;
     },
+    // 비밀번호를 잊은 학생: 새 임시 비밀번호로 계정을 바꿔 끼우고(도장은 그대로), 첫 로그인 때 새 비밀번호를 정하게 함
+    async resetStudent(s, pw) { return this.createStudent(s.grade, s.cls, s.num, s.name || "", pw, { replace: true, mustChange: true }); },
+    async clearMustChange() { if (me?.uid) await F.updateDoc(d("students", me.uid), { mustChange: false }); },
+    // 백업·새 학년
+    async allStudents() { return rows(await F.getDocs(col("students"))); },
+    async allStamps() { return rows(await F.getDocs(col("stamps"))); },
+    async allClasses() { return rows(await F.getDocs(col("classes"))); },
+    async deleteAll(name) { const all = await F.getDocs(col(name)); for (let i = 0; i < all.docs.length; i += 400) { const b = F.writeBatch(db); all.docs.slice(i, i + 400).forEach(x => b.delete(x.ref)); await b.commit(); } return all.size; },
+    async resetProgress() { const all = await F.getDocs(col("classes")); const b = F.writeBatch(db); all.docs.forEach(x => b.set(x.ref, { cur: 0, ids: [], open: [] }, { merge: true })); await b.commit(); return all.size; },
     async listStamps(q) {
       const cons = q.uid ? [F.where("uid", "==", q.uid)] : [F.where("grade", "==", q.grade), F.where("cls", "==", q.cls)];
       return rows(await F.getDocs(F.query(col("stamps"), ...cons))).sort((a, b) => a.at - b.at);
@@ -871,7 +940,7 @@ function demoRt() {
 // ------------------------------------------------------------------ 체험 모드
 function demoApi() {
   const DRT = demoRt();
-  const KEY = "class-site-demo-v4";
+  const KEY = "class-site-demo-v5";
   const seed = () => {
     const L = (seq, unit, no, title, sims = []) => ({ id: "L" + seq, seq, unit, no, title, slide: "#", thumb: "", sheet: "#", sims });
     const P = n => "https://phet.colorado.edu/ko/simulations/" + n;
@@ -911,6 +980,9 @@ function demoApi() {
         { id: "P5", kind: "board", grade: 2, lessonId: "L6", prompt: "전압-전류 그래프를 그려 보세요.", mode: "solo", at: 5 },
         { id: "P7", kind: "quiz", grade: 2, lessonId: "L6", type: "blank", q: "전압이 일정할 때 전류의 세기는 저항에 ___ 한다.", choices: [], answer: "반비례, 반비례한다", limit: 20, at: 2.5 },
         { id: "P8", kind: "quiz", grade: 2, lessonId: "L6", type: "vote", q: "오늘 실험에서 가장 어려웠던 것은?", choices: ["회로 연결", "전류계 읽기", "그래프 그리기"], answer: "", limit: 15, at: 2.7 },
+        { id: "P9", kind: "quiz", grade: 2, lessonId: "L6", type: "order", q: "옴의 법칙 실험 순서대로 놓아 보세요.", choices: ["회로 연결하기", "전압 바꾸기", "전류 재기", "그래프 그리기"], answer: "", limit: 30, at: 2.8 },
+        { id: "P10", kind: "quiz", grade: 2, lessonId: "L6", type: "match", q: "측정 기구와 재는 양을 이어 보세요.", choices: ["전류계", "전압계", "저항"], right: ["전류(A)", "전압(V)", "Ω"], answer: "", limit: 30, at: 2.9 },
+        { id: "P11", kind: "quiz", grade: 2, lessonId: "L6", type: "essay", q: "전압을 2배로 올리면 전류는 어떻게 될지 까닭과 함께 써 보세요.", choices: [], answer: "전류도 2배가 된다 (옴의 법칙)", limit: 60, at: 2.95 },
         { id: "P6", kind: "quiz", grade: 2, lessonId: "L7", type: "short", q: "저항을 직렬로 연결하면 전체 저항은 어떻게 될까요? (한 단어)", choices: [], answer: "커진다, 커짐", at: 6 }],
       session: null
     };
@@ -996,6 +1068,13 @@ function demoApi() {
       if (S.students.some(s => s.sid === sidOf(g, c, n))) throw new ApiError("auth/email-already-in-use");
       S.students.push({ uid: "u" + sidOf(g, c, n), grade: g, cls: c, num: n, name: name || "", sid: sidOf(g, c, n), pw }); save();
     },
+    async resetStudent(s, pw) { reload(); const x = S.students.find(y => y.uid === (s.uid || s.id)); if (!x) throw new ApiError("x", "학생을 찾지 못했어요."); x.pw = pw; x.mustChange = true; save(); return x.uid; },
+    async clearMustChange() { const x = S.students.find(y => y.uid === S.session); if (x) { x.mustChange = false; save(); } },
+    async allStudents() { reload(); return clone(S.students); },
+    async allStamps() { reload(); return clone(S.stamps || []); },
+    async allClasses() { reload(); return Object.entries(S.classes).map(([id, cur]) => ({ id, cur })); },
+    async deleteAll(name) { reload(); const n = (S[name] || []).length; if (name === "students") S.students = []; else S[name] = []; save(); return n; },
+    async resetProgress() { reload(); const n = Object.keys(S.classes).length; Object.keys(S.classes).forEach(k => S.classes[k] = 0); save(); return n; },
     async deleteStudent(uid) { S.students = S.students.filter(s => s.uid !== uid); save(); },
     async syncRoster() { return S.students.length; },
     async listStamps(q) { reload(); return clone((S.stamps || []).filter(s => q.uid ? s.uid === q.uid : s.grade === q.grade && s.cls === q.cls).sort((a, b) => a.at - b.at)); },
@@ -1010,7 +1089,7 @@ const api = DEMO ? demoApi() : await firebaseApi();
 
 
 clearTimeout(window.__bootTimer);
-const APP_VERSION = "12.08-15";
+const APP_VERSION = "12.09-1";
 
 // ---------------------------------------------------------------- 도우미
 const $ = s => document.querySelector(s);
@@ -1023,7 +1102,18 @@ const md = s => { const d = parse(s); return `${d.getMonth() + 1}월 ${d.getDate
 const short = s => { const d = parse(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
 const diff = s => Math.round((parse(s) - today) / 864e5);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-const classesOf = g => Array.from({ length: SCHOOL.classes[g] || 0 }, (_, i) => i + 1);
+// 학교 구성: config.js 값이 기본, 관리 → 백업·새 학년에서 바꾼 반 수와 '가르치는 반'이 있으면 그걸 씀
+const SCHOOL0 = { grades: [...SCHOOL.grades], classes: { ...SCHOOL.classes } };
+function applySchool() {
+  const sc = site?.school || {};
+  const cnt = { ...SCHOOL0.classes }; Object.entries(sc.classes || {}).forEach(([g, n]) => { cnt[+g] = +n; });
+  SCHOOL.classes = cnt;
+  const t = sc.teach;
+  SCHOOL.teach = t ? Object.fromEntries(Object.entries(t).map(([g, cs]) => [+g, (cs || []).map(Number).filter(c => c >= 1 && c <= (cnt[+g] || 0)).sort((a, b) => a - b)])) : null;
+  const gs = SCHOOL0.grades.filter(g => (cnt[g] || 0) > 0 && (!SCHOOL.teach || (SCHOOL.teach[g] || []).length));
+  SCHOOL.grades = gs.length ? gs : [...SCHOOL0.grades];
+}
+const classesOf = g => SCHOOL.teach ? (SCHOOL.teach[g] || []) : Array.from({ length: SCHOOL.classes[g] || 0 }, (_, i) => i + 1);
 
 const I = {
   doc: `<svg class="i ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>`,
@@ -1060,14 +1150,15 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = fal
 
 function openModal(html, wide) {
   const m = $("#modal"), b = $("#mbox");
+  delete b.dataset.lock;
   b.style.maxWidth = wide ? "680px" : "";
   b.innerHTML = html; m.hidden = false;
   setTimeout(() => b.querySelector("input,select,textarea,button")?.focus(), 30);
   return b;
 }
-function closeModal() { $("#modal").hidden = true; $("#mbox").innerHTML = ""; }
-$("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.target.closest("[data-close]")) closeModal(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#modal").hidden) closeModal(); });
+function closeModal() { $("#modal").hidden = true; $("#mbox").innerHTML = ""; delete $("#mbox").dataset.lock; }
+$("#modal").addEventListener("click", e => { if ($("#mbox").dataset.lock) return; if (e.target.id === "modal" || e.target.closest("[data-close]")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#modal").hidden && !$("#mbox").dataset.lock) closeModal(); });
 
 // 붙여 넣은 링크 다듬기: 보이지 않는 글자, 앞뒤 글, 'https://' 빠짐, 예시 자리표시(#) 처리
 function cleanLink(u) {
@@ -1121,8 +1212,8 @@ const DEFAULT_CHEERS = ["오늘의 질문 하나가 내일의 발견이 돼요."
 function viewClass() {
   if (me?.role === "student") return { g: me.grade, c: me.cls };
   const [g, c] = (store.get("preview") || "").split("-").map(Number);
-  if (SCHOOL.grades.includes(g) && c >= 1 && c <= (SCHOOL.classes[g] || 0)) return { g, c };
-  return { g: SCHOOL.grades[0], c: 1 };
+  if (SCHOOL.grades.includes(g) && classesOf(g).includes(c)) return { g, c };
+  return { g: SCHOOL.grades[0], c: classesOf(SCHOOL.grades[0])[0] || 1 };
 }
 
 // 반별 날짜가 있으면 그 반에는 그 날짜로 보여 줌
@@ -1218,6 +1309,7 @@ function loginModal(mode = "student") {
         me = await api.loginStudent(+lg.value, +b.querySelector("#lc").value, n, pw);
       } else me = await api.loginTeacher(b.querySelector("#le").value.trim().toLowerCase(), pw);
       closeModal(); await loadData(); render(); studentLiveStart(); toast("로그인했어요.");
+      if (me?.role === "student" && me.mustChange) mustChangeModal(pw);
     } catch (x) {
       let m = x.code === "x" ? x.message : errMsg(x);
       if (mode === "teacher" && /invalid-credential|wrong-password|user-not-found/.test(x.code || "")) m = "이메일이나 비밀번호가 맞지 않아요. 한/영 키(영문 입력)와 Caps Lock을 확인하고, Firebase → Authentication → 사용자 목록에 이 이메일이 있는지 봐 주세요.";
@@ -1352,7 +1444,7 @@ function labView() {
 
 // ---------------------------------------------------------------- 관리 화면
 const A = { tab: store.get("atab") || "progress", g: SCHOOL.grades[0], c: 1 };
-const TABS = [["progress", "반별 진도"], ["lessons", "수업 자료"], ["prep", "수업 준비"], ["stamps", "칭찬 도장"], ["exams", "평가 일정"], ["students", "학생 계정"], ["site", "사이트 설정"]];
+const TABS = [["progress", "반별 진도"], ["lessons", "수업 자료"], ["prep", "수업 준비"], ["stamps", "칭찬 도장"], ["exams", "평가 일정"], ["students", "학생 계정"], ["site", "사이트 설정"], ["year", "백업·새 학년"]];
 
 function adminView() {
   if (me?.role !== "teacher") return `<div class="empty">선생님만 볼 수 있는 화면이에요.</div>`;
@@ -1364,8 +1456,10 @@ const gradeTabs = () => `<div class="gtabs">${SCHOOL.grades.map(g => `<button cl
 
 async function renderAdmin() {
   const p = $("#apane"); if (!p) return;
+  if (!SCHOOL.grades.includes(A.g)) A.g = SCHOOL.grades[0];
+  if (!classesOf(A.g).includes(A.c)) A.c = classesOf(A.g)[0] || 1;
   document.querySelectorAll(".atab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === A.tab));
-  try { await ({ progress: paneProgress, lessons: paneLessons, prep: panePrep, exams: paneExams, students: paneStudents, stamps: paneStamps, site: paneSite }[A.tab] || paneProgress)(p); }
+  try { await ({ progress: paneProgress, lessons: paneLessons, prep: panePrep, exams: paneExams, students: paneStudents, stamps: paneStamps, site: paneSite, year: paneYear }[A.tab] || paneProgress)(p); }
   catch (e) { p.innerHTML = `<div class="empty err">${esc(errMsg(e))}</div>`; }
 }
 document.addEventListener("click", e => {
@@ -1630,12 +1724,13 @@ async function paneStudents(p) {
         <div id="sres"></div>
       </div>
       <div class="panel"><h3 style="margin-bottom:12px">등록된 학생 ${list.length}명</h3>
-        ${list.length ? `<table class="tbl"><thead><tr><th>번호</th><th>이름</th><th></th></tr></thead><tbody>${list.map(s => `<tr><td class="num" style="text-align:left">${s.num}번</td><td>${esc(s.name) || "—"}</td><td><div class="acts"><button class="btn sm danger" type="button" data-sdel="${esc(s.uid || s.id)}">명단에서 삭제</button></div></td></tr>`).join("")}</tbody></table>` : `<p class="none" style="color:var(--soft)">아직 만든 계정이 없어요.</p>`}
+        ${list.length ? `<table class="tbl"><thead><tr><th>번호</th><th>이름</th><th></th></tr></thead><tbody>${list.map(s => `<tr><td class="num" style="text-align:left">${s.num}번</td><td>${esc(s.name) || "—"}</td><td><div class="acts"><button class="btn sm ghost" type="button" data-sreset="${esc(s.uid || s.id)}">🔑 비밀번호 새로</button><button class="btn sm danger" type="button" data-sdel="${esc(s.uid || s.id)}">명단에서 삭제</button></div></td></tr>`).join("")}</tbody></table>` : `<p class="none" style="color:var(--soft)">아직 만든 계정이 없어요.</p>`}
         <p class="note" style="margin:14px 0 0"><b>실시간 수업 명단</b>: 계정을 만들면 자동으로 들어가요. 실시간 수업에서 학생이 '명단에 없음'으로 막히면 <button class="btn sm ghost" type="button" id="syncR">명단 다시 맞추기</button></p>
-        <p class="note" style="margin:10px 0 0"><b>비밀번호를 잊은 학생</b>은 ${DEMO ? "명단에서 삭제한 뒤" : "Firebase 콘솔 → Authentication에서 그 학생(예: s" + sidOf(A.g, A.c, 5) + "@…)을 삭제한 뒤"} 같은 번호로 계정을 다시 만들어 주세요.</p>
+        <p class="note" style="margin:10px 0 0"><b>비밀번호를 잊은 학생</b>은 <b>🔑 비밀번호 새로</b>를 누르세요. 임시 비밀번호가 나오고, 학생이 그걸로 로그인하면 바로 새 비밀번호를 정해요. 칭찬 도장은 그대로 남아요.</p>
       </div></div>`;
   p.querySelectorAll("[data-cls]").forEach(b => b.addEventListener("click", () => { A.c = +b.dataset.cls; renderAdmin(); }));
   p.querySelector("#syncR")?.addEventListener("click", async () => { try { const n = await api.syncRoster(); toast(`학생 ${n}명 명단을 맞췄어요.`); } catch (e) { toast(errMsg(e)); } });
+  p.querySelectorAll("[data-sreset]").forEach(b => b.addEventListener("click", () => { const s = list.find(x => (x.uid || x.id) === b.dataset.sreset); if (s) resetPwModal({ ...s, uid: s.uid || s.id }); }));
   p.querySelectorAll("[data-sdel]").forEach(b => b.addEventListener("click", async () => { try { await api.deleteStudent(b.dataset.sdel); toast("명단에서 삭제했어요."); renderAdmin(); } catch (e) { toast(errMsg(e)); } }));
   p.querySelector("#sf").addEventListener("submit", async e => {
     e.preventDefault();
@@ -1860,7 +1955,7 @@ const mmss = ms => { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); retur
 const norm = s => String(s ?? "").replace(/\s+/g, "").toLowerCase();
 const isRight = (q, a) => {
   if (a == null || q.answer == null || q.answer === "") return null;
-  if (q.type === "vote") return null;
+  if (q.type === "vote" || q.type === "essay") return null;
   if (q.type === "short" || q.type === "blank") return String(q.answer).split(",").map(norm).filter(Boolean).includes(norm(a));
   return String(a) === String(q.answer);
 };
@@ -2282,7 +2377,7 @@ function renderGrid() {
     if (S.mode === "buzzer" && S.buzzer && !p.absent) { const r = buzzRank(TL.buzz?.[S.buzzer.id]).findIndex(x => x.uid === p.uid); if (r >= 0) qb = `<em class="qb ${r === 0 ? "bz1" : "sub"}">🔔 ${r + 1}등</em>`; }
     if (S.mode === "game" && S.game && !p.absent) { const G = S.game, a = TL.gans?.[G.id]?.[G.qk]?.[p.uid], r = TL.gres?.[G.id]?.[p.uid];
       if (G.phase === "q") qb = a ? `<em class="qb sub">제출</em>` : `<em class="qb">아직</em>`;
-      else if (r) qb = G.phase === "final" ? `<em class="qb ${r.rank <= 3 ? "bz1" : "sub"}">${r.rank}등 · ${r.s}점</em>` : r.ok ? `<em class="qb ok">○ +${r.last}</em>` : G.q?.type === "vote" ? `<em class="qb sub">투표</em>` : `<em class="qb no">✕ ${r.s}점</em>`; }
+      else if (r) qb = G.phase === "final" ? `<em class="qb ${r.rank <= 3 ? "bz1" : "sub"}">${r.rank}등 · ${r.s}점</em>` : r.ok ? `<em class="qb ok">○ +${r.last}</em>` : NOSCORE(G.q?.type) ? `<em class="qb sub">${r.sent ? "제출" : "미제출"}</em>` : `<em class="qb no">✕ ${r.s}점</em>`; }
     if (q && !p.absent) qb = a == null ? `<em class="qb">미제출</em>` : q.reveal ? (isRight(q, a.a) ? `<em class="qb ok">○ 정답</em>` : `<em class="qb no">✕ 오답</em>`) : `<em class="qb sub">제출</em>`;
     const since = (st === "away" || st === "split") && p.t ? ` ${mmss(rt.now() - p.t)}` : "";
     const bt = tb && !p.absent && tb[p.uid] ? `<span class="tbd"><canvas data-tb="${esc(p.uid)}"></canvas></span>` : "";
@@ -2745,6 +2840,8 @@ function startBots() {
         let a;
         if (q.type === "ox") a = rnd() < 0.75 ? it.answer : rnd() < 0.5 ? "O" : "X";
         else if (q.type === "mc" || q.type === "vote") a = it.answer && rnd() < 0.7 ? it.answer : String(1 + Math.floor(rnd() * (q.choices || []).length));
+        else if (q.type === "order" || q.type === "match") { const n = (q.choices || []).length; a = rnd() < 0.6 ? it.answer : [...Array(n).keys()].sort(() => rnd() - 0.5).join(","); }
+        else if (q.type === "essay") a = ["직렬은 전류가 한 길로 흐르고 병렬은 여러 갈래로 나뉘어 흘러요.", "병렬연결은 전구 하나가 꺼져도 나머지는 켜져 있어요.", "잘 모르겠어요"][Math.floor(rnd() * 3)];
         else a = rnd() < 0.65 ? String(it.answer || "").split(",")[0].trim() : "모르겠어요";
         rt.set(`${base}gans/${G.id}/${G.qk}/${id}`, { a: String(a), at: now() });
       }
@@ -3462,14 +3559,15 @@ async function downloadRecord(r) {
 
 // 실시간 수업 준비: 퀴즈·글쓰기 주제·낱말 질문·화이트보드 주제를 미리 저장해 두고, 수업 중에 골라서 바로 보내기
 const PREP_KINDS = { quiz: "퀴즈", write: "글쓰기", words: "낱말 모으기", board: "화이트보드" };
-const QTYPE = { ox: "OX", mc: "객관식", short: "단답형", blank: "빈칸형", vote: "투표" };
-const LIMITS = [5, 10, 15, 20, 30, 45, 60, 90, 120];
+const QTYPE = { ox: "OX", mc: "객관식", short: "단답형", blank: "빈칸형", vote: "투표", order: "순서형", match: "선잇기", essay: "서술형" };
+const LIMITS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300];
+const GAME_ONLY = t => t === "order" || t === "match" || t === "essay"; // 대회에서만 낼 수 있는 형식
 const BMODE = { solo: "개인 보드", cells: "모둠 보드 · 각자 칸", leader: "모둠 보드 · 👑 모둠장만" };
 let PREP = null;
 async function loadPrep(force) { if (!PREP || force) { try { PREP = await api.listPrep(); } catch (e) { PREP = []; toast(errMsg(e)); } } return PREP; }
 const prepText = p => (p.kind === "quiz" ? p.q : p.prompt) || "";
 function prepMeta(p) {
-  if (p.kind === "quiz") return `${QTYPE[p.type] || ""}${p.type === "mc" || p.type === "vote" ? ` · 보기 ${(p.choices || []).length}개` : ""}${p.answer && p.type !== "vote" ? ` · 정답 ${p.type === "mc" ? p.answer + "번" : p.answer}` : ""} · ⏱ ${+p.limit || 20}초`;
+  if (p.kind === "quiz") return `${QTYPE[p.type] || ""}${p.type === "mc" || p.type === "vote" ? ` · 보기 ${(p.choices || []).length}개` : ""}${p.type === "order" ? ` · ${(p.choices || []).join(" → ")}` : ""}${p.type === "match" ? ` · ${(p.choices || []).map((l, i) => `${l}–${p.right?.[i] || ""}`).join(", ")}` : ""}${p.answer && !["vote", "order", "match", "essay"].includes(p.type) ? ` · 정답 ${p.type === "mc" ? p.answer + "번" : p.answer}` : ""}${GAME_ONLY(p.type) ? " · 대회 전용" : ""} · ⏱ ${+p.limit || 20}초`;
   if (p.kind === "write") return p.min ? `최소 ${p.min}자` : "";
   if (p.kind === "board") return BMODE[p.mode || "solo"];
   return "";
@@ -3478,8 +3576,17 @@ function prepMeta(p) {
 // ---------------------------------------------------------------- 입력 칸 (관리 화면·실시간 수업 공통)
 function quizFields(t, p = {}) {
   const ch = p.choices || [];
-  const lim = +p.limit || 20;
+  const lim = +p.limit || (t === "essay" ? 60 : 20);
   const limit = `<label class="fld">제한 시간 <small>퀴즈 대회에서 써요</small><select name="limit">${LIMITS.map(s => `<option value="${s}" ${s === lim ? "selected" : ""}>${s < 60 ? s + "초" : s / 60 + "분"}</option>`).join("")}</select></label>`;
+  if (t === "order") return `<label class="fld full">문제<input name="q" required value="${esc(p.q || "")}" placeholder="예) 전류가 흐르는 순서대로 놓으세요."></label>
+    <p class="note full" style="margin:0"><b>맞는 순서대로</b> 적어 주세요. 학생 화면에서는 섞여서 나와요. (2~6개)</p>
+    ${[1, 2, 3, 4, 5, 6].map(i => `<label class="fld">${i}번째<input name="c${i}" ${i <= 2 ? "required" : ""} value="${esc(ch[i - 1] || "")}" placeholder="${i > 2 ? "비워 두면 빠져요" : ""}"></label>`).join("")}${limit}`;
+  if (t === "match") return `<label class="fld full">문제<input name="q" required value="${esc(p.q || "")}" placeholder="예) 기구와 하는 일을 이어 보세요."></label>
+    <p class="note full" style="margin:0">같은 줄의 왼쪽과 오른쪽이 짝이에요. 학생 화면에서는 오른쪽이 섞여서 나와요. (2~5쌍)</p>
+    ${[1, 2, 3, 4, 5].map(i => `<label class="fld">왼쪽 ${i}<input name="c${i}" ${i <= 2 ? "required" : ""} value="${esc(ch[i - 1] || "")}" placeholder="${i > 2 ? "비워 두면 빠져요" : ""}"></label><label class="fld">오른쪽 ${i}<input name="r${i}" ${i <= 2 ? "required" : ""} value="${esc(p.right?.[i - 1] || "")}"></label>`).join("")}${limit}`;
+  if (t === "essay") return `<label class="fld full">질문<input name="q" required value="${esc(p.q || "")}" placeholder="예) 직렬연결과 병렬연결의 차이를 설명해 보세요."></label>
+    <label class="fld full">예시 답안 (선택) <small>선생님만 봐요. 자동 채점은 하지 않아요.</small><input name="a" value="${esc(p.answer || "")}"></label>
+    <p class="note full" style="margin:0">서술형은 점수 없이 답만 모아요. 결과 화면에서 잘 쓴 답에 <b>⭐ 보너스 점수</b>를 줄 수 있어요.</p>${limit}`;
   if (t === "vote") return `<label class="fld full">질문<input name="q" required value="${esc(p.q || "")}" placeholder="예) 오늘 실험에서 가장 재미있었던 것은?"></label>
     ${[1, 2, 3, 4].map(i => `<label class="fld">${i}번 보기<input name="c${i}" ${i <= 2 ? "required" : ""} value="${esc(ch[i - 1] || "")}" placeholder="${i > 2 ? "비워 두면 빠져요" : ""}"></label>`).join("")}
     <p class="note full" style="margin:0">투표는 정답이 없어요. 퀴즈 대회에서는 점수 없이 결과만 보여 줘요.</p>${limit}`;
@@ -3501,6 +3608,18 @@ function readQuiz(f, t) {
     return { q, type: t, choices, answer: "", limit };
   }
   if (t === "blank" && !answer) return "빈칸 정답을 적어 주세요.";
+  if (t === "order") {
+    choices = [1, 2, 3, 4, 5, 6].map(i => String(f.get("c" + i) || "").trim()).filter(Boolean);
+    if (choices.length < 2) return "순서 항목을 2개 이상 적어 주세요.";
+    return { q, type: t, choices, answer: "", limit };
+  }
+  if (t === "match") {
+    const L = [1, 2, 3, 4, 5].map(i => [String(f.get("c" + i) || "").trim(), String(f.get("r" + i) || "").trim()]).filter(([a, b]) => a || b);
+    if (L.some(([a, b]) => !a || !b)) return "왼쪽과 오른쪽을 짝지어 모두 적어 주세요.";
+    if (L.length < 2) return "짝을 2쌍 이상 적어 주세요.";
+    return { q, type: t, choices: L.map(x => x[0]), right: L.map(x => x[1]), answer: "", limit };
+  }
+  if (t === "essay") return { q, type: t, choices: [], answer, limit: f.get("limit") ? limit : 60 };
   if (t === "mc") {
     const raw = [1, 2, 3, 4].map(i => String(f.get("c" + i) || "").trim());
     if (!raw[+answer - 1]) return "정답으로 고른 보기가 비어 있어요.";
@@ -3590,7 +3709,7 @@ function prepBox(el, kind, { send, load }) {
       ${all.length || cur ? `${head}
       ${list.length ? "" : `<p class="none">${sel === cur ? `오늘 차시에 저장한 ${PREP_KINDS[kind]}가 없어요. <b>관리 → 수업 준비</b>에서 만들거나, 아래에서 쓰고 <b>목록에 저장</b>을 누르세요.` : "고른 차시에 저장한 항목이 없어요."}</p>`}
       <div class="plist">${list.map(p => `<div class="pitem"><span><b>${esc(prepText(p))}</b><small>${esc([prepMeta(p), sel === "*" ? lessonLabel(p.lessonId) : ""].filter(Boolean).join(" · "))}</small></span>
-        <button class="btn sm ghost" type="button" data-pl="${esc(p.id)}">고쳐서 보내기</button><button class="btn sm pri" type="button" data-pg="${esc(p.id)}">바로 보내기</button></div>`).join("")}</div>`
+        ${kind === "quiz" && GAME_ONLY(p.type) ? `<span class="ponly">🏆 대회에서 나와요</span>` : `<button class="btn sm ghost" type="button" data-pl="${esc(p.id)}">고쳐서 보내기</button><button class="btn sm pri" type="button" data-pg="${esc(p.id)}">바로 보내기</button>`}</div>`).join("")}</div>`
       : `<p class="none">아직 저장한 ${PREP_KINDS[kind]}가 없어요. 수업 전에 <b>관리 → 수업 준비</b>에서 만들어 두거나, 아래에서 쓰고 <b>목록에 저장</b>을 누르세요.</p>`}`;
     box.querySelector("[data-ps]")?.addEventListener("change", e => { TL.prepSel = { ...(TL.prepSel || {}), [kind]: e.target.value }; draw(); });
     box.querySelector("[data-pall]")?.addEventListener("click", () => { TL.prepSel = { ...(TL.prepSel || {}), [kind]: "*" }; draw(); });
@@ -3652,7 +3771,7 @@ function prepForm(x, lessons) {
   const k = x.kind;
   let t = x.type || "ox";
   const m = openModal(`<h3>${x.id ? "수정" : "새"} ${PREP_KINDS[k]} · ${x.grade}학년</h3>
-    ${k === "quiz" ? `<div class="seg" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px">${Object.entries(QTYPE).map(([a, v]) => `<button type="button" data-qt="${a}" aria-selected="${t === a}">${v}</button>`).join("")}</div>` : ""}
+    ${k === "quiz" ? `<div class="seg" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">${Object.entries(QTYPE).map(([a, v]) => `<button type="button" data-qt="${a}" aria-selected="${t === a}">${v}</button>`).join("")}</div>` : ""}
     <form id="pf2" class="form" novalidate>
       <label class="fld full">차시<select name="lesson"><option value="">차시 지정 안 함</option>${lessons.map(l => `<option value="${esc(l.id)}" ${x.lessonId === l.id ? "selected" : ""}>${esc(l.unit)} · ${esc(l.no)}차시 ${esc(l.title)}</option>`).join("")}</select></label>
       <div class="full form" id="pfF" style="padding:0"></div>
@@ -3749,10 +3868,26 @@ setInterval(() => {
 //   live/{반}/gamelog/{대회}             끝난 대회 결과 (수업 기록·엑셀용)
 // =====================================================================
 const GTEXT = t => t === "short" || t === "blank";
+const NOSCORE = t => t === "vote" || t === "essay"; // 점수 없는 형식 (서술형은 선생님이 보너스를 줄 수 있음)
+const LETTERS = "ABCDEF";
+const shuffleIdx = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } if (n > 1 && a.every((v, i) => v === i)) [a[0], a[1]] = [a[1], a[0]]; return a; };
+// 순서형·선잇기는 대회 시작 때 섞고, '섞인 화면 기준'의 정답 문자열을 만들어 선생님 쪽에만 보관
+function gamePrepItem(p) {
+  const base = { type: p.type, q: p.q, limit: +p.limit || (p.type === "essay" ? 60 : 20) };
+  if (p.type === "order") {
+    const O = p.choices || [], perm = shuffleIdx(O.length);
+    return { ...base, choices: perm.map(k => O[k]), answer: O.map((_, r) => perm.indexOf(r)).join(","), show: O.join(" → ") };
+  }
+  if (p.type === "match") {
+    const Lf = p.choices || [], R = p.right || [], perm = shuffleIdx(R.length);
+    return { ...base, choices: Lf, right: perm.map(k => R[k]), answer: Lf.map((_, i) => perm.indexOf(i)).join(","), show: Lf.map((l, i) => `${l} – ${R[i]}`).join(" / ") };
+  }
+  return { ...base, choices: p.choices || [], answer: p.answer ?? "" };
+}
 const GCOL = ["#2f6fde", "#d23b3b", "#e8a10c", "#1d8a4f"];
 const MEDAL = ["🥇", "🥈", "🥉"];
 const gPts = (ms, limitMs) => Math.round(1000 - 500 * Math.min(1, Math.max(0, ms / limitMs))); // 맞히면 500~1000점
-const ansText = it => it.type === "mc" ? `${it.answer}번 ${it.choices?.[+it.answer - 1] || ""}` : it.type === "vote" ? "" : String(it.answer || "").split(",")[0].trim();
+const ansText = it => it.show ? it.show : it.type === "essay" ? "" : it.type === "mc" ? `${it.answer}번 ${it.choices?.[+it.answer - 1] || ""}` : it.type === "vote" ? "" : String(it.answer || "").split(",")[0].trim();
 
 // 오늘 차시(또는 고른 차시) 문제 목록
 function gameItems() {
@@ -3766,7 +3901,7 @@ function gameItems() {
 async function startGame(items) {
   if (!items.length) return toast("대회에 낼 문제가 없어요.");
   const gid = "g" + Date.now().toString(36);
-  const list = items.map(p => ({ type: p.type, q: p.q, choices: p.choices || [], answer: p.answer ?? "", limit: +p.limit || 20 }));
+  const list = items.map(gamePrepItem);
   try {
     await rt.set(`keys/${TL.cls}/${gid}`, { items: list });
     TL.gameItems = { id: gid, items: list };
@@ -3785,7 +3920,7 @@ async function gameShow(gid, i, list) {
   const it = list[i]; if (!it) return;
   const startAt = rt.now() + 3500, endAt = startAt + it.limit * 1000;
   TL.gClosing = false;
-  await setSess({ mode: "game", game: { id: gid, n: list.length, i, qk: "q" + i, phase: "q", startAt, endAt, q: { type: it.type, q: it.q, choices: it.choices || [], limit: it.limit } } });
+  await setSess({ mode: "game", game: { id: gid, n: list.length, i, qk: "q" + i, phase: "q", startAt, endAt, q: { type: it.type, q: it.q, choices: it.choices || [], right: it.right || [], limit: it.limit } } });
 }
 // 마감 → 채점 → 결과
 async function gameClose() {
@@ -3804,13 +3939,13 @@ async function gameClose() {
       let ok = null, pts = 0;
       if (a) {
         dist[String(a.a)] = (dist[String(a.a)] || 0) + 1;
-        if (it.type !== "vote") {
+        if (!NOSCORE(it.type)) {
           ok = !!isRight(it, a.a) && a.at <= G.endAt + 500;
           if (ok) { pts = gPts(a.at - G.startAt, lim); okN++; }
         }
       }
       rows[uid] = { num: p.num || old.num || 0, name: p.name || old.name || "", s: (old.s || 0) + pts, c: (old.c || 0) + (ok ? 1 : 0), t: (old.t || 0) + (ok ? Math.max(0, a.at - G.startAt) : 0),
-        pts: { ...(old.pts || {}), [G.qk]: it.type === "vote" ? (a ? -1 : -2) : a ? pts : -2 }, last: pts, ok: a ? ok : null, sent: !!a };
+        pts: { ...(old.pts || {}), [G.qk]: NOSCORE(it.type) ? (a ? -1 : -2) : a ? pts : -2 }, last: pts, ok: a ? ok : null, sent: !!a };
     });
     const order = Object.entries(rows).sort((x, y) => y[1].s - x[1].s || x[1].t - y[1].t || x[1].num - y[1].num);
     const up = {};
@@ -3818,8 +3953,24 @@ async function gameClose() {
     await rt.set(`live/${TL.cls}/gres/${G.id}`, up);
     const top = order.slice(0, 5).map(([, r]) => ({ num: r.num, name: r.name, s: r.s }));
     if (G.i + 1 >= G.n) await saveGameLog(G, list, up);
-    await setSess({ "game/phase": "result", "game/res": { answer: it.type === "vote" ? "" : String(it.answer), show: ansText(it), dist, ok: okN, cnt: Object.keys(ans).length, top } });
+    await setSess({ "game/phase": "result", "game/res": { answer: NOSCORE(it.type) ? "" : String(it.answer), show: ansText(it), dist, ok: okN, cnt: Object.keys(ans).length, top } });
   } catch (e) { toast(errMsg(e)); TL.gClosing = false; }
+}
+// 서술형: 잘 쓴 답에 보너스 점수 → 순위 다시 계산
+async function gameBonus(G, uid, add) {
+  const res = JSON.parse(JSON.stringify(TL.gres?.[G.id] || {}));
+  const r = res[uid]; if (!r || (r.pts?.[G.qk] ?? -2) > 0) return;
+  r.s = (r.s || 0) + add; r.pts = { ...(r.pts || {}), [G.qk]: add }; r.last = add; r.ok = true;
+  const order = Object.entries(res).sort((x, y) => y[1].s - x[1].s || x[1].t - y[1].t || x[1].num - y[1].num);
+  order.forEach(([, v], k) => { v.rank = k + 1; v.of = order.length; });
+  try {
+    await rt.set(`live/${TL.cls}/gres/${G.id}`, res);
+    TL.gres = { ...(TL.gres || {}), [G.id]: res };
+    const top = order.slice(0, 5).map(([, v]) => ({ num: v.num, name: v.name, s: v.s }));
+    if (G.phase === "result") await setSess({ "game/res/top": top });
+    if (G.phase === "final") await setSess({ "game/top": top });
+    if (G.i + 1 >= G.n) await saveGameLog(G, TL.gameItems?.items || [], res);
+  } catch (e) { toast(errMsg(e)); }
 }
 async function gameNext() {
   const G = TL.sess?.game; if (!G) return;
@@ -3851,7 +4002,7 @@ function pGame(el, S) {
       <button class="btn sm pri" type="button" id="gBig">${TL.stageOpen ? "큰 화면 보기" : "큰 화면 열기"}</button></div>
     ${G.phase === "q" ? `<p class="gcount">제출 <b>${Object.keys(ans).length}</b> / ${online}명 · 남은 시간 <b data-gend="${G.endAt}" data-gstart="${G.startAt}"></b></p>
       <div class="factions" style="justify-content:flex-start"><button class="btn ghost" type="button" id="gClose">지금 마감하고 채점</button></div>` : ""}
-    ${G.phase === "result" ? `<div class="factions" style="justify-content:flex-start;margin:6px 0"><button class="btn sm ghost" type="button" id="gAns">👀 학생별 답 보기</button></div><p class="gcount">${G.q.type === "vote" ? "투표 결과" : `정답 <b>${esc(G.res?.show || "")}</b> · 맞힌 학생 ${G.res?.ok || 0}명`}</p>${gTopHtml(G.res?.top, true)}
+    ${G.phase === "result" ? `<div class="factions" style="justify-content:flex-start;margin:6px 0"><button class="btn sm ghost" type="button" id="gAns">👀 학생별 답 보기</button></div><p class="gcount">${G.q.type === "vote" ? "투표 결과" : G.q.type === "essay" ? `서술형 답 ${G.res?.cnt || 0}개 · 잘 쓴 답에 ⭐ 보너스를 줄 수 있어요` : `정답 <b>${esc(G.res?.show || "")}</b> · 맞힌 학생 ${G.res?.ok || 0}명`}</p>${gTopHtml(G.res?.top, true)}
       <div class="factions" style="justify-content:flex-start"><button class="btn pri" type="button" id="gNext">${G.i + 1 < G.n ? "다음 문제 ▶" : "최종 순위 보기 🏆"}</button></div>` : ""}
     ${G.phase === "final" ? `${gTopHtml(G.top, true)}<p class="note">각 학생 화면에는 자기 등수와 점수가 보여요. 전체 순위는 수업 기록(엑셀)의 '퀴즈 대회' 시트에 있어요.</p>` : ""}
     <div class="factions" style="justify-content:flex-start"><button class="btn sm ghost" type="button" id="gEnd">대회 끝내기</button></div>`;
@@ -3871,23 +4022,29 @@ async function gameAnswers(G, only) {
   const list = await gameList(G.id), it = list[G.i] || {}, q = G.q || {};
   const ans = TL.gans?.[G.id]?.[G.qk] || {}, res = TL.gres?.[G.id] || {};
   const who = uid => { const p = people().find(x => x.uid === uid) || TL.studs[uid] || res[uid] || {}; return { num: p.num || 0, name: p.name || "" }; };
-  const label = v => q.type === "ox" ? v : (q.type === "mc" || q.type === "vote") ? `${v}. ${q.choices?.[+v - 1] || ""}` : v;
-  const rows = Object.entries(ans).map(([uid, a]) => ({ uid, ...who(uid), a: String(a.a), sec: Math.max(0, (a.at - G.startAt) / 1000), pts: res[uid]?.pts?.[G.qk], ok: q.type === "vote" ? null : !!isRight(it, a.a) }))
+  const label = v => q.type === "ox" ? v : (q.type === "mc" || q.type === "vote") ? `${v}. ${q.choices?.[+v - 1] || ""}`
+    : q.type === "order" ? String(v).split(",").map(j => q.choices?.[+j] ?? "?").join(" → ")
+    : q.type === "match" ? String(v).split(",").map((j, i) => `${q.choices?.[i] || ""}–${q.right?.[+j] ?? "?"}`).join(", ") : v;
+  const rows = Object.entries(ans).map(([uid, a]) => ({ uid, ...who(uid), a: String(a.a), sec: Math.max(0, (a.at - G.startAt) / 1000), pts: res[uid]?.pts?.[G.qk], ok: NOSCORE(q.type) ? null : !!isRight(it, a.a) }))
     .sort((x, y) => x.sec - y.sec);
   const shown = only === "*" ? rows : rows.filter(r => r.a === only);
   const groups = {};
-  shown.forEach(r => { const k = GTEXT(q.type) ? r.a.trim() : r.a; (groups[k] = groups[k] || []).push(r); });
-  const keys = Object.keys(groups).sort((a, b) => (GTEXT(q.type) ? 0 : +a - +b) || groups[b].length - groups[a].length);
+  shown.forEach(r => { const k = q.type === "essay" ? "essay" : GTEXT(q.type) ? r.a.trim() : r.a; (groups[k] = groups[k] || []).push(r); });
+  const numeric = !GTEXT(q.type) && q.type !== "order" && q.type !== "match" && q.type !== "essay";
+  const keys = Object.keys(groups).sort((a, b) => (numeric ? +a - +b : 0) || groups[b].length - groups[a].length);
   const missing = only === "*" ? people().filter(p => p.online && !p.absent && p.num && !ans[p.uid]).sort((a, b) => a.num - b.num) : [];
-  const line = r => `<li class="${r.ok === true ? "ok" : r.ok === false ? "no" : ""}"><b>${r.num}번 ${esc(r.name)}</b><span>${r.sec.toFixed(1)}초</span><em>${r.ok === true ? `○ +${r.pts > 0 ? r.pts : 0}` : r.ok === false ? "✕ 0" : "투표"}</em></li>`;
+  const line = r => q.type === "essay"
+    ? `<li class="essay"><div><b>${r.num}번 ${esc(r.name)}</b><span>${r.sec.toFixed(1)}초</span>${r.pts > 0 ? `<em class="bon">⭐ +${r.pts}</em>` : `<button class="btn sm" type="button" data-bonus="${esc(r.uid)}">⭐ +300 보너스</button>`}</div><p>${esc(r.a)}</p></li>`
+    : `<li class="${r.ok === true ? "ok" : r.ok === false ? "no" : ""}"><b>${r.num}번 ${esc(r.name)}</b><span>${r.sec.toFixed(1)}초</span><em>${r.ok === true ? `○ +${r.pts > 0 ? r.pts : 0}` : r.ok === false ? "✕ 0" : "투표"}</em></li>`;
   const html = `<div class="gpop-in" role="dialog" aria-label="학생별 답"><div class="gpop-h"><b>${G.i + 1}번 문제 · ${only === "*" ? "학생별 답" : esc(label(only))}</b><button class="btn sm" type="button" data-x aria-label="닫기">닫기 ✕</button></div>
-    <p class="gpop-q">${esc(q.q)}${q.type !== "vote" && it.answer !== "" ? ` <small>정답: ${esc(ansText(it))}</small>` : ""}</p>
-    <div class="gpop-b">${keys.length ? keys.map(k => `<section><h4>${esc(label(k))} <small>${groups[k].length}명${q.type !== "vote" ? (groups[k][0].ok ? " · 정답" : " · 오답") : ""}</small></h4><ul>${groups[k].map(line).join("")}</ul></section>`).join("") : `<p class="none">이 답을 낸 학생이 없어요.</p>`}
+    <p class="gpop-q">${esc(q.q)}${q.type === "essay" ? (it.answer ? ` <small>예시 답안 (선생님만): ${esc(it.answer)}</small>` : "") : q.type !== "vote" && it.answer !== "" ? ` <small>정답: ${esc(ansText(it))}</small>` : ""}</p>
+    <div class="gpop-b">${keys.length ? keys.map(k => `<section><h4>${k === "essay" ? "학생 답" : esc(label(k))} <small>${groups[k].length}명${NOSCORE(q.type) ? "" : groups[k][0].ok ? " · 정답" : " · 오답"}</small></h4><ul class="${k === "essay" ? "essays" : ""}">${groups[k].map(line).join("")}</ul></section>`).join("") : `<p class="none">이 답을 낸 학생이 없어요.</p>`}
       ${missing.length ? `<section><h4>안 낸 학생 <small>${missing.length}명</small></h4><p class="gmiss">${missing.map(p => `${p.num}번 ${esc(p.name || "")}`).join(" · ")}</p></section>` : ""}</div></div>`;
   $("#gpop")?.remove();
   const pop = document.createElement("div"); pop.id = "gpop"; pop.className = "gpop"; pop.innerHTML = html;
   document.body.appendChild(pop);
   pop.addEventListener("click", e => { if (e.target === pop || e.target.closest("[data-x]")) pop.remove(); });
+  pop.querySelectorAll("[data-bonus]").forEach(b => b.addEventListener("click", async () => { b.disabled = true; await gameBonus(G, b.dataset.bonus, 300); sfx("stamp"); gameAnswers(TL.sess?.game || G, only); }));
   sfx("tap");
 }
 addEventListener("keydown", e => { if (e.key === "Escape" && $("#gpop")) { e.stopImmediatePropagation(); $("#gpop").remove(); } }, true);
@@ -3898,7 +4055,7 @@ function renderStage(force) {
   let st = $("#gstage");
   if (!G || !TL.stageOpen || !TL.mounted) { st?.remove(); return; }
   const ans = TL.gans?.[G.id]?.[G.qk] || {}, online = people().filter(p => p.online && !p.absent && p.num).length;
-  const key = JSON.stringify([G.id, G.qk, G.phase, Object.keys(ans).length, online, rt.now() < G.startAt]);
+  const key = JSON.stringify([G.id, G.qk, G.phase, Object.keys(ans).length, online, rt.now() < G.startAt, G.res?.top || G.top || 0]);
   if (st && st.dataset.k === key && !force) return;
   if (!st) { st = document.createElement("div"); st.id = "gstage"; st.className = "gstage"; document.body.appendChild(st); }
   const was = st.dataset.k ? JSON.parse(st.dataset.k) : null;
@@ -3911,13 +4068,17 @@ function renderStage(force) {
       : `<div class="gs-q"><div class="gs-bar"><i data-gbar="${G.endAt}" data-glim="${q.limit * 1000}"></i></div>
         <div class="gs-head"><small>${G.i + 1} / ${G.n} · ${QTYPE[q.type] || ""}</small><span class="gs-time" data-gend="${G.endAt}" data-gstart="${G.startAt}"></span></div>
         <h2>${esc(q.q)}</h2>
-        ${opts.length ? `<div class="gs-opts n${opts.length} ${q.type}">${opts.map((o, k) => `<div style="--c:${q.type === "ox" ? (k ? "#d23b3b" : "#2f6fde") : GCOL[k]}">${q.type === "ox" ? (k ? "✕" : "○") : `<i>${k + 1}</i>${esc(o)}`}</div>`).join("")}</div>` : `<div class="gs-text">✏️ 태블릿에 답을 적어 주세요</div>`}
+        ${opts.length ? `<div class="gs-opts n${opts.length} ${q.type}">${opts.map((o, k) => `<div style="--c:${q.type === "ox" ? (k ? "#d23b3b" : "#2f6fde") : GCOL[k]}">${q.type === "ox" ? (k ? "✕" : "○") : `<i>${k + 1}</i>${esc(o)}`}</div>`).join("")}</div>`
+          : q.type === "order" ? `<div class="gs-chips">${(q.choices || []).map(c => `<span>${esc(c)}</span>`).join("")}</div><div class="gs-text" style="padding:2vh 0">🔢 맞는 순서대로 눌러 보세요</div>`
+          : q.type === "match" ? `<div class="gs-match"><div>${(q.choices || []).map((c, i) => `<span><i>${LETTERS[i]}</i>${esc(c)}</span>`).join("")}</div><div>${(q.right || []).map((c, i) => `<span><i>${i + 1}</i>${esc(c)}</span>`).join("")}</div></div>`
+          : `<div class="gs-text">✏️ 태블릿에 답을 적어 주세요</div>`}
         <p class="gs-cnt">제출 <b>${Object.keys(ans).length}</b> / ${online}명</p></div>`;
   } else if (G.phase === "result") {
     const r = G.res || {}, tot = Math.max(1, r.cnt || 0);
     body = `<div class="gs-res"><small>${G.i + 1} / ${G.n}</small><h2>${esc(q.q)}</h2>
       ${opts.length ? `<div class="gs-dist">${opts.map((o, k) => { const v = q.type === "ox" ? o : String(k + 1), c = r.dist?.[v] || 0, good = q.type !== "vote" && String(r.answer) === v;
         return `<button type="button" data-gv="${esc(v)}" class="${good ? "good" : ""}" style="--c:${q.type === "ox" ? (k ? "#d23b3b" : "#2f6fde") : GCOL[k]}" title="누가 골랐는지 보기"><span>${q.type === "ox" ? o : `${k + 1}. ${esc(o)}`}${good ? " ✔" : ""}</span><i style="width:${Math.round(c / tot * 100)}%"></i><b>${c}명 ›</b></button>`; }).join("")}</div>`
+        : q.type === "essay" ? `<div class="gs-ans">✍️ 답 <b>${r.cnt || 0}개</b><small>아래 버튼으로 학생 답을 보고 ⭐ 보너스를 줄 수 있어요</small></div>`
         : `<div class="gs-ans">정답: <b>${esc(r.show)}</b><small>맞힌 학생 ${r.ok || 0}명 / 제출 ${r.cnt || 0}명</small></div>`}
       <div class="gs-more"><button class="btn" type="button" data-gv="*">👀 학생별 답 모두 보기</button></div>
       ${q.type !== "vote" ? `<h3>지금 순위 TOP 5</h3>${gTopHtml(r.top)}` : ""}</div>`;
@@ -3973,6 +4134,9 @@ function renderGame(el, G) {
       <div class="gs-head"><small>${G.i + 1} / ${G.n} · ${QTYPE[q.type] || ""}</small><span class="gs-time" data-gend="${G.endAt}" data-gstart="${G.startAt}"></span></div>
       <h2>${esc(q.q)}</h2>
       ${opts.length ? `<div class="sg-opts n${opts.length} ${q.type}">${opts.map((o, k) => `<button type="button" data-v="${q.type === "ox" ? o : k + 1}" style="--c:${q.type === "ox" ? (k ? "#d23b3b" : "#2f6fde") : GCOL[k]}">${q.type === "ox" ? (k ? "✕" : "○") : `<i>${k + 1}</i>${esc(o)}`}</button>`).join("")}</div>`
+        : q.type === "order" ? `<div class="sg-order"><p class="sg-tip">맞는 순서대로 눌러요. 잘못 눌렀으면 위의 칸을 눌러 빼요.</p><ol class="sg-slots" id="sgSlots"></ol><div class="sg-chips" id="sgChips"></div><button class="btn pri sg-send" type="button" id="sgGo" disabled>제출</button></div>`
+        : q.type === "match" ? `<div class="sg-match"><p class="sg-tip">왼쪽을 누르고, 짝이 되는 오른쪽을 눌러 이어요. 다시 누르면 풀려요.</p><div class="sg-cols"><div id="sgL"></div><div id="sgR"></div></div><button class="btn pri sg-send" type="button" id="sgGo" disabled>제출</button></div>`
+        : q.type === "essay" ? `<form class="sg-essay" id="sgf"><textarea id="sga" maxlength="1000" placeholder="생각을 자유롭게 적어 주세요" autofocus></textarea><div><small id="sgN">0자</small><button class="btn pri" type="submit">제출</button></div></form>`
         : `<form class="sq-short" id="sgf"><input id="sga" maxlength="200" placeholder="${q.type === "blank" ? "빈칸에 들어갈 말" : "답을 적어 주세요"}" autocomplete="off" autofocus><button class="btn pri" type="submit">제출</button></form>`}</div>`;
     const send = async v => {
       if (SL.gAns?.[G.id + G.qk] != null) return;
@@ -3984,6 +4148,37 @@ function renderGame(el, G) {
     clearTimeout(SL.gT); SL.gT = setTimeout(() => { if (SL.sess?.game?.qk === G.qk && SL.sess.game.phase === "q" && el.isConnected && SL.gAns?.[G.id + G.qk] == null) renderGame(el, SL.sess.game); }, G.endAt - now + 300);
     el.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => send(b.dataset.v)));
     el.querySelector("#sgf")?.addEventListener("submit", e => { e.preventDefault(); const v = el.querySelector("#sga").value.trim(); if (v) send(v); });
+    const ta = el.querySelector("textarea#sga"); ta?.addEventListener("input", () => { el.querySelector("#sgN").textContent = ta.value.length + "자"; });
+    if (q.type === "order") { // 누른 순서대로 칸에 들어감
+      const C = q.choices || [], seq = [];
+      const draw = () => {
+        el.querySelector("#sgSlots").innerHTML = C.map((_, k) => `<li>${seq[k] != null ? `<button type="button" data-out="${k}"><i>${k + 1}</i>${esc(C[seq[k]])}</button>` : `<span><i>${k + 1}</i></span>`}</li>`).join("");
+        el.querySelector("#sgChips").innerHTML = C.map((c, j) => seq.includes(j) ? "" : `<button type="button" data-in="${j}" style="--c:${GCOL[j % 4]}">${esc(c)}</button>`).join("");
+        el.querySelector("#sgGo").disabled = seq.length !== C.length;
+        el.querySelectorAll("[data-in]").forEach(b => b.addEventListener("click", () => { seq.push(+b.dataset.in); draw(); }));
+        el.querySelectorAll("[data-out]").forEach(b => b.addEventListener("click", () => { seq.splice(+b.dataset.out, 1); draw(); }));
+      };
+      draw();
+      el.querySelector("#sgGo").addEventListener("click", () => { if (seq.length === C.length) send(seq.join(",")); });
+    }
+    if (q.type === "match") { // 왼쪽 → 오른쪽 차례로 눌러 짝짓기
+      const Lf = q.choices || [], R = q.right || [], pair = Array(Lf.length).fill(null);
+      let pick = null;
+      const draw = () => {
+        el.querySelector("#sgL").innerHTML = Lf.map((c, i) => `<button type="button" data-l="${i}" class="${pick === i ? "on" : ""} ${pair[i] != null ? "done" : ""}" style="--c:${GCOL[i % 4]}"><i>${LETTERS[i]}</i>${esc(c)}${pair[i] != null ? `<b>→ ${pair[i] + 1}</b>` : ""}</button>`).join("");
+        el.querySelector("#sgR").innerHTML = R.map((c, j) => { const by = pair.indexOf(j); return `<button type="button" data-r="${j}" class="${by >= 0 ? "done" : ""}" style="--c:${by >= 0 ? GCOL[by % 4] : "#8a93a3"}"><i>${j + 1}</i>${esc(c)}${by >= 0 ? `<b>${LETTERS[by]}</b>` : ""}</button>`; }).join("");
+        el.querySelector("#sgGo").disabled = pair.some(x => x == null);
+        el.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.l; if (pair[i] != null) pair[i] = null; pick = i; draw(); }));
+        el.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
+          const j = +b.dataset.r, by = pair.indexOf(j);
+          if (pick == null) { if (by >= 0) { pair[by] = null; draw(); } return; }
+          if (by >= 0) pair[by] = null;
+          pair[pick] = j; pick = pair.findIndex(x => x == null); if (pick < 0) pick = null; draw();
+        }));
+      };
+      pick = 0; draw();
+      el.querySelector("#sgGo").addEventListener("click", () => { if (!pair.some(x => x == null)) send(pair.join(",")); });
+    }
     gameClock(); return;
   }
   // 결과·최종: 내 점수와 등수 (다른 학생 점수는 볼 수 없음)
@@ -3996,9 +4191,11 @@ function renderGame(el, G) {
     const last = r.pts?.[G.qk];
     const head = fin ? `<span class="sg-medal">${MEDAL[r.rank - 1] || "🏅"}</span><b>${r.rank}등!</b><span>${r.of}명 중 · 맞힌 문제 ${r.c}/${G.n}</span>`
       : q.type === "vote" ? `<span class="sg-medal">🗳️</span><b>${last === -1 ? "투표했어요" : "투표하지 않았어요"}</b>`
+      : q.type === "essay" ? (last > 0 ? `<span class="sg-medal">⭐</span><b>선생님 보너스 +${last}점!</b>` : `<span class="sg-medal">✍️</span><b>${last === -1 ? "답을 냈어요" : "답을 내지 않았어요"}</b>${last === -1 ? "<span>잘 쓴 답에는 선생님이 보너스를 줄 수 있어요</span>" : ""}`)
       : r.ok ? `<span class="sg-medal">⭕</span><b>정답! +${r.last}점</b>` : `<span class="sg-medal">❌</span><b>${r.sent ? "아쉬워요, 0점" : "제출하지 않았어요"}</b>${G.res?.show ? `<span>정답: ${esc(G.res.show)}</span>` : ""}`;
     el.innerHTML = `<div class="sg-res ${fin ? "fin" : r.ok ? "ok" : ""}">${head}<div class="sg-score"><small>내 점수</small><strong>${r.s}점</strong><small>${fin ? "" : `지금 ${r.rank}등 / ${r.of}명`}</small></div>${fin && r.rank <= 5 ? `<p class="sg-pod">🎉 시상대에 올랐어요!</p>` : ""}</div>`;
-    if (SL.gSeen !== G.id + G.qk + G.phase) { SL.gSeen = G.id + G.qk + G.phase; sfx(fin ? (r.rank <= 3 ? "done" : "reveal") : r.ok ? "ding" : q.type === "vote" ? "pop" : "clear"); }
+    const seen = G.id + G.qk + G.phase + (last > 0 ? "b" : "");
+    if (SL.gSeen !== seen) { SL.gSeen = seen; sfx(fin ? (r.rank <= 3 ? "done" : "reveal") : r.ok ? "ding" : NOSCORE(q.type) ? "pop" : "clear"); }
   });
 }
 
@@ -4008,13 +4205,227 @@ function gameSheet(games) {
   (games || []).forEach((g, gi) => {
     const qs = g.qs || [];
     const rows = [[`대회 ${gi + 1} (${hhmm(g.at)})`, "등수", "번호", "이름", "점수", "맞힌 수", ...qs.map((_, i) => `${i + 1}번`)]];
-    (g.rows || []).forEach(r => rows.push(["", r.rank, r.num, r.name, r.s, r.c, ...(r.pts || []).map(p => p === -2 ? "미제출" : p === -1 ? "투표" : p)]));
+    (g.rows || []).forEach(r => rows.push(["", r.rank, r.num, r.name, r.s, r.c, ...(r.pts || []).map(p => p === -2 ? "미제출" : p === -1 ? "참여" : p)]));
     rows.push([]); rows.push(["문제", "형식", "정답"]);
     qs.forEach((q, i) => rows.push([`${i + 1}. ${q.q}`, QTYPE[q.type] || q.type, q.answer || "-"]));
     rows.push([]);
     out.push(...rows);
   });
   return out.length ? { name: "퀴즈 대회", cols: [34, 8, 8, 12, 9, 9, ...Array(20).fill(8)], header: 1, rows: out } : null;
+}
+
+// =====================================================================
+// 백업 · 가르치는 학년/반 · 새 학년 준비
+// =====================================================================
+const BK_CATS = { lessons: "수업 자료", prep: "수업 준비 (퀴즈·주제)", exams: "평가 일정", site: "사이트 설정·가르치는 반", stamps: "칭찬 도장" };
+const ymdToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
+async function collectBackup(withRec) {
+  const lessons = {};
+  for (const g of SCHOOL0.grades) lessons[g] = await api.allLessons(g);
+  const [exams, prep, students, stamps, classes, recs] = await Promise.all([
+    api.listExams(), api.listPrep(), api.allStudents(), api.allStamps(), api.allClasses(),
+    withRec ? rt.get("records").catch(() => null) : null]);
+  const { logins, ...siteMain } = site || {};
+  return { app: "garim-science-backup", ver: APP_VERSION, at: new Date().toISOString(), site: siteMain, lessons, exams, prep,
+    students: students.map(({ pw, ...s }) => s), stamps, classes: classes.map(({ open, ...c }) => c), ...(withRec ? { records: recs || {} } : {}) };
+}
+function backupXlsx(b) {
+  const lessonRows = [["학년", "순서", "단원", "차시", "제목", "슬라이드", "학습지", "시뮬레이션"]];
+  Object.entries(b.lessons).forEach(([g, ls]) => ls.forEach(l => lessonRows.push([+g, l.seq, l.unit, l.no, l.title, l.slide || "", l.sheet || "", (l.sims || []).map(s => `${s.name} ${s.url}`).join("\n")])));
+  const lab = id => { for (const [g, ls] of Object.entries(b.lessons)) { const l = ls.find(x => x.id === id); if (l) return `${g}학년 ${l.unit} ${l.no}차시`; } return ""; };
+  const prepRows = [["학년", "차시", "종류", "형식", "문제·주제", "보기·항목", "정답", "제한 시간(초)"]];
+  b.prep.forEach(p => prepRows.push([p.grade, lab(p.lessonId), PREP_KINDS[p.kind] || p.kind, p.kind === "quiz" ? QTYPE[p.type] || p.type : (p.mode || ""), p.q || p.prompt || "",
+    p.type === "match" ? (p.choices || []).map((x, i) => `${x} – ${p.right?.[i] || ""}`).join("\n") : (p.choices || []).join("\n"), p.answer || "", p.limit || ""]));
+  const examRows = [["날짜", "끝나는 날", "학년", "제목", "내용", "반별 날짜"]];
+  b.exams.forEach(e => examRows.push([e.date, e.end || "", e.grade ? e.grade + "학년" : "전체", e.title, e.detail || "", Object.entries(e.classDates || {}).map(([c, v]) => `${c}반 ${v}`).join(", ")]));
+  const stuRows = [["학년", "반", "번호", "이름"]];
+  [...b.students].sort((a, c) => a.grade - c.grade || a.cls - c.cls || a.num - c.num).forEach(s => stuRows.push([s.grade, s.cls, s.num, s.name || ""]));
+  const who = new Map(b.students.map(s => [s.uid || s.id, s]));
+  const stRows = [["학년", "반", "번호", "이름", "도장", "내용", "날짜"]];
+  b.stamps.forEach(s => { const w = who.get(s.uid) || {}; stRows.push([s.grade, s.cls, s.num ?? w.num ?? "", w.name || s.name || "", stampKind(s.kind)?.name || s.kind || "", s.reason || "", s.at ? new Date(s.at).toLocaleDateString("ko-KR") : ""]); });
+  return makeXlsx([
+    { name: "수업 자료", cols: [6, 6, 16, 6, 30, 30, 30, 40], header: 1, rows: lessonRows },
+    { name: "수업 준비", cols: [6, 24, 12, 10, 44, 30, 20, 10], header: 1, rows: prepRows },
+    { name: "평가 일정", cols: [12, 12, 8, 26, 30, 30], header: 1, rows: examRows },
+    { name: "학생 명단", cols: [6, 6, 6, 12], header: 1, rows: stuRows },
+    { name: "칭찬 도장", cols: [6, 6, 6, 12, 10, 24, 12], header: 1, rows: stRows }]);
+}
+
+// ---------------------------------------------------------------- 관리 탭
+async function paneYear(p) {
+  const counts = SCHOOL.classes, teach = site.school?.teach || null;
+  const isOn = (g, c) => !teach ? true : (teach[g] || []).includes(c);
+  p.innerHTML = `
+  <div class="panel yr">
+    <h3>💾 전체 백업</h3>
+    <p class="note">수업 자료, 수업 준비 문제, 평가 일정, 학생 명단(비밀번호 제외), 칭찬 도장, 반별 진도, 사이트 설정을 한 번에 받아요. <b>한 달에 한 번</b>, 그리고 <b>새 학년 준비 전에는 꼭</b> 받아 두세요.</p>
+    <label class="cdt"><input type="checkbox" id="bkRec"> 실시간 수업 기록(퀴즈·글쓰기·화이트보드)도 함께 <small>(용량이 커질 수 있어요)</small></label>
+    <div class="factions" style="justify-content:flex-start;flex-wrap:wrap">
+      <button class="btn pri" type="button" id="bkJson">백업 파일 받기 (.json · 되살리기용)</button>
+      <button class="btn ghost" type="button" id="bkXlsx">엑셀로 받기 (보기·출력용)</button>
+      <label class="btn ghost" style="cursor:pointer">백업에서 되살리기…<input type="file" id="bkIn" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="none" id="bkMsg"></p>
+  </div>
+
+  <div class="panel yr">
+    <h3>🏫 내가 가르치는 학년·반</h3>
+    <p class="note">고른 반만 로그인 화면, 관리 화면, 실시간 수업 반 목록에 나와요. 학년별 반 수가 바뀌면 먼저 반 수를 고르세요.</p>
+    <form id="tchF">${SCHOOL0.grades.map(g => `<div class="tch-row"><b>${g}학년</b>
+      <select class="sel" data-cnt="${g}" aria-label="${g}학년 반 수">${Array.from({ length: 16 }, (_, n) => `<option value="${n}" ${(counts[g] || 0) === n ? "selected" : ""}>${n}개 반</option>`).join("")}</select>
+      <span class="tch-cls">${Array.from({ length: counts[g] || 0 }, (_, i) => i + 1).map(c => `<label class="chip"><input type="checkbox" data-t="${g}-${c}" ${isOn(g, c) ? "checked" : ""}> ${c}반</label>`).join("") || `<small class="none">이 학년은 수업하지 않아요</small>`}</span>
+      <button class="linkbtn" type="button" data-all="${g}">모두</button><button class="linkbtn" type="button" data-none="${g}">해제</button></div>`).join("")}
+      <div class="factions" style="justify-content:flex-start"><button class="btn pri" type="submit">저장</button></div></form>
+  </div>
+
+  <div class="panel yr">
+    <h3>🌱 새 학년(새 학기) 준비</h3>
+    <p class="note">위에서부터 차례로 하세요. 지운 것은 되돌릴 수 없으니 <b>먼저 백업 파일을 받아 두세요.</b> 수업 자료와 수업 준비 문제는 지우지 않아요. 다음 해에도 그대로 쓸 수 있어요.</p>
+    <ol class="yr-steps">
+      <li><span><b>① 전체 백업 받기</b><small>맨 위 '백업 파일 받기'</small></span><span class="yr-ok" id="ys0">${store.get("lastBackup") ? `마지막 백업 ${esc(store.get("lastBackup"))}` : "아직 안 받음"}</span></li>
+      <li><span><b>② 가르치는 학년·반 정하기</b><small>바로 위 칸에서 저장</small></span></li>
+      <li><span><b>③ 반별 진도 처음으로</b><small>모든 반의 '오늘 차시'를 비워요. 학생 홈에 지난 자료가 안 보여요</small></span><button class="btn sm ghost" type="button" data-step="progress">진도 비우기</button></li>
+      <li><span><b>④ 칭찬 도장 모두 지우기</b><small>모든 학생의 도장판을 비워요</small></span><button class="btn sm ghost" type="button" data-step="stamps">도장 지우기</button></li>
+      <li><span><b>⑤ 지난 수업 기록 지우기</b><small>실시간 수업 기록·퀴즈 대회 결과(엑셀로 받은 것은 그대로 있어요)</small></span><button class="btn sm ghost" type="button" data-step="records">기록 지우기</button></li>
+      <li><span><b>⑥ 지난 평가 일정 지우기</b><small>오늘보다 지난 평가만 지워요</small></span><button class="btn sm ghost" type="button" data-step="exams">지난 평가 지우기</button></li>
+      <li><span><b>⑦ 학생 명단 비우기</b><small>지난해 학생들은 더 이상 로그인할 수 없어요. 같은 학번으로 새 학생 계정을 만들 수 있게 돼요</small></span><button class="btn sm danger" type="button" data-step="students">명단 비우기</button></li>
+      <li><span><b>⑧ 새 학생 계정 만들기</b><small>'학생 계정' 탭에서 반별로 명렬표 이름을 붙여 넣어 한 번에 만들어요</small></span><button class="btn sm pri" type="button" id="goStu">학생 계정 탭으로</button></li>
+    </ol>
+  </div>`;
+
+  // 백업
+  const msg = t => { p.querySelector("#bkMsg").textContent = t; };
+  const doBackup = async kind => {
+    msg("모으는 중… (잠시만요)");
+    try {
+      const b = await collectBackup(p.querySelector("#bkRec").checked);
+      const name = `가림샘과학_백업_${ymdToday()}`;
+      if (kind === "json") downloadBytes(new TextEncoder().encode(JSON.stringify(b, null, 1)), name + ".json", "application/json");
+      else downloadBytes(backupXlsx(b), name + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      store.set("lastBackup", ymdToday()); p.querySelector("#ys0").textContent = `마지막 백업 ${ymdToday()}`;
+      const nl = Object.values(b.lessons).reduce((a, x) => a + x.length, 0);
+      msg(`받았어요 · 수업 자료 ${nl}개, 수업 준비 ${b.prep.length}개, 평가 ${b.exams.length}개, 학생 ${b.students.length}명, 도장 ${b.stamps.length}개`);
+    } catch (e) { msg(""); toast(errMsg(e)); }
+  };
+  p.querySelector("#bkJson").addEventListener("click", () => doBackup("json"));
+  p.querySelector("#bkXlsx").addEventListener("click", () => doBackup("xlsx"));
+  p.querySelector("#bkIn").addEventListener("change", async e => {
+    const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
+    let b; try { b = JSON.parse(await f.text()); } catch { return toast("백업 파일을 읽지 못했어요."); }
+    if (b?.app !== "garim-science-backup") return toast("이 사이트의 백업 파일이 아니에요.");
+    restoreModal(b);
+  });
+
+  // 가르치는 반
+  const tf = p.querySelector("#tchF");
+  tf.querySelectorAll("[data-cnt]").forEach(s => s.addEventListener("change", async () => {
+    const g = +s.dataset.cnt, n = +s.value;
+    const school = JSON.parse(JSON.stringify(site.school || {}));
+    school.classes = { ...SCHOOL.classes, [g]: n };
+    if (school.teach) school.teach[g] = (school.teach[g] || []).filter(c => c <= n);
+    try { await api.saveSite({ school }); site.school = school; applySchool(); renderAdmin(); toast(`${g}학년을 ${n}개 반으로 바꿨어요.`); } catch (x) { toast(errMsg(x)); }
+  }));
+  tf.querySelectorAll("[data-all],[data-none]").forEach(b => b.addEventListener("click", () => {
+    const g = b.dataset.all || b.dataset.none; tf.querySelectorAll(`[data-t^="${g}-"]`).forEach(i => { i.checked = !!b.dataset.all; });
+  }));
+  tf.addEventListener("submit", async e => {
+    e.preventDefault();
+    const teach = {}; SCHOOL0.grades.forEach(g => { teach[g] = []; });
+    tf.querySelectorAll("[data-t]").forEach(i => { if (i.checked) { const [g, c] = i.dataset.t.split("-").map(Number); teach[g].push(c); } });
+    if (!Object.values(teach).some(x => x.length)) return toast("적어도 한 반은 골라 주세요.");
+    const school = { classes: { ...SCHOOL.classes }, teach };
+    try { await api.saveSite({ school }); site.school = school; applySchool(); A.g = SCHOOL.grades[0]; A.c = classesOf(A.g)[0] || 1; renderHeader(); renderAdmin(); toast("가르치는 학년·반을 저장했어요."); } catch (x) { toast(errMsg(x)); }
+  });
+
+  // 새 학년 단계
+  p.querySelector("#goStu").addEventListener("click", () => { A.tab = "students"; store.set("atab", A.tab); renderAdmin(); });
+  const STEP = {
+    progress: ["반별 진도를 모두 비울까요?", async () => `${await api.resetProgress()}개 반 진도를 비웠어요.`],
+    stamps: ["모든 학생의 칭찬 도장을 지울까요?", async () => `도장 ${await api.deleteAll("stamps")}개를 지웠어요.`],
+    records: ["지난 실시간 수업 기록과 퀴즈 대회 결과를 지울까요?", async () => {
+      await rt.remove("records"); await rt.remove("keys").catch(() => {});
+      for (const g of SCHOOL0.grades) for (let c = 1; c <= (SCHOOL.classes[g] || 0); c++) await rt.remove(`live/${g}-${c}`).catch(() => {});
+      return "지난 수업 기록을 지웠어요."; }],
+    exams: ["오늘보다 지난 평가 일정을 지울까요?", async () => {
+      const t = ymdToday(), old = (await api.listExams()).filter(e => [e.end || e.date, ...Object.values(e.classDates || {})].sort().at(-1) < t);
+      for (const e of old) await api.deleteExam(e.id); return `지난 평가 ${old.length}개를 지웠어요.`; }],
+    students: ["학생 명단을 모두 비울까요? 지난해 학생들은 더 이상 로그인할 수 없어요.", async () => {
+      const n = await api.deleteAll("students"); await rt.set("roster", null).catch(() => {}); return `학생 ${n}명을 명단에서 지웠어요. 이제 '학생 계정' 탭에서 새로 만들어 주세요.`; }]
+  };
+  p.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
+    const [q, run] = STEP[b.dataset.step];
+    const m = openModal(`<h3>${esc(q)}</h3><p>지운 것은 되돌릴 수 없어요.</p>
+      <label class="cdt"><input type="checkbox" id="bkd"> 백업 파일을 받아 두었어요</label>
+      <div class="factions"><button class="btn ghost" type="button" data-close>취소</button><button class="btn pri" type="button" id="yes" disabled>진행</button></div>`);
+    m.querySelector("#bkd").addEventListener("change", e => { m.querySelector("#yes").disabled = !e.target.checked; });
+    m.querySelector("#yes").addEventListener("click", async () => {
+      const y = m.querySelector("#yes"); y.disabled = true; y.textContent = "진행 중…";
+      try { const t = await run(); closeModal(); toast(t); if (D) await loadData(); } catch (x) { toast(errMsg(x)); y.disabled = false; y.textContent = "진행"; }
+    });
+  }));
+}
+
+function restoreModal(b) {
+  const n = { lessons: Object.values(b.lessons || {}).reduce((a, x) => a + x.length, 0), prep: (b.prep || []).length, exams: (b.exams || []).length, site: b.site ? 1 : 0, stamps: (b.stamps || []).length };
+  const m = openModal(`<h3>백업에서 되살리기</h3><p>${esc(String(b.at || "").slice(0, 10))}에 받은 백업이에요. 되살릴 것을 고르세요. 같은 항목은 백업 내용으로 바뀌고, 지금 있는 다른 항목은 그대로 둬요.</p>
+    <div class="stack-sp">${Object.entries(BK_CATS).map(([k, v]) => `<label class="cdt"><input type="checkbox" data-rc="${k}" ${n[k] && k !== "stamps" ? "checked" : ""} ${n[k] ? "" : "disabled"}> ${v} <small>${k === "site" ? "" : n[k] + "개"}</small></label>`).join("")}</div>
+    <p class="note" style="margin-top:8px">학생 계정은 되살릴 수 없어요(비밀번호는 백업되지 않아요). 칭찬 도장은 같은 학생 계정이 남아 있을 때만 되살리세요.</p>
+    <p class="err" id="rerr" hidden></p>
+    <div class="factions"><button class="btn ghost" type="button" data-close>취소</button><button class="btn pri" type="button" id="yes">되살리기</button></div>`);
+  m.querySelector("#yes").addEventListener("click", async () => {
+    const pick = k => m.querySelector(`[data-rc=${k}]`)?.checked;
+    const y = m.querySelector("#yes"); y.disabled = true;
+    try {
+      if (pick("site")) { const { logins, ...s } = b.site; await api.saveSite(s); site = { ...site, ...s }; applySchool(); }
+      if (pick("lessons")) for (const [g, ls] of Object.entries(b.lessons)) { for (const l of ls) { y.textContent = `수업 자료 ${l.title}…`; await api.saveLesson(+g, l); } }
+      if (pick("prep")) for (const x of b.prep) { y.textContent = "수업 준비…"; await api.savePrep(x); }
+      if (pick("exams")) for (const x of b.exams) await api.saveExam(x);
+      if (pick("stamps")) { const st = b.stamps.map(({ id, ...s }) => s); for (let i = 0; i < st.length; i += 300) await api.addStamps(st.slice(i, i + 300)); }
+      closeModal(); toast("되살렸어요."); renderHeader(); renderAdmin(); if (D) await loadData();
+    } catch (x) { const er = m.querySelector("#rerr"); er.textContent = errMsg(x); er.hidden = false; y.disabled = false; y.textContent = "되살리기"; }
+  });
+}
+
+// ---------------------------------------------------------------- 비밀번호를 잊은 학생
+function resetPwModal(s) {
+  const m = openModal(`<h3>${s.grade}학년 ${s.cls}반 ${s.num}번 ${esc(s.name || "")}</h3>
+    <p>비밀번호를 새로 만들까요? <b>임시 비밀번호</b>가 나오고, 학생은 그걸로 로그인한 뒤 <b>바로 새 비밀번호를 정해요.</b> 칭찬 도장은 그대로 남아요.</p>
+    <div class="factions"><button class="btn ghost" type="button" data-close>취소</button><button class="btn pri" type="button" id="yes">임시 비밀번호 만들기</button></div>`);
+  m.querySelector("#yes").addEventListener("click", async () => {
+    const y = m.querySelector("#yes"); y.disabled = true; y.textContent = "만드는 중…";
+    const pw = randPw();
+    try {
+      await api.resetStudent(s, pw);
+      closeModal();
+      openModal(`<h3>임시 비밀번호</h3><p>${s.grade}학년 ${s.cls}반 ${s.num}번 ${esc(s.name || "")}</p>
+        <div class="pwbig">${pw}</div>
+        <p class="note">이 화면을 학생에게 보여 주세요. 학생이 이 비밀번호로 로그인하면 새 비밀번호를 정하는 창이 떠요. 창을 닫으면 다시 볼 수 없어요.</p>
+        <div class="factions"><button class="btn pri" type="button" data-close>확인</button></div>`);
+      renderAdmin();
+    } catch (x) { y.disabled = false; y.textContent = "임시 비밀번호 만들기"; toast(x.code === "auth/too-many-requests" ? "잠시 뒤에 다시 해 주세요(계정 만들기 횟수 제한)." : errMsg(x)); }
+  });
+}
+// 학생: 임시 비밀번호로 들어오면 새 비밀번호 정하기
+function mustChangeModal(tempPw) {
+  const m = openModal(`<h3>새 비밀번호를 정해요</h3><p>선생님이 만든 임시 비밀번호로 들어왔어요. 나만 아는 새 비밀번호를 정해 주세요. (6자 이상)</p>
+    <form id="mcf" class="stack-sp">
+      ${tempPw ? "" : `<label class="fld">임시 비밀번호<input id="m0" type="password" autocomplete="current-password" required></label>`}
+      <label class="fld">새 비밀번호<input id="m1" type="password" autocomplete="new-password" minlength="6" required></label>
+      <label class="fld">새 비밀번호 한 번 더<input id="m2" type="password" autocomplete="new-password" minlength="6" required></label>
+      <p class="err" id="merr" hidden></p>
+      <button class="btn pri" type="submit">새 비밀번호로 바꾸기</button></form>`);
+  $("#mbox").dataset.lock = "1"; // 새 비밀번호를 정하기 전에는 닫히지 않음
+  m.querySelector("#mcf").addEventListener("submit", async e => {
+    e.preventDefault();
+    const er = m.querySelector("#merr"), p1 = m.querySelector("#m1").value; er.hidden = true;
+    if (p1.length < 6) { er.textContent = "6자 이상으로 정해 주세요."; er.hidden = false; return; }
+    if (p1 !== m.querySelector("#m2").value) { er.textContent = "두 비밀번호가 서로 달라요."; er.hidden = false; return; }
+    const old = tempPw || m.querySelector("#m0").value;
+    if (p1 === old) { er.textContent = "임시 비밀번호와 다른 비밀번호로 정해 주세요."; er.hidden = false; return; }
+    try { await api.changePassword(old, p1); await api.clearMustChange(); me.mustChange = false; delete $("#mbox").dataset.lock; closeModal(); toast("새 비밀번호로 바꿨어요. 다음부터는 새 비밀번호로 로그인해요."); }
+    catch (x) { er.textContent = errMsg(x); er.hidden = false; }
+  });
 }
 
 // =====================================================================
@@ -4213,10 +4624,12 @@ function downloadBytes(bytes, filename, type) {
 // ---------------------------------------------------------------- 시작
 try {
   [site, me] = await Promise.all([api.getSite(), api.init()]);
+  applySchool();
   await loadData();
 } catch (e) { toast(errMsg(e)); }
 render();
 studentLiveStart();
+if (me?.role === "student" && me.mustChange) mustChangeModal();
 
 </script>
 </body>
