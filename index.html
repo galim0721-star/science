@@ -528,7 +528,9 @@ const SCHOOL = {
 // ================================================================
 // 데이터 계층: FIREBASE_CONFIG 가 있으면 Firebase, 없으면 체험 모드(이 브라우저에만 저장)
 
-const DEMO = !FIREBASE_CONFIG;
+// 주소 끝에 ?demo 를 붙이면 실제 Firebase 대신 체험 모드(가상 학생 24명)로 열림. 실제 데이터는 건드리지 않음
+const DEMO = !FIREBASE_CONFIG || new URLSearchParams(location.search).has("demo");
+const DEMO_ON_REAL = !!FIREBASE_CONFIG && DEMO;
 const sidOf = (g, c, n) => `${g}${String(c).padStart(2, "0")}${String(n).padStart(2, "0")}`;
 const emailOf = (g, c, n) => `s${sidOf(g, c, n)}@${STUDENT_DOMAIN}`;
 const isTeacherEmail = e => TEACHER_EMAILS.map(x => x.toLowerCase()).includes(String(e || "").toLowerCase());
@@ -894,7 +896,7 @@ const api = DEMO ? demoApi() : await firebaseApi();
 
 
 clearTimeout(window.__bootTimer);
-const APP_VERSION = "12.08-6";
+const APP_VERSION = "12.08-7";
 
 // ---------------------------------------------------------------- 도우미
 const $ = s => document.querySelector(s);
@@ -1040,6 +1042,7 @@ function renderHeader() {
   document.title = name;
   $("#foot").textContent = `${name} · 수업 자료는 우리 반 수업이 끝난 차시부터 열려요. · 버전 ${APP_VERSION}`;
   $("#demoBar").hidden = !DEMO;
+  if (DEMO_ON_REAL && !$("#demoExit")) $("#demoBar").insertAdjacentHTML("beforeend", ` · 실제 사이트와 완전히 따로 돌아가는 연습용이에요 <a id="demoExit" href="${location.pathname}">체험 모드 나가기</a>`);
 
   const tb = $("#teacherBar");
   tb.hidden = me?.role !== "teacher";
