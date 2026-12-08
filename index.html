@@ -476,6 +476,13 @@ body.in-live{overflow:hidden}
 .lv-grid.bd-mode .tile.has-bd:hover{border-color:var(--navy)}
 @media(max-width:960px){.lv-grid.bd-mode{grid-auto-rows:150px}}
 .sl-sfx{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+
+.linkbtn{border:0;background:none;padding:4px 0;font:inherit;font-size:13.5px;font-weight:700;color:var(--navyInk,#2e3768);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:flex-start}
+.ptoday{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;padding:0 14px 8px;font-size:14px}
+.prepbox .pmore{margin:0 14px 8px}
+.pbtn{display:inline-flex;gap:2px}.pbtn .btn.ghost{padding-inline:10px}
+
+#lvMode{display:block;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 
 <main class="wrap" id="main"><div class="loading" id="boot">불러오는 중…</div></main>
@@ -910,7 +917,7 @@ const api = DEMO ? demoApi() : await firebaseApi();
 
 
 clearTimeout(window.__bootTimer);
-const APP_VERSION = "12.08-8";
+const APP_VERSION = "12.08-9";
 
 // ---------------------------------------------------------------- 도우미
 const $ = s => document.querySelector(s);
@@ -1840,6 +1847,10 @@ async function liveTeacherMount() {
   TL.mounted = true;
   if (!TL.cls) { const { g, c } = viewClass(); TL.cls = `${g}-${c}`; }
   if (!TL.unsub.length) await subscribeClass(TL.cls);
+  else { // 관리 화면에서 반별 진도를 바꾸고 돌아왔을 수 있음
+    const [g, c] = TL.cls.split("-").map(Number);
+    try { const cur = (await api.getClass(g, c)).cur || 0; if (cur !== TL.curSeq) { TL.curSeq = cur; TL.lessons = await api.allLessons(g); TL.prepSel = {}; TL.pushAll = false; TL.panelKey = ""; } } catch {}
+  }
   renderTeacher();
 }
 
@@ -1850,6 +1861,7 @@ async function subscribeClass(cls) {
   const [g, c] = cls.split("-").map(Number);
   try { [TL.roster, TL.lessons] = await Promise.all([api.listStudents(g, c), api.allLessons(g)]); } catch (e) { TL.roster = []; TL.lessons = []; toast(errMsg(e)); }
   try { TL.curSeq = (await api.getClass(g, c)).cur || 0; } catch { TL.curSeq = 0; }
+  TL.prepSel = {}; TL.pushAll = false;
   loadPrep(true);
   const base = `live/${cls}/`;
   const on = (k, f) => TL.unsub.push(rt.on(base + k, v => { if (TL.cls === cls) f(v || {}); }));
@@ -2054,7 +2066,9 @@ function renderStats() {
   const online = ps.filter(p => p.online).length, absentN = ps.filter(p => p.absent).length;
   const S = TL.sess;
   const modeTxt = { wait: "대기 화면", push: `화면 보내는 중 · ${esc(S.push?.title || "")}`, quiz: "퀴즈 진행 중", buzzer: "퀴즈 부저", write: S.write?.closed ? "글쓰기 (마감)" : "글쓰기", words: "낱말 모으기", board: S.board?.size ? `모둠 화이트보드 (${S.board.size}명씩)` : "개인 화이트보드" }[S.mode] || "대기 화면";
-  $("#lvMode").innerHTML = `지금 학생 화면: <b>${modeTxt}</b>${S.hide?.on ? " · <b style='color:var(--rust)'>화면 가림</b>" : ""}`;
+  const tl = TL.lessons.find(l => l.seq === TL.curSeq);
+  $("#lvMode").innerHTML = `${tl ? `오늘 차시: <b>${esc(tl.no)}차시 ${esc(tl.title)}</b> · ` : ""}지금 학생 화면: <b>${modeTxt}</b>${S.hide?.on ? " · <b style='color:var(--rust)'>화면 가림</b>" : ""}`;
+  $("#lvMode").title = $("#lvMode").textContent;
   el.innerHTML = `<span class="st"><b>${online}</b>/${(ps.length - absentN) || online}명 접속</span>${absentN ? `<span class="st">결석 <b>${absentN}</b></span>` : ""}
     ${S.mute?.on ? `<span class="st">🔇 소리 끔 <b>${ps.filter(p => p.online && !p.absent && p.muteAck === S.mute.at).length}</b>/${ps.filter(p => p.online && !p.absent).length}</span>` : ""}
     <span class="st away"><b>${n("away")}</b>다른 화면</span><span class="st split"><b>${n("split")}</b>분할 의심</span>
@@ -2210,7 +2224,8 @@ function renderPanel() {
 }
 
 function pPush(el, S) {
-  const L = [...TL.lessons].reverse();
+  const curL = TL.lessons.find(l => l.seq === TL.curSeq), all = TL.pushAll || !curL;
+  const L = all ? [...TL.lessons].reverse() : [curL];
   const cur = S.mode === "push" ? S.push : null;
   el.innerHTML = `${cur ? `<div class="lv-now"><span><small>지금 보내는 화면 · ${viewOf(cur) === "embed" ? "화면 안에 띄움" : "새 창 버튼"}${cur.target === "leader" ? " · 👑 모둠장만" : ""}</small><b>${esc(cur.title)}</b></span>
       ${cur.kind === "deck" ? `<div class="deckctl">
@@ -2222,9 +2237,11 @@ function pPush(el, S) {
       ${cur.kind === "slide" ? `<span class="sl-nav"><button class="btn sm ghost" type="button" id="sPrev" aria-label="이전 슬라이드">◀</button><b>${cur.slide || 1}쪽</b><button class="btn sm ghost" type="button" id="sNext" aria-label="다음 슬라이드">▶</button></span>` : ""}
       ${cur.kind !== "deck" && /\.html?($|[?#])/i.test(cur.url) ? `<p class="note" style="margin:0;flex:1 1 100%">이 자료는 이 사이트에 올린 HTML 슬라이드가 아니라서 '발표 창'을 쓸 수 없어요.<br>보낸 주소: <code>${esc(cur.url)}</code><br>슬라이드 링크가 <code>${esc(location.origin + location.pathname.replace(/[^/]*$/, ""))}…html</code> 로 시작하는지 확인해 주세요.</p>` : ""}
       ${cur.kind !== "deck" && /^https?:\/\/(www\.)?claude\.ai\//i.test(cur.url) ? `<p class="note" style="margin:0;flex:1 1 100%">Claude 페이지 주소는 학생이 볼 수 없고 발표 창도 쓸 수 없어요. GitHub에 올린 슬라이드 주소로 바꿔 주세요.</p>` : ""}
+      ${cur.kind !== "deck" && isLink(cur.url) ? `<a class="btn sm ghost" href="${esc(safeUrl(cur.url))}" target="_blank" rel="noopener" id="pMine">${cur.kind === "slide" ? "나도 슬라이드 보기" : "나도 열어 보기"} ↗</a>` : ""}
       <button class="btn sm danger" type="button" id="pStop">보내기 멈추기</button></div>` : ""}
     <div class="form">
-      <label class="fld">수업 자료에서 고르기<select id="pL">${L.length ? L.map(l => `<option value="${esc(l.id)}">${l.no}차시 · ${esc(l.title)}</option>`).join("") : `<option value="">등록된 차시 없음</option>`}</select></label>
+      <label class="fld">${all ? "수업 자료에서 고르기" : "오늘 차시 자료 <small>(반별 진도 기준)</small>"}<select id="pL">${L.length ? L.map(l => `<option value="${esc(l.id)}" ${l === curL ? "selected" : ""}>${l === curL ? "⭐ " : ""}${esc(l.unit)} ${l.no}차시 · ${esc(l.title)}</option>`).join("") : `<option value="">등록된 차시 없음</option>`}</select>
+        ${curL ? `<button class="linkbtn" type="button" id="pAll">${all ? "오늘 차시만 보기" : "다른 차시 자료 고르기"}</button>` : `<small style="color:var(--soft)">반별 진도가 정해지지 않아 모든 차시를 보여 줘요. (관리 → 반별 진도)</small>`}</label>
       <div class="fld">보낼 것<div id="pBtns" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
       ${targetSelect("pTarget", cur?.target)}
       <label class="fld">보여 주는 방식<select id="pV"><option value="auto">자동 (권장)</option><option value="embed">학생 화면 안에 띄우기</option><option value="open">'새 창으로 열기' 큰 버튼</option></select></label>
@@ -2235,10 +2252,11 @@ function pPush(el, S) {
   const btns = () => {
     const l = TL.lessons.find(x => x.id === el.querySelector("#pL").value);
     el.querySelector("#pBtns").innerHTML = l ? [l.slide && l.slide !== "#" && ["slide", "슬라이드", l.slide], l.sheet && l.sheet !== "#" && ["link", "학습지", l.sheet], ...(l.sims || []).map(s => ["link", s.name, s.url])].filter(Boolean)
-      .map(([k, n, u], i) => `<button class="btn sm pri" type="button" data-k="${k}" data-u="${esc(u)}" data-t="${esc(n === "슬라이드" || n === "학습지" ? `${l.no}차시 ${n}` : n)}">${esc(n === "슬라이드" && isDeck(u) ? "슬라이드 (발표 창 가능)" : n)}</button>`).join("") || `<span class="none">링크가 등록되지 않았어요.</span>` : "";
+      .map(([k, n, u], i) => `<span class="pbtn"><button class="btn sm pri" type="button" data-k="${k}" data-u="${esc(u)}" data-t="${esc(n === "슬라이드" || n === "학습지" ? `${l.no}차시 ${n}` : n)}">${esc(n === "슬라이드" && isDeck(u) ? "슬라이드 (발표 창 가능)" : n)}</button>${isDeck(u) ? "" : `<a class="btn sm ghost" href="${esc(safeUrl(u))}" target="_blank" rel="noopener" title="${esc(n)} 나도 열어 보기" aria-label="${esc(n)} 나도 열어 보기">↗</a>`}</span>`).join("") || `<span class="none">링크가 등록되지 않았어요.</span>` : "";
     el.querySelectorAll("#pBtns [data-k]").forEach(b => b.addEventListener("click", () => sendPush(b.dataset.k, b.dataset.u, b.dataset.t)));
   };
   el.querySelector("#pL").addEventListener("change", btns); btns();
+  el.querySelector("#pAll")?.addEventListener("click", () => { TL.pushAll = !TL.pushAll; TL.panelKey = ""; pPush(el, S); });
   el.querySelector("#pGo").addEventListener("click", () => { const u = cleanLink(el.querySelector("#pU").value); if (!isLink(u)) return toast("인터넷 주소를 붙여 넣어 주세요."); sendPush(/docs\.google\.com\/presentation/.test(u) ? "slide" : "link", u, "보낸 링크"); });
   el.querySelector("#pStop")?.addEventListener("click", () => setSess({ mode: "wait" }));
   const drive = (fn, fallback) => { const d = presenterDeck(); if (d) { fn(d); pollPresenter(true); } else setSess(fallback()); };
@@ -2691,14 +2709,14 @@ function renderStudentLive() {
   root.hidden = false; document.body.classList.add("in-live");
   renderTop();
   const pushKey = S.mode === "push" && S.push ? (S.push.kind === "deck" ? { url: S.push.url, title: S.push.title, at: S.push.at, kind: "deck" } : S.push) : 0;
-  const writeKey = S.mode === "write" && S.write ? [S.write.id, !!S.write.closed] : 0;
+  const writeKey = S.mode === "write" && S.write ? [S.write.id, !!S.write.closed, S.write.prompt, S.write.min, S.write.target] : 0;
   // 모둠장 상태 (모둠장만 받는 자료일 때 화면이 달라짐)
   const gi = groupInfo(S, SL.studs), myG = gi ? gi.groups[grpOf(me.num, gi.size)] : null;
   const needLead = (S.mode === "push" && S.push?.target === "leader") || (S.mode === "write" && S.write?.target === "leader") || (S.mode === "board" && S.board?.mode === "leader");
   const leadKey = needLead ? [myG?.key, myG?.leader] : 0;
   if (needLead && myG && SL.wasLeader !== undefined && SL.wasLeader !== (myG.leader === me.uid) && myG.leader === me.uid) toast("👑 이제 내가 모둠장이에요!");
   SL.wasLeader = needLead && myG ? myG.leader === me.uid : undefined;
-  const wordsKey = S.mode === "words" && S.words ? [S.words.id, !!S.words.closed] : 0;
+  const wordsKey = S.mode === "words" && S.words ? [S.words.id, !!S.words.closed, S.words.prompt] : 0;
   const boardKey = S.mode === "board" ? [S.board?.prompt, S.board?.mode, S.board?.size, S.board?.groups?.[me.uid], S.board?.mode === "cells" ? groupMembersFor(S.board?.groups?.[me.uid] || grpOf(me.num, S.board?.size), S, SL.studs).map(m => m.uid).join() : 0] : 0;
   const key = JSON.stringify([S.mode, S.mode === "buzzer" ? S.buzzer?.id : 0, pushKey, writeKey, wordsKey, leadKey, S.mode === "quiz" ? S.quiz : 0, boardKey]);
   if (key !== SL.mainKey) { const first = !SL.mainKey; SL.mainKey = key; renderMain(); if (!first && S.mode !== "wait" && SL.lastMode !== JSON.stringify([S.mode, S.quiz?.id, S.write?.id, S.words?.id, S.buzzer?.id, S.push?.at, S.board?.on])) sfx("arrive"); }
@@ -3357,17 +3375,27 @@ function prepBox(el, kind, { send, load }) {
     const all = (PREP || []).filter(p => p.kind === kind && +p.grade === g).sort((a, b) => (a.at || 0) - (b.at || 0));
     const cur = curLessonId();
     const lids = [...new Set(all.map(p => p.lessonId || ""))];
+    // 기본: 반별 진도의 '오늘 차시' 것만. '다른 차시 보기'를 눌러야 다른 차시가 보임
     let sel = TL.prepSel?.[kind];
-    if (sel == null || (sel !== "*" && !lids.includes(sel))) sel = all.some(p => (p.lessonId || "") === cur) ? cur : "*";
+    if (sel == null) sel = cur || "*";
+    const expanded = sel !== cur || !cur;
     const order = TL.lessons.map(l => l.id);
-    const opts = lids.sort((a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
+    const opts = [...new Set([...(cur ? [cur] : []), ...lids])].sort((a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
     const list = sel === "*" ? all : all.filter(p => (p.lessonId || "") === sel);
-    box.innerHTML = `<summary><b>📋 미리 저장한 ${PREP_KINDS[kind]}</b><small>${all.length}개</small></summary>
-      ${all.length ? `<select class="sel" data-ps aria-label="차시 고르기"><option value="*" ${sel === "*" ? "selected" : ""}>모든 차시 (${all.length})</option>${opts.map(id => `<option value="${esc(id)}" ${sel === id ? "selected" : ""}>${id === cur && id ? "⭐ 오늘 · " : ""}${esc(lessonLabel(id))} (${all.filter(p => (p.lessonId || "") === id).length})</option>`).join("")}</select>
+    const n = id => all.filter(p => (p.lessonId || "") === id).length;
+    const head = expanded
+      ? `<select class="sel" data-ps aria-label="차시 고르기"><option value="*" ${sel === "*" ? "selected" : ""}>모든 차시 (${all.length})</option>${opts.map(id => `<option value="${esc(id)}" ${sel === id ? "selected" : ""}>${id === cur && id ? "⭐ 오늘 · " : ""}${esc(lessonLabel(id))} (${n(id)})</option>`).join("")}</select>
+        ${cur ? `<button class="linkbtn pmore" type="button" data-pcur>⭐ 오늘 차시만 보기</button>` : `<p class="none">반별 진도가 정해지지 않아 모든 차시를 보여 줘요. (관리 → 반별 진도)</p>`}`
+      : `<div class="ptoday"><span>⭐ 오늘 차시 · <b>${esc(lessonLabel(cur))}</b></span>${all.length > list.length ? `<button class="linkbtn" type="button" data-pall>다른 차시 보기</button>` : ""}</div>`;
+    box.innerHTML = `<summary><b>📋 미리 저장한 ${PREP_KINDS[kind]}</b><small>${expanded ? `${all.length}개` : `오늘 ${list.length}개`}</small></summary>
+      ${all.length || cur ? `${head}
+      ${list.length ? "" : `<p class="none">${sel === cur ? `오늘 차시에 저장한 ${PREP_KINDS[kind]}가 없어요. <b>관리 → 수업 준비</b>에서 만들거나, 아래에서 쓰고 <b>목록에 저장</b>을 누르세요.` : "고른 차시에 저장한 항목이 없어요."}</p>`}
       <div class="plist">${list.map(p => `<div class="pitem"><span><b>${esc(prepText(p))}</b><small>${esc([prepMeta(p), sel === "*" ? lessonLabel(p.lessonId) : ""].filter(Boolean).join(" · "))}</small></span>
         <button class="btn sm ghost" type="button" data-pl="${esc(p.id)}">고쳐서 보내기</button><button class="btn sm pri" type="button" data-pg="${esc(p.id)}">바로 보내기</button></div>`).join("")}</div>`
       : `<p class="none">아직 저장한 ${PREP_KINDS[kind]}가 없어요. 수업 전에 <b>관리 → 수업 준비</b>에서 만들어 두거나, 아래에서 쓰고 <b>목록에 저장</b>을 누르세요.</p>`}`;
     box.querySelector("[data-ps]")?.addEventListener("change", e => { TL.prepSel = { ...(TL.prepSel || {}), [kind]: e.target.value }; draw(); });
+    box.querySelector("[data-pall]")?.addEventListener("click", () => { TL.prepSel = { ...(TL.prepSel || {}), [kind]: "*" }; draw(); });
+    box.querySelector("[data-pcur]")?.addEventListener("click", () => { TL.prepSel = { ...(TL.prepSel || {}), [kind]: cur }; draw(); });
     box.querySelectorAll("[data-pg]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); const p = PREP.find(x => x.id === b.dataset.pg); if (p) send(p); }));
     box.querySelectorAll("[data-pl]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); const p = PREP.find(x => x.id === b.dataset.pl); if (p) load(p); }));
   };
