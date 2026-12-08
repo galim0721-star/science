@@ -485,6 +485,65 @@ body.in-live{overflow:hidden}
 #lvMode{display:block;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .rec-row{display:flex;gap:6px;align-items:stretch;margin-bottom:8px}.rec-row .row{margin:0}
+
+/* 🏆 퀴즈 대회 */
+.gstart{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:16px;margin-bottom:14px;background:linear-gradient(135deg,#fff4d6,#ffe3ec);color:#2b2140}
+.gstart>div{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 220px}.gstart b{font-size:17px}.gstart small{font-size:13px;color:#5a4d6b;line-height:1.4}
+.gstart .btn{white-space:nowrap}
+.qone{margin:4px 0 10px;font-size:15px}.qone small{color:var(--soft);font-weight:600;margin-left:6px}
+.gprev{margin:8px 0;padding-left:22px;max-height:40vh;overflow:auto;display:flex;flex-direction:column;gap:6px}.gprev small{color:var(--soft)}
+.gcount{margin:8px 0;font-size:15px}
+.gtop{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.gtop li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.12);font-size:22px}
+.gtop.sm li{background:var(--chip);font-size:15px;padding:8px 12px}
+.gtop .gm{width:34px;text-align:center;font-weight:800}.gtop b{flex:1}.gtop em{font-style:normal;font-weight:800}
+.gstage{position:fixed;inset:0;z-index:150;background:radial-gradient(circle at 30% 0%,#3a3f8f,#1b1f4b 60%,#12153a);color:#fff;display:flex;flex-direction:column;padding:3vh 4vw 12vh;overflow:auto}
+.gstage .gs-ctl{position:fixed;right:24px;bottom:20px;display:flex;gap:8px}
+.gstage .gs-ctl .btn{background:rgba(255,255,255,.14);color:#fff;border-color:transparent}.gstage .gs-ctl .btn.pri{background:#ffd23f;color:#1b1f4b}
+.gs-bar{height:12px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}.gs-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff7a59);border-radius:99px;transition:width .2s linear}
+.gs-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}.gs-head small{font-size:18px;opacity:.8;font-weight:700}
+.gs-time{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+.gstage h2{font-size:clamp(28px,4vw,52px);line-height:1.25;margin:10px 0 24px;text-align:center}
+.gs-opts,.sg-opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gs-opts>div{background:var(--c);border-radius:18px;padding:22px;font-size:clamp(20px,2.4vw,32px);font-weight:800;display:flex;align-items:center;gap:14px;min-height:12vh}
+.gs-opts.ox>div{justify-content:center;font-size:clamp(60px,9vw,120px);min-height:28vh}
+.gs-opts i,.sg-opts i{font-style:normal;display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:10px;background:rgba(255,255,255,.25);font-size:.8em;flex:none}
+.gs-text{text-align:center;font-size:clamp(22px,3vw,36px);opacity:.85;padding:6vh 0}
+.gs-cnt{text-align:center;font-size:24px;margin-top:22px}.gs-cnt b{font-size:34px}
+.gs-ready,.sg-ready{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.gs-ready small,.sg-ready small{font-size:22px;opacity:.85;font-weight:700}
+.gs-ready b{font-size:min(30vh,220px);line-height:1;font-weight:900}.gs-ready span{font-size:24px;opacity:.85}
+.gs-res small{font-size:18px;opacity:.8;font-weight:700}.gs-res h2{margin-bottom:16px}.gs-res h3{margin:24px 0 6px;font-size:24px}
+.gs-dist{display:flex;flex-direction:column;gap:10px}
+.gs-dist>div{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.08);overflow:hidden;font-size:22px;font-weight:700}
+.gs-dist>div i{position:absolute;left:0;top:0;bottom:0;background:var(--c);opacity:.55;z-index:0}.gs-dist>div span,.gs-dist>div b{position:relative;z-index:1}
+.gs-dist>div.good{outline:4px solid #ffd23f}
+.gs-ans{text-align:center;font-size:30px}.gs-ans b{color:#ffd23f;font-size:44px;display:block;margin:6px 0}.gs-ans small{font-size:18px;opacity:.8}
+.gs-final{flex:1;display:flex;flex-direction:column}.gs-final h2{margin-bottom:4vh}
+.podium{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:1.4vw;min-height:50vh}
+.pd{width:min(17vw,220px);display:flex;flex-direction:column;align-items:center;gap:6px;animation:pdUp .9s cubic-bezier(.2,.9,.3,1.2) both}
+.pd i{font-style:normal;width:100%;display:grid;place-items:center;border-radius:16px 16px 0 0;font-size:40px;font-weight:900;background:linear-gradient(#6f78e8,#4a52c9)}
+.pd.p1 i{height:34vh;background:linear-gradient(#ffd23f,#f0a800);color:#4a3500}.pd.p2 i{height:26vh;background:linear-gradient(#e6e9f2,#aab1c6);color:#30364d}.pd.p3 i{height:20vh;background:linear-gradient(#f0a878,#c26b36)}
+.pd.p4 i{height:13vh}.pd.p5 i{height:9vh}
+.pd .pm{font-size:clamp(34px,5vw,64px);line-height:1}.pd .pm.rk{font-size:clamp(18px,2vw,26px);font-weight:800;opacity:.85}.pd b{font-size:clamp(18px,2vw,28px);text-align:center}.pd em{font-style:normal;font-weight:800;opacity:.9}
+.pd.p1{animation-delay:1.2s}.pd.p2{animation-delay:.8s}.pd.p3{animation-delay:.5s}.pd.p4{animation-delay:.2s}.pd.p5{animation-delay:0s}.pd.empty{opacity:.35}
+@keyframes pdUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+/* 학생 */
+.sg-q{width:min(100%,1000px);margin:0 auto;padding:12px 4px;display:flex;flex-direction:column}
+.sg-q h2{font-size:clamp(22px,3.4vw,34px);line-height:1.35;margin:8px 0 18px;text-align:center}
+.sg-q .gs-time{font-size:26px}
+.sg-opts button{background:var(--c);color:#fff;border:0;border-radius:18px;padding:18px;min-height:16vh;font:inherit;font-size:clamp(18px,2.6vw,26px);font-weight:800;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;touch-action:manipulation;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.sg-opts button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.sg-opts.ox button{justify-content:center;font-size:clamp(70px,12vw,140px);min-height:34vh}
+.sg-ready b{font-size:min(28vh,200px);font-weight:900;line-height:1;color:var(--navyInk,#2e3768)}.sg-ready span{font-size:22px;font-weight:700}
+.sg-wait,.sg-res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+.sg-wait b,.sg-res>b{font-size:clamp(26px,4vw,40px)}.sg-wait span,.sg-res>span{font-size:18px;color:var(--soft)}
+.sg-wait .gs-bar{width:min(80vw,520px)}
+.sg-medal{font-size:min(18vh,120px)!important;line-height:1;color:inherit!important}
+.sg-score{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 28px;border-radius:18px;background:var(--chip)}
+.sg-score strong{font-size:clamp(34px,6vw,56px);font-weight:900;font-variant-numeric:tabular-nums}.sg-score small{color:var(--soft);font-weight:700;font-size:15px}
+.sg-res.ok .sg-score{background:#dff3e8}.sg-res.fin>b{font-size:clamp(40px,7vw,72px)}
+.sg-pod{font-size:22px;font-weight:800;color:#c2410c}
 </style>
 
 <main class="wrap" id="main"><div class="loading" id="boot">불러오는 중…</div></main>
@@ -794,7 +853,7 @@ function demoRt() {
 // ------------------------------------------------------------------ 체험 모드
 function demoApi() {
   const DRT = demoRt();
-  const KEY = "class-site-demo-v3";
+  const KEY = "class-site-demo-v4";
   const seed = () => {
     const L = (seq, unit, no, title, sims = []) => ({ id: "L" + seq, seq, unit, no, title, slide: "#", thumb: "", sheet: "#", sims });
     const P = n => "https://phet.colorado.edu/ko/simulations/" + n;
@@ -832,6 +891,8 @@ function demoApi() {
         { id: "P3", kind: "write", grade: 2, lessonId: "L6", prompt: "옴의 법칙을 우리 생활의 예로 설명해 보세요.", min: 80, at: 3 },
         { id: "P4", kind: "words", grade: 2, lessonId: "L6", prompt: "'전기' 하면 떠오르는 낱말은?", at: 4 },
         { id: "P5", kind: "board", grade: 2, lessonId: "L6", prompt: "전압-전류 그래프를 그려 보세요.", mode: "solo", at: 5 },
+        { id: "P7", kind: "quiz", grade: 2, lessonId: "L6", type: "blank", q: "전압이 일정할 때 전류의 세기는 저항에 ___ 한다.", choices: [], answer: "반비례, 반비례한다", limit: 20, at: 2.5 },
+        { id: "P8", kind: "quiz", grade: 2, lessonId: "L6", type: "vote", q: "오늘 실험에서 가장 어려웠던 것은?", choices: ["회로 연결", "전류계 읽기", "그래프 그리기"], answer: "", limit: 15, at: 2.7 },
         { id: "P6", kind: "quiz", grade: 2, lessonId: "L7", type: "short", q: "저항을 직렬로 연결하면 전체 저항은 어떻게 될까요? (한 단어)", choices: [], answer: "커진다, 커짐", at: 6 }],
       session: null
     };
@@ -931,7 +992,7 @@ const api = DEMO ? demoApi() : await firebaseApi();
 
 
 clearTimeout(window.__bootTimer);
-const APP_VERSION = "12.08-12";
+const APP_VERSION = "12.08-13";
 
 // ---------------------------------------------------------------- 도우미
 const $ = s => document.querySelector(s);
@@ -1781,7 +1842,8 @@ const mmss = ms => { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); retur
 const norm = s => String(s ?? "").replace(/\s+/g, "").toLowerCase();
 const isRight = (q, a) => {
   if (a == null || q.answer == null || q.answer === "") return null;
-  if (q.type === "short") return String(q.answer).split(",").map(norm).filter(Boolean).includes(norm(a));
+  if (q.type === "vote") return null;
+  if (q.type === "short" || q.type === "blank") return String(q.answer).split(",").map(norm).filter(Boolean).includes(norm(a));
   return String(a) === String(q.answer);
 };
 const STATE = { in: "수업 중", away: "다른 화면", split: "화면 분할 의심", off: "연결 끊김", link: "보낸 자료 보는 중" };
@@ -1873,7 +1935,7 @@ async function liveTeacherMount() {
 async function subscribeClass(cls) {
   TL.unsub.forEach(f => { try { f(); } catch {} });
   stopBots();
-  Object.assign(TL, { cls, sess: null, buzz: {}, writes: {}, writelog: {}, words: {}, wordlog: {}, boardlog: {}, prevLeaders: null, doneShown: "", studs: {}, answers: {}, boards: {}, logs: {}, results: {}, quizlog: {}, unsub: [], panelKey: "", pickedSet: new Set() });
+  Object.assign(TL, { cls, sess: null, gans: {}, gres: {}, gamelog: {}, gameItems: null, stageOpen: false, buzz: {}, writes: {}, writelog: {}, words: {}, wordlog: {}, boardlog: {}, prevLeaders: null, doneShown: "", studs: {}, answers: {}, boards: {}, logs: {}, results: {}, quizlog: {}, unsub: [], panelKey: "", pickedSet: new Set() });
   const [g, c] = cls.split("-").map(Number);
   try { [TL.roster, TL.lessons] = await Promise.all([api.listStudents(g, c), api.allLessons(g)]); } catch (e) { TL.roster = []; TL.lessons = []; toast(errMsg(e)); }
   try { TL.curSeq = (await api.getClass(g, c)).cur || 0; } catch { TL.curSeq = 0; }
@@ -1882,13 +1944,16 @@ async function subscribeClass(cls) {
   const base = `live/${cls}/`;
   const on = (k, f) => TL.unsub.push(rt.on(base + k, v => { if (TL.cls === cls) f(v || {}); }));
   on("session", v => { if (v?.on && TL.flagSid !== v.sid) { TL.flagSid = v.sid; api.setLive(g, c, v.sid).catch(() => {}); }
-    const was = TL.sess?.on; TL.sess = v.on ? v : null; if (!!was !== !!TL.sess) TL.panelKey = ""; if (TL.sess && DEMO) startBots(); if (!TL.sess) stopBots(); if (TL.mounted) renderTeacher(); });
+    const was = TL.sess?.on; TL.sess = v.on ? v : null; if (!!was !== !!TL.sess) TL.panelKey = ""; if (TL.sess && DEMO) startBots(); if (!TL.sess) stopBots(); if (TL.mounted) renderTeacher(); renderStage(); });
   on("students", v => { TL.studs = v; fixGroups(); autoPresent(); paint(); });
   on("answers", v => { TL.answers = v; paint(); });
   on("boards", v => { TL.boards = v; paint(); });
   on("logs", v => { TL.logs = v; paint(); });
   on("results", v => { TL.results = v; });
   on("quizlog", v => { TL.quizlog = v; });
+  on("gans", v => { TL.gans = v || {}; paint(); });
+  on("gres", v => { TL.gres = v || {}; paint(); });
+  on("gamelog", v => { TL.gamelog = v || {}; });
   on("buzz", v => { const id = TL.sess?.buzzer?.id, was = id ? Object.keys(TL.buzz?.[id] || {}).length : 0; TL.buzz = v; if (id && !was && Object.keys(v?.[id] || {}).length) sfx("buzz"); paint(); });
   on("writes", v => { TL.writes = v; paint(); });
   on("writelog", v => { TL.writelog = v; });
@@ -1900,7 +1965,7 @@ async function subscribeClass(cls) {
 let paintQ = false;
 function paint() {
   if (paintQ) return; paintQ = true;
-  requestAnimationFrame(() => { paintQ = false; if (TL.sess) { watchLeaders(); checkAllDone(); refreshBigCloud(); } if (TL.mounted && TL.sess) { renderStats(); renderGrid(); renderPanel(); renderBoardGallery(); } });
+  requestAnimationFrame(() => { paintQ = false; if (TL.sess) { watchLeaders(); checkAllDone(); refreshBigCloud(); } if (TL.mounted && TL.sess) { renderStats(); renderGrid(); renderPanel(); renderBoardGallery(); } renderStage(); });
 }
 
 const sessPath = k => `live/${TL.cls}/session` + (k ? "/" + k : "");
@@ -2071,7 +2136,8 @@ function compileRecord(endAt) {
   const logs = Object.values(TL.logs || {}).sort((a, b) => a.at - b.at).map(l => ({ at: l.at, num: l.num || 0, name: l.name || "", type: l.type }));
   quizzes.forEach((q, i) => { const id = qids[i]; const ans = {}; Object.entries(TL.answers[id] || {}).forEach(([u, a]) => { ans[u] = a.a; }); q.answers = ans; q.right = TL.results[id] || {}; });
   rows.forEach(r => { const p = all.find(x => x.num === r.num && !x.missing && !x.absent); if (p) r.uid = p.uid; });
-  return { cls: TL.cls, startedAt: TL.sess.startedAt, endedAt: endAt, rows, quizzes, absent, missing, writes, words, boards, logs };
+  const games = Object.values(TL.gamelog || {}).sort((a, b) => a.at - b.at);
+  return { cls: TL.cls, startedAt: TL.sess.startedAt, endedAt: endAt, rows, quizzes, absent, missing, writes, words, boards, logs, games };
 }
 
 function showRecord(r) {
@@ -2100,7 +2166,7 @@ function renderStats() {
   const n = k => st.filter(x => x === k).length;
   const online = ps.filter(p => p.online).length, absentN = ps.filter(p => p.absent).length;
   const S = TL.sess;
-  const modeTxt = { wait: "대기 화면", push: `화면 보내는 중 · ${esc(S.push?.title || "")}`, quiz: "퀴즈 진행 중", buzzer: "퀴즈 부저", write: S.write?.closed ? "글쓰기 (마감)" : "글쓰기", words: "낱말 모으기", board: S.board?.size ? `모둠 화이트보드 (${S.board.size}명씩)` : "개인 화이트보드" }[S.mode] || "대기 화면";
+  const modeTxt = { wait: "대기 화면", push: `화면 보내는 중 · ${esc(S.push?.title || "")}`, quiz: "퀴즈 진행 중", game: `🏆 퀴즈 대회 ${(S.game?.i || 0) + 1}/${S.game?.n || 0}`, buzzer: "퀴즈 부저", write: S.write?.closed ? "글쓰기 (마감)" : "글쓰기", words: "낱말 모으기", board: S.board?.size ? `모둠 화이트보드 (${S.board.size}명씩)` : "개인 화이트보드" }[S.mode] || "대기 화면";
   const tl = TL.lessons.find(l => l.seq === TL.curSeq);
   $("#lvMode").innerHTML = `${tl ? `오늘 차시: <b>${esc(tl.no)}차시 ${esc(tl.title)}</b> · ` : ""}지금 학생 화면: <b>${modeTxt}</b>${S.hide?.on ? " · <b style='color:var(--rust)'>화면 가림</b>" : ""}`;
   $("#lvMode").title = $("#lvMode").textContent;
@@ -2110,7 +2176,7 @@ function renderStats() {
     ${S.timer?.endAt && S.timer.endAt > rt.now() ? `<span class="st">타이머 <b data-endat="${S.timer.endAt}">${mmss(S.timer.endAt - rt.now())}</b></span>` : ""}`;
   document.querySelectorAll("[data-dot]").forEach(i => {
     const k = i.dataset.dot;
-    i.className = (k === "hide" && S.hide?.on) || (k === "signal" && S.signal) || (k === "timer" && S.timer?.endAt > rt.now()) || (k === S.mode) ? "on" : "";
+    i.className = (k === "hide" && S.hide?.on) || (k === "signal" && S.signal) || (k === "timer" && S.timer?.endAt > rt.now()) || (k === S.mode) || (k === "quiz" && S.mode === "game") ? "on" : "";
   });
 }
 
@@ -2196,6 +2262,9 @@ function renderGrid() {
     if (S.mode === "words" && S.words && !p.absent) qb = TL.words?.[S.words.id]?.[p.uid] ? `<em class="qb sub">낱말 냄</em>` : `<em class="qb">아직</em>`;
     if (S.mode === "write" && S.write && !p.absent) { const w = TL.writes?.[S.write.id]?.[p.uid]; qb = w ? `<em class="qb sub">제출 ${String(w.text || "").length}자</em>` : `<em class="qb">미제출</em>`; }
     if (S.mode === "buzzer" && S.buzzer && !p.absent) { const r = buzzRank(TL.buzz?.[S.buzzer.id]).findIndex(x => x.uid === p.uid); if (r >= 0) qb = `<em class="qb ${r === 0 ? "bz1" : "sub"}">🔔 ${r + 1}등</em>`; }
+    if (S.mode === "game" && S.game && !p.absent) { const G = S.game, a = TL.gans?.[G.id]?.[G.qk]?.[p.uid], r = TL.gres?.[G.id]?.[p.uid];
+      if (G.phase === "q") qb = a ? `<em class="qb sub">제출</em>` : `<em class="qb">아직</em>`;
+      else if (r) qb = G.phase === "final" ? `<em class="qb ${r.rank <= 3 ? "bz1" : "sub"}">${r.rank}등 · ${r.s}점</em>` : r.ok ? `<em class="qb ok">○ +${r.last}</em>` : G.q?.type === "vote" ? `<em class="qb sub">투표</em>` : `<em class="qb no">✕ ${r.s}점</em>`; }
     if (q && !p.absent) qb = a == null ? `<em class="qb">미제출</em>` : q.reveal ? (isRight(q, a.a) ? `<em class="qb ok">○ 정답</em>` : `<em class="qb no">✕ 오답</em>`) : `<em class="qb sub">제출</em>`;
     const since = (st === "away" || st === "split") && p.t ? ` ${mmss(rt.now() - p.t)}` : "";
     const bt = tb && !p.absent && tb[p.uid] ? `<span class="tbd"><canvas data-tb="${esc(p.uid)}"></canvas></span>` : "";
@@ -2254,7 +2323,7 @@ function bigBoard(key, label, L) {
 function renderPanel() {
   const el = $("#lvPanel"); if (!el || !TL.sess) return;
   const S = TL.sess;
-  const key = TL.tool + "|" + JSON.stringify({ push: TL.tool === "push" ? [S.mode, S.push] : 0, quiz: TL.tool === "quiz" ? [S.mode, S.quiz, TL.tool === "quiz" ? TL.answers[S.quiz?.id] : 0] : 0,
+  const key = TL.tool + "|" + JSON.stringify({ push: TL.tool === "push" ? [S.mode, S.push] : 0, quiz: TL.tool === "quiz" ? [S.mode, S.quiz, TL.answers[S.quiz?.id], S.mode === "game" ? [S.game, Object.keys(TL.gans?.[S.game?.id]?.[S.game?.qk] || {}).length, TL.stageOpen, people().filter(p => p.online).length] : 0] : 0,
     board: TL.tool === "board" ? [S.mode, S.board?.on, S.board?.size, S.board?.prompt] : 0, signal: TL.tool === "signal" ? [S.signal, Object.values(TL.studs).map(s => s.light)] : 0,
     buzzer: TL.tool === "buzzer" ? [S.mode, S.buzzer, S.buzzer && rt.now() >= S.buzzer.openAt, TL.buzz?.[S.buzzer?.id]] : 0,
     write: TL.tool === "write" ? [S.mode, S.write, Object.entries(TL.writes?.[S.write?.id] || {}).map(([u, v]) => u + (v.at || 0)), S.groups, TL.tool === "write" && S.write?.target === "leader" ? [...leaderUids(S, TL.studs)] : 0] : 0,
@@ -2265,7 +2334,7 @@ function renderPanel() {
   // 입력 중인 칸이 있으면 덮어쓰지 않음
   if (el.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && TL.panelKey.split("|")[0] === TL.tool) return;
   TL.panelKey = key;
-  ({ push: pPush, quiz: pQuiz, buzzer: pBuzzer, write: pWrite, words: pWords, board: pBoard, signal: pSignal, pick: pPick, timer: pTimer, hide: pHide, log: pLog }[TL.tool])(el, S);
+  ({ push: pPush, quiz: S.mode === "game" && S.game ? pGame : pQuiz, buzzer: pBuzzer, write: pWrite, words: pWords, board: pBoard, signal: pSignal, pick: pPick, timer: pTimer, hide: pHide, log: pLog }[TL.tool])(el, S);
 }
 
 function pPush(el, S) {
@@ -2382,28 +2451,41 @@ function pQuiz(el, S) {
     const ans = TL.answers[q.id] || {}, list = Object.entries(ans);
     const online = people().filter(p => p.online).length;
     let dist = "";
-    if (q.type !== "short") {
-      const opts = q.type === "ox" ? ["O", "X"] : q.choices.map((_, i) => String(i + 1));
+    if (!GTEXT(q.type)) {
+      const opts = q.type === "ox" ? ["O", "X"] : (q.choices || []).map((_, i) => String(i + 1));
       const cnt = o => list.filter(([, a]) => String(a.a) === o).length;
       dist = opts.map((o, i) => { const c = cnt(o), pct = list.length ? Math.round(c / list.length * 100) : 0;
         return `<div class="qbar ${q.reveal && String(q.answer) === o ? "correct" : ""}"><span>${q.type === "ox" ? o : `${o}. ${esc(q.choices[i])}`}</span><i style="width:${pct}%"></i><b>${c}명</b></div>`; }).join("");
     } else dist = `<div class="shorts">${list.map(([uid, a]) => { const s = TL.studs[uid]; const ok = q.reveal ? isRight(q, a.a) : null;
       return `<span class="${ok === true ? "ok" : ok === false ? "no" : ""}">${s ? s.num + "번 " : ""}${esc(a.a)}</span>`; }).join("") || `<span class="none">아직 답이 없어요.</span>`}</div>`;
-    el.innerHTML = `<div class="lv-now"><span><small>${{ ox: "OX 퀴즈", mc: "객관식", short: "단답형" }[q.type]} · 제출 ${list.length}/${online}명</small><b>${esc(q.q)}</b></span>
-      ${q.reveal ? `<span class="ok">정답 공개됨: ${esc(q.type === "mc" ? q.answer + "번" : q.answer)}</span>` : `<button class="btn sm pri" type="button" id="qRev">정답 공개</button>`}
+    el.innerHTML = `<div class="lv-now"><span><small>${QTYPE[q.type] || ""} · 제출 ${list.length}/${online}명</small><b>${esc(q.q)}</b></span>
+      ${q.reveal ? `<span class="ok">${q.type === "vote" ? "투표 결과 공개됨" : `정답 공개됨: ${esc(q.type === "mc" ? q.answer + "번" : q.answer)}`}</span>` : `<button class="btn sm pri" type="button" id="qRev">${q.type === "vote" ? "결과 공개" : "정답 공개"}</button>`}
       <button class="btn sm ghost" type="button" id="qEnd">퀴즈 닫기</button></div>${dist}`;
     el.querySelector("#qRev")?.addEventListener("click", () => revealQuiz(q));
     el.querySelector("#qEnd").addEventListener("click", () => setSess({ mode: "wait", quiz: null }));
     return;
   }
   const t = TL.qtype || "ox";
-  el.innerHTML = `<div class="seg" style="max-width:360px;grid-template-columns:repeat(3,1fr);margin-bottom:12px">${[["ox", "OX"], ["mc", "객관식"], ["short", "단답형"]].map(([k, v]) => `<button type="button" data-qt="${k}" aria-selected="${t === k}">${v}</button>`).join("")}</div>
+  const gi = gameItems();
+  el.innerHTML = `<div class="gstart"><div><b>🏆 퀴즈 대회</b><small>${gi.length ? `미리 저장한 퀴즈 ${gi.length}문제를 순서대로 내고, 맞히면서 빨리 낸 학생이 점수를 더 받아요. 전자칠판에는 TOP 5 시상대만 보여요.` : "위 목록에 퀴즈를 저장해 두면 대회로 낼 수 있어요."}</small></div>
+      <button class="btn pri" type="button" id="gStart" ${gi.length ? "" : "disabled"}>🏆 시작 · ${gi.length}문제</button></div>
+    <h4 class="qone">한 문제씩 보내기 <small>점수 없이 빠르게 확인</small></h4>
+    <div class="seg" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px">${[["ox", "OX"], ["mc", "객관식"], ["short", "단답형"], ["blank", "빈칸"], ["vote", "투표"]].map(([k, v]) => `<button type="button" data-qt="${k}" aria-selected="${t === k}">${v}</button>`).join("")}</div>
     <form id="qf" class="form" novalidate>${quizFields(t, TL.quizDraft?.type === t ? TL.quizDraft : {})}
       <div class="factions"><button class="btn ghost" type="button" id="qSave">목록에 저장</button><button class="btn pri" type="submit">학생에게 보내기</button></div>
     </form>`;
   TL.quizDraft = null;
   prepBox(el, "quiz", { send: p => sendQuiz(p), load: p => { TL.qtype = p.type || "ox"; TL.quizDraft = p; TL.panelKey = ""; pQuiz(el, S); } });
   el.querySelectorAll("[data-qt]").forEach(b => b.addEventListener("click", () => { TL.qtype = b.dataset.qt; TL.panelKey = ""; pQuiz(el, S); }));
+  el.prepend(el.querySelector(".gstart"));
+  el.querySelector("#gStart").addEventListener("click", () => {
+    const items = gameItems(), sum = items.reduce((a, p) => a + (+p.limit || 20), 0);
+    const m = openModal(`<h3>🏆 퀴즈 대회 시작</h3><p><b>${items.length}문제</b> · 문제 푸는 시간 약 ${Math.ceil(sum / 60)}분</p>
+      <ol class="gprev">${items.map(p => `<li><span class="pk pk-quiz">${QTYPE[p.type]}</span> ${esc(p.q)} <small>${+p.limit || 20}초</small></li>`).join("")}</ol>
+      <p class="note">맞히면 500~1000점(빨리 낼수록 높음), 틀리면 0점. 전자칠판 큰 화면에는 문제와 TOP 5만, 학생 화면에는 자기 점수와 등수만 보여요.</p>
+      <div class="factions"><button class="btn ghost" type="button" data-close>취소</button><button class="btn pri" type="button" id="yes">시작!</button></div>`);
+    m.querySelector("#yes").addEventListener("click", () => { closeModal(); startGame(items); });
+  });
   const qf = el.querySelector("#qf");
   qf.addEventListener("submit", e => { e.preventDefault(); const d = readQuiz(new FormData(qf), t); if (typeof d === "string") return toast(d); sendQuiz(d); });
   el.querySelector("#qSave").addEventListener("click", () => { const d = readQuiz(new FormData(qf), t); if (typeof d === "string") return toast(d); savePrepFromLive("quiz", d); });
@@ -2639,6 +2721,15 @@ function startBots() {
         else a = right && rnd() < 0.65 ? right.split(",")[0].trim() : ["모르겠어요", "암페어", "옴"][Math.floor(rnd() * 3)];
         rt.set(`${base}answers/${q.id}/${id}`, { a, at: now() });
       }
+      const G = S.mode === "game" ? S.game : null;
+      if (G && G.phase === "q" && now() >= G.startAt && now() < G.endAt && !TL.gans?.[G.id]?.[G.qk]?.[id] && rnd() < 0.14) {
+        const it = TL.gameItems?.items?.[G.i] || {}, q = G.q;
+        let a;
+        if (q.type === "ox") a = rnd() < 0.75 ? it.answer : rnd() < 0.5 ? "O" : "X";
+        else if (q.type === "mc" || q.type === "vote") a = it.answer && rnd() < 0.7 ? it.answer : String(1 + Math.floor(rnd() * (q.choices || []).length));
+        else a = rnd() < 0.65 ? String(it.answer || "").split(",")[0].trim() : "모르겠어요";
+        rt.set(`${base}gans/${G.id}/${G.qk}/${id}`, { a: String(a), at: now() });
+      }
       if (S.mode === "write" && S.write && !S.write.closed && !TL.writes?.[S.write.id]?.[id] && (S.write.target !== "leader" || leaderUids(S, TL.studs).has(id)) && rnd() < 0.2) {
         const lines = ["지구 속은 너무 깊어서 직접 들어갈 수 없어요. 그래서 지진파를 이용해 간접적으로 조사해요.", "가장 깊이 판 구멍도 12km 정도라서 지구 반지름에 비하면 아주 얕아요.", "온도와 압력이 너무 높아서 사람이 들어갈 수 없기 때문이에요. 그래서 지진파를 분석해요."];
         const t = lines[i % 3] + (rnd() < 0.5 ? " 화산 분출물도 깊은 곳의 물질은 아니라서 한계가 있어요." : "");
@@ -2783,7 +2874,7 @@ function renderStudentLive() {
   SL.wasLeader = needLead && myG ? myG.leader === me.uid : undefined;
   const wordsKey = S.mode === "words" && S.words ? [S.words.id, !!S.words.closed, S.words.prompt] : 0;
   const boardKey = S.mode === "board" ? [S.board?.prompt, S.board?.mode, S.board?.size, S.board?.groups?.[me.uid], S.board?.mode === "cells" ? groupMembersFor(S.board?.groups?.[me.uid] || grpOf(me.num, S.board?.size), S, SL.studs).map(m => m.uid).join() : 0] : 0;
-  const key = JSON.stringify([S.mode, S.mode === "buzzer" ? S.buzzer?.id : 0, pushKey, writeKey, wordsKey, leadKey, S.mode === "quiz" ? S.quiz : 0, boardKey]);
+  const key = JSON.stringify([S.mode, S.mode === "game" ? [S.game?.id, S.game?.qk, S.game?.phase] : 0, S.mode === "buzzer" ? S.buzzer?.id : 0, pushKey, writeKey, wordsKey, leadKey, S.mode === "quiz" ? S.quiz : 0, boardKey]);
   if (key !== SL.mainKey) { const first = !SL.mainKey; SL.mainKey = key; renderMain(); if (!first && S.mode !== "wait" && SL.lastMode !== JSON.stringify([S.mode, S.quiz?.id, S.write?.id, S.words?.id, S.buzzer?.id, S.push?.at, S.board?.on])) sfx("arrive"); }
   SL.lastMode = JSON.stringify([S.mode, S.quiz?.id, S.write?.id, S.words?.id, S.buzzer?.id, S.push?.at, S.board?.on]);
   handleMute();
@@ -2901,6 +2992,7 @@ async function renderMain() {
   if (S.mode === "buzzer" && S.buzzer) return renderBuzzer(el, S.buzzer);
   if (S.mode === "write" && S.write) return renderWrite(el, S.write);
   if (S.mode === "quiz" && S.quiz) return renderQuiz(el, S.quiz);
+  if (S.mode === "game" && S.game) return renderGame(el, S.game);
   if (S.mode === "board" && S.board?.on) return renderBoard(el, S.board);
   const cur = D?.lessons?.find(l => l.seq === D.cur);
   el.innerHTML = `<div class="sl-wait"><div><b>선생님 화면을 봐 주세요</b>${cur ? `<span>오늘 배울 내용 · ${esc(cur.no)}차시 ${esc(cur.title)}</span>` : ""}<small>선생님이 화면을 보내면 여기에 떠요</small></div></div>`;
@@ -2971,14 +3063,14 @@ async function renderQuiz(el, q) {
   if (mine === undefined) { try { const v = await rt.get(`live/${SL.cls}/answers/${q.id}/${me.uid}`); mine = SL.answers[q.id] = v ? v.a : null; } catch { mine = null; } }
   if (SL.sess?.quiz?.id !== q.id) return;
   const res = q.reveal && mine != null ? isRight(q, mine) : null;
-  const label = { ox: "OX 퀴즈", mc: "객관식", short: "단답형" }[q.type];
-  const opts = q.type === "ox" ? ["O", "X"] : q.type === "mc" ? (q.choices || []) : [];
+  const label = QTYPE[q.type] || "";
+  const opts = q.type === "ox" ? ["O", "X"] : q.type === "mc" || q.type === "vote" ? (q.choices || []) : [];
   el.innerHTML = `<div class="sl-quiz"><small>${label}</small><h2>${esc(q.q)}</h2>
-    ${q.type === "short" ? `<form id="sqf" class="sq-short"><input id="sqa" maxlength="200" value="${esc(mine ?? "")}" placeholder="답을 적어 주세요" ${q.reveal ? "disabled" : ""} autocomplete="off"><button class="btn pri" type="submit" ${q.reveal ? "disabled" : ""}>${mine != null ? "다시 제출" : "제출"}</button></form>`
+    ${GTEXT(q.type) ? `<form id="sqf" class="sq-short"><input id="sqa" maxlength="200" value="${esc(mine ?? "")}" placeholder="답을 적어 주세요" ${q.reveal ? "disabled" : ""} autocomplete="off"><button class="btn pri" type="submit" ${q.reveal ? "disabled" : ""}>${mine != null ? "다시 제출" : "제출"}</button></form>`
       : `<div class="sq-opts ${q.type}">${opts.map((o, i) => { const v = q.type === "ox" ? o : String(i + 1);
         const cls = [mine === v ? "chosen" : "", q.reveal && String(q.answer) === v ? "correct" : ""].join(" ");
         return `<button type="button" class="${cls}" data-v="${v}" ${q.reveal ? "disabled" : ""}>${q.type === "ox" ? o : `<i>${i + 1}</i>${esc(o)}`}</button>`; }).join("")}</div>`}
-    <p class="sq-msg ${res === true ? "ok" : res === false ? "no" : ""}">${q.reveal ? (res === true ? "정답이에요! 🎉" : res === false ? `아쉬워요. 정답은 ${esc(q.type === "mc" ? q.answer + "번" : q.answer)}` : mine == null ? `정답: ${esc(q.type === "mc" ? q.answer + "번" : q.answer)}` : "선생님이 확인할게요") : mine != null ? "제출했어요. 정답 공개 전까지 바꿀 수 있어요." : ""}</p></div>`;
+    <p class="sq-msg ${res === true ? "ok" : res === false ? "no" : ""}">${q.reveal && q.type === "vote" ? "투표 결과를 함께 봐요" : q.reveal ? (res === true ? "정답이에요! 🎉" : res === false ? `아쉬워요. 정답은 ${esc(q.type === "mc" ? q.answer + "번" : q.answer)}` : mine == null ? `정답: ${esc(q.type === "mc" ? q.answer + "번" : q.answer)}` : "선생님이 확인할게요") : mine != null ? "제출했어요. 정답 공개 전까지 바꿀 수 있어요." : ""}</p></div>`;
   const send = async v => { SL.answers[q.id] = v; try { await rt.set(`live/${SL.cls}/answers/${q.id}/${me.uid}`, { a: v, at: rt.now() }); } catch (e) { toast(errMsg(e)); } renderQuiz(el, q); };
   el.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => send(b.dataset.v)));
   el.querySelector("#sqf")?.addEventListener("submit", e => { e.preventDefault(); const v = el.querySelector("#sqa").value.trim(); if (v) send(v); });
@@ -3286,7 +3378,7 @@ async function recordXlsx(r) {
   const rows = r.rows || [], quizzes = r.quizzes || [], writes = r.writes || [], words = r.words || [], boards = r.boards || [];
   const sheets = [];
   sheets.push({ name: "요약", cols: [22, 50], header: 1, rows: [["항목", "내용"], ["반", clsName(r.cls)], ["날짜", date], ["시간", `${hhmm(r.startedAt)} ~ ${hhmm(r.endedAt)}`],
-    ["출석", rows.length], ["결석", (r.absent || []).length], ["미접속", (r.missing || []).length], ["퀴즈", quizzes.length], ["글쓰기", writes.length], ["낱말 모으기", words.length], ["화이트보드", boards.length],
+    ["출석", rows.length], ["퀴즈 대회", (r.games || []).length], ["결석", (r.absent || []).length], ["미접속", (r.missing || []).length], ["퀴즈", quizzes.length], ["글쓰기", writes.length], ["낱말 모으기", words.length], ["화이트보드", boards.length],
     ["이탈 판정 기준", "양호: 이탈 없음 / 주의: 1~2번 / 경고: 3번 이상 또는 모두 3분 이상"]] });
   const st = [["번호", "이름", "출결", "이탈 횟수", "이탈 시간(초)", "이탈 판정", "퀴즈 정답", "퀴즈 수", "정답률(%)", "글쓰기 제출"]];
   const wcount = uidOrNum => writes.reduce((a, w) => a + ((w.entries || []).some(e => e.num === uidOrNum) ? 1 : 0), 0);
@@ -3305,6 +3397,7 @@ async function recordXlsx(r) {
     people2.forEach(x => { const line = [x.num, x.name]; quizzes.forEach(q => { const a = q.answers?.[x.uid]; line.push(a == null ? "" : String(a), a == null ? "미제출" : (q.right?.[x.uid] ? "○" : q.answer ? "✕" : "")); }); qr.push(line); });
     sheets.push({ name: "퀴즈", cols: [7, 40, 14, 14, ...quizzes.flatMap(() => [10, 9])], header: quizzes.length + 2, rows: qr });
   }
+  const gsh = gameSheet(r.games); if (gsh) sheets.push(gsh);
   if (writes.length) {
     const wr = [["주제", "번호·모둠", "이름", "글자 수", "글"]];
     writes.forEach(w => (w.entries || []).forEach(e => wr.push([w.prompt, e.group ? `${groupLabel(e.group)} (${e.num}번)` : e.num, e.name, String(e.text || "").length, e.text])));
@@ -3343,13 +3436,14 @@ async function downloadRecord(r) {
 
 // 실시간 수업 준비: 퀴즈·글쓰기 주제·낱말 질문·화이트보드 주제를 미리 저장해 두고, 수업 중에 골라서 바로 보내기
 const PREP_KINDS = { quiz: "퀴즈", write: "글쓰기", words: "낱말 모으기", board: "화이트보드" };
-const QTYPE = { ox: "OX", mc: "객관식", short: "단답형" };
+const QTYPE = { ox: "OX", mc: "객관식", short: "단답형", blank: "빈칸형", vote: "투표" };
+const LIMITS = [5, 10, 15, 20, 30, 45, 60, 90, 120];
 const BMODE = { solo: "개인 보드", cells: "모둠 보드 · 각자 칸", leader: "모둠 보드 · 👑 모둠장만" };
 let PREP = null;
 async function loadPrep(force) { if (!PREP || force) { try { PREP = await api.listPrep(); } catch (e) { PREP = []; toast(errMsg(e)); } } return PREP; }
 const prepText = p => (p.kind === "quiz" ? p.q : p.prompt) || "";
 function prepMeta(p) {
-  if (p.kind === "quiz") return `${QTYPE[p.type] || ""}${p.type === "mc" ? ` · 보기 ${(p.choices || []).length}개` : ""}${p.answer ? ` · 정답 ${p.type === "mc" ? p.answer + "번" : p.answer}` : ""}`;
+  if (p.kind === "quiz") return `${QTYPE[p.type] || ""}${p.type === "mc" || p.type === "vote" ? ` · 보기 ${(p.choices || []).length}개` : ""}${p.answer && p.type !== "vote" ? ` · 정답 ${p.type === "mc" ? p.answer + "번" : p.answer}` : ""} · ⏱ ${+p.limit || 20}초`;
   if (p.kind === "write") return p.min ? `최소 ${p.min}자` : "";
   if (p.kind === "board") return BMODE[p.mode || "solo"];
   return "";
@@ -3358,15 +3452,29 @@ function prepMeta(p) {
 // ---------------------------------------------------------------- 입력 칸 (관리 화면·실시간 수업 공통)
 function quizFields(t, p = {}) {
   const ch = p.choices || [];
+  const lim = +p.limit || 20;
+  const limit = `<label class="fld">제한 시간 <small>퀴즈 대회에서 써요</small><select name="limit">${LIMITS.map(s => `<option value="${s}" ${s === lim ? "selected" : ""}>${s < 60 ? s + "초" : s / 60 + "분"}</option>`).join("")}</select></label>`;
+  if (t === "vote") return `<label class="fld full">질문<input name="q" required value="${esc(p.q || "")}" placeholder="예) 오늘 실험에서 가장 재미있었던 것은?"></label>
+    ${[1, 2, 3, 4].map(i => `<label class="fld">${i}번 보기<input name="c${i}" ${i <= 2 ? "required" : ""} value="${esc(ch[i - 1] || "")}" placeholder="${i > 2 ? "비워 두면 빠져요" : ""}"></label>`).join("")}
+    <p class="note full" style="margin:0">투표는 정답이 없어요. 퀴즈 대회에서는 점수 없이 결과만 보여 줘요.</p>${limit}`;
+  if (t === "blank") return `<label class="fld full">문제 <small>빈칸 자리에 ___ (밑줄 3개)를 넣어 주세요</small><input name="q" required value="${esc(p.q || "")}" placeholder="예) 전압이 일정할 때 전류는 저항에 ___ 한다."></label>
+    <label class="fld">빈칸 정답 <small>여러 개면 쉼표로: 반비례, 반비례한다</small><input name="a" value="${esc(p.answer || "")}"></label>${limit}`;
   return `<label class="fld full">문제<input name="q" required value="${esc(p.q || "")}" placeholder="${t === "ox" ? "저항을 병렬로 연결하면 전체 저항이 커진다." : t === "mc" ? "전류의 단위는?" : "전압의 단위 기호는?"}"></label>
     ${t === "ox" ? `<div class="fld">정답<div class="seg" style="grid-template-columns:1fr 1fr"><label class="rad"><input type="radio" name="a" value="O" ${p.answer !== "X" ? "checked" : ""}> O</label><label class="rad"><input type="radio" name="a" value="X" ${p.answer === "X" ? "checked" : ""}> X</label></div></div>`
     : t === "mc" ? [1, 2, 3, 4].map(i => `<label class="fld"><span><input type="radio" name="a" value="${i}" ${String(p.answer || "1") === String(i) ? "checked" : ""} aria-label="${i}번을 정답으로"> ${i}번 보기 ${i === 1 ? "<small>(동그라미 = 정답)</small>" : ""}</span><input name="c${i}" ${i <= 2 ? "required" : ""} value="${esc(ch[i - 1] || "")}" placeholder="${i > 2 ? "비워 두면 빠져요" : ""}"></label>`).join("")
-    : `<label class="fld">정답 (선택)<small>여러 개면 쉼표로: 볼트, V</small><input name="a" value="${esc(p.answer || "")}"></label>`}`;
+    : `<label class="fld">정답 (선택)<small>여러 개면 쉼표로: 볼트, V</small><input name="a" value="${esc(p.answer || "")}"></label>`}${limit}`;
 }
 function readQuiz(f, t) {
   const q = String(f.get("q") || "").trim();
   if (!q) return "문제를 적어 주세요.";
   let choices = [], answer = String(f.get("a") || "").trim();
+  const limit = +f.get("limit") || 20;
+  if (t === "vote") {
+    choices = [1, 2, 3, 4].map(i => String(f.get("c" + i) || "").trim()).filter(Boolean);
+    if (choices.length < 2) return "보기를 2개 이상 적어 주세요.";
+    return { q, type: t, choices, answer: "", limit };
+  }
+  if (t === "blank" && !answer) return "빈칸 정답을 적어 주세요.";
   if (t === "mc") {
     const raw = [1, 2, 3, 4].map(i => String(f.get("c" + i) || "").trim());
     if (!raw[+answer - 1]) return "정답으로 고른 보기가 비어 있어요.";
@@ -3374,7 +3482,7 @@ function readQuiz(f, t) {
     if (keep.length < 2) return "보기를 2개 이상 적어 주세요.";
     choices = keep.map(([c]) => c); answer = String(keep.findIndex(([, i]) => String(i) === answer) + 1);
   }
-  return { q, type: t, choices, answer };
+  return { q, type: t, choices, answer, limit };
 }
 const writeFields = (p = {}) => `<label class="fld full">글쓰기 주제·질문<textarea name="prompt" style="min-height:110px" placeholder="예) 지구 내부를 직접 조사하기 어려운 까닭을 두 가지 이상 써 보세요.">${esc(p.prompt || "")}</textarea></label>
   <label class="fld">최소 글자 수 (선택)<input name="min" type="number" min="0" step="10" placeholder="예: 100" value="${p.min ? esc(p.min) : ""}"></label>`;
@@ -3482,22 +3590,30 @@ async function panePrep(p) {
   A_LESSONS = lessons;
   const mine = items.filter(x => +x.grade === A.g);
   const shown = mine.filter(x => (AP.kind === "all" || x.kind === AP.kind) && (AP.lesson === "*" || (x.lessonId || "") === AP.lesson));
-  const groups = [...lessons.map(l => ({ id: l.id, l })), { id: "", l: null }].map(g => ({ ...g, items: shown.filter(x => (x.lessonId || "") === g.id).sort((a, b) => (a.at || 0) - (b.at || 0)) })).filter(g => g.items.length);
+  const ordOf = x => x.ord ?? x.at ?? 0;
+  const groups = [...lessons.map(l => ({ id: l.id, l })), { id: "", l: null }].map(g => ({ ...g, items: shown.filter(x => (x.lessonId || "") === g.id).sort((a, b) => (a.kind === b.kind ? 0 : Object.keys(PREP_KINDS).indexOf(a.kind) - Object.keys(PREP_KINDS).indexOf(b.kind)) || ordOf(a) - ordOf(b)) })).filter(g => g.items.length);
   const lab = l => l ? `${esc(l.unit)} · ${esc(l.no)}차시 ${esc(l.title)}` : "차시 지정 안 함";
   p.innerHTML = `${gradeTabs()}
-    <p class="note">수업 전에 퀴즈, 글쓰기 주제, 낱말 모으기 질문, 화이트보드 주제를 <b>차시별로</b> 만들어 두세요. 실시간 수업의 각 탭 위쪽 <b>📋 미리 저장한 목록</b>에서 골라 <b>바로 보내기</b>만 누르면 돼요. 그 반의 오늘 차시 것이 먼저 보여요.</p>
+    <p class="note">퀴즈는 <b>🏆 퀴즈 대회</b>에 ▲▼ 순서대로 나와요. 수업 전에 퀴즈, 글쓰기 주제, 낱말 모으기 질문, 화이트보드 주제를 <b>차시별로</b> 만들어 두세요. 실시간 수업의 각 탭 위쪽 <b>📋 미리 저장한 목록</b>에서 골라 <b>바로 보내기</b>만 누르면 돼요. 그 반의 오늘 차시 것이 먼저 보여요.</p>
     <div class="prep-tools">
       <div class="seg" style="grid-template-columns:repeat(5,auto)">${[["all", "전체"], ...Object.entries(PREP_KINDS)].map(([k, v]) => `<button type="button" data-pk="${k}" aria-selected="${AP.kind === k}">${v} <small>${k === "all" ? mine.length : mine.filter(x => x.kind === k).length}</small></button>`).join("")}</div>
       <select class="sel" id="apL" aria-label="차시"><option value="*">모든 차시</option>${lessons.map(l => `<option value="${esc(l.id)}" ${AP.lesson === l.id ? "selected" : ""}>${lab(l)}</option>`).join("")}<option value="" ${AP.lesson === "" ? "selected" : ""}>차시 지정 안 함</option></select>
       <span class="prep-add">${Object.entries(PREP_KINDS).map(([k, v]) => `<button class="btn sm pri" type="button" data-padd="${k}">+ ${v}</button>`).join("")}</span>
     </div>
     ${groups.length ? groups.map(g => `<div class="panel prep-g"><h3>${lab(g.l)}</h3>${g.items.map(x => `<div class="pitem"><span class="pk pk-${x.kind}">${PREP_KINDS[x.kind]}</span><span><b>${esc(prepText(x))}</b><small>${esc(prepMeta(x))}</small></span>
-      <div class="acts"><button class="btn sm ghost" type="button" data-pe="${esc(x.id)}">수정</button><button class="btn sm ghost" type="button" data-pc="${esc(x.id)}">복사</button><button class="btn sm danger" type="button" data-pd="${esc(x.id)}">삭제</button></div></div>`).join("")}</div>`).join("")
+      <div class="acts">${x.kind === "quiz" ? `<button class="btn sm ghost" type="button" data-pmv="${esc(x.id)}|-1" aria-label="위로" title="대회 순서 위로">▲</button><button class="btn sm ghost" type="button" data-pmv="${esc(x.id)}|1" aria-label="아래로" title="대회 순서 아래로">▼</button>` : ""}<button class="btn sm ghost" type="button" data-pe="${esc(x.id)}">수정</button><button class="btn sm ghost" type="button" data-pc="${esc(x.id)}">복사</button><button class="btn sm danger" type="button" data-pd="${esc(x.id)}">삭제</button></div></div>`).join("")}</div>`).join("")
       : `<div class="empty">${mine.length ? "고른 조건에 맞는 항목이 없어요." : `${A.g}학년에 저장한 항목이 아직 없어요. 위의 <b>+ 퀴즈</b> 같은 버튼으로 만들어 보세요.`}</div>`}`;
   p.querySelectorAll("[data-pk]").forEach(b => b.addEventListener("click", () => { AP.kind = b.dataset.pk; renderAdmin(); }));
   p.querySelector("#apL").addEventListener("change", e => { AP.lesson = e.target.value; renderAdmin(); });
   const defLesson = () => AP.lesson !== "*" ? AP.lesson : (lessons.at(-1)?.id || "");
   p.querySelectorAll("[data-padd]").forEach(b => b.addEventListener("click", () => prepForm({ kind: b.dataset.padd, grade: A.g, lessonId: defLesson(), type: "ox" }, lessons)));
+  p.querySelectorAll("[data-pmv]").forEach(b => b.addEventListener("click", async () => {
+    const [id, dir] = b.dataset.pmv.split("|"), x = items.find(y => y.id === id);
+    const same = items.filter(y => y.kind === "quiz" && +y.grade === A.g && (y.lessonId || "") === (x.lessonId || "")).sort((a, c) => ordOf(a) - ordOf(c));
+    const i = same.indexOf(x), j = i + +dir; if (j < 0 || j >= same.length) return;
+    [same[i], same[j]] = [same[j], same[i]];
+    try { await Promise.all(same.map((y, k) => (y.ord === k ? null : api.savePrep({ ...y, ord: k }))).filter(Boolean)); renderAdmin(); } catch (e) { toast(errMsg(e)); }
+  }));
   p.querySelectorAll("[data-pe]").forEach(b => b.addEventListener("click", () => prepForm(items.find(x => x.id === b.dataset.pe), lessons)));
   p.querySelectorAll("[data-pc]").forEach(b => b.addEventListener("click", () => { const { id, ...x } = items.find(y => y.id === b.dataset.pc); prepForm({ ...x }, lessons); }));
   p.querySelectorAll("[data-pd]").forEach(b => b.addEventListener("click", async () => {
@@ -3510,7 +3626,7 @@ function prepForm(x, lessons) {
   const k = x.kind;
   let t = x.type || "ox";
   const m = openModal(`<h3>${x.id ? "수정" : "새"} ${PREP_KINDS[k]} · ${x.grade}학년</h3>
-    ${k === "quiz" ? `<div class="seg" style="max-width:360px;grid-template-columns:repeat(3,1fr);margin-bottom:12px">${Object.entries(QTYPE).map(([a, v]) => `<button type="button" data-qt="${a}" aria-selected="${t === a}">${v}</button>`).join("")}</div>` : ""}
+    ${k === "quiz" ? `<div class="seg" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px">${Object.entries(QTYPE).map(([a, v]) => `<button type="button" data-qt="${a}" aria-selected="${t === a}">${v}</button>`).join("")}</div>` : ""}
     <form id="pf2" class="form" novalidate>
       <label class="fld full">차시<select name="lesson"><option value="">차시 지정 안 함</option>${lessons.map(l => `<option value="${esc(l.id)}" ${x.lessonId === l.id ? "selected" : ""}>${esc(l.unit)} · ${esc(l.no)}차시 ${esc(l.title)}</option>`).join("")}</select></label>
       <div class="full form" id="pfF" style="padding:0"></div>
@@ -3597,6 +3713,254 @@ setInterval(() => {
     if (at <= rt.now() && at > rt.now() - 1500 && sfxTimerAt !== at) { sfxTimerAt = at; sfx("timer"); }
   });
 }, 300);
+
+// =====================================================================
+// 🏆 퀴즈 대회: 오늘 차시 문제를 순서대로 내고, 맞히면서 빨리 낸 학생이 점수를 더 받음
+//   live/{반}/session/game   지금 문제(정답 없음)·단계·결과 요약·TOP5
+//   keys/{반}/{대회}         문제와 정답 (선생님만)
+//   live/{반}/gans/{대회}/{문제}/{학생}  학생 답 + 서버 시각 (한 번만 낼 수 있음)
+//   live/{반}/gres/{대회}/{학생}         점수·등수 (선생님이 채점해 씀, 학생은 자기 것만 읽음)
+//   live/{반}/gamelog/{대회}             끝난 대회 결과 (수업 기록·엑셀용)
+// =====================================================================
+const GTEXT = t => t === "short" || t === "blank";
+const GCOL = ["#2f6fde", "#d23b3b", "#e8a10c", "#1d8a4f"];
+const MEDAL = ["🥇", "🥈", "🥉"];
+const gPts = (ms, limitMs) => Math.round(1000 - 500 * Math.min(1, Math.max(0, ms / limitMs))); // 맞히면 500~1000점
+const ansText = it => it.type === "mc" ? `${it.answer}번 ${it.choices?.[+it.answer - 1] || ""}` : it.type === "vote" ? "" : String(it.answer || "").split(",")[0].trim();
+
+// 오늘 차시(또는 고른 차시) 문제 목록
+function gameItems() {
+  const g = +TL.cls.split("-")[0], cur = curLessonId();
+  const sel = TL.prepSel?.quiz ?? cur ?? "*";
+  return (PREP || []).filter(p => p.kind === "quiz" && +p.grade === g && (sel === "*" || (p.lessonId || "") === sel))
+    .sort((a, b) => (a.ord ?? a.at ?? 0) - (b.ord ?? b.at ?? 0));
+}
+
+// ---------------------------------------------------------------- 선생님: 진행
+async function startGame(items) {
+  if (!items.length) return toast("대회에 낼 문제가 없어요.");
+  const gid = "g" + Date.now().toString(36);
+  const list = items.map(p => ({ type: p.type, q: p.q, choices: p.choices || [], answer: p.answer ?? "", limit: +p.limit || 20 }));
+  try {
+    await rt.set(`keys/${TL.cls}/${gid}`, { items: list });
+    TL.gameItems = { id: gid, items: list };
+    TL.stageOpen = true;
+    await gameShow(gid, 0, list);
+  } catch (e) { toast(errMsg(e)); }
+}
+async function gameList(gid) {
+  if (TL.gameItems?.id === gid) return TL.gameItems.items;
+  const k = await rt.get(`keys/${TL.cls}/${gid}`);
+  TL.gameItems = { id: gid, items: k?.items || [] };
+  return TL.gameItems.items;
+}
+async function gameShow(gid, i, list) {
+  list = list || await gameList(gid);
+  const it = list[i]; if (!it) return;
+  const startAt = rt.now() + 3500, endAt = startAt + it.limit * 1000;
+  TL.gClosing = false;
+  await setSess({ mode: "game", game: { id: gid, n: list.length, i, qk: "q" + i, phase: "q", startAt, endAt, q: { type: it.type, q: it.q, choices: it.choices || [], limit: it.limit } } });
+}
+// 마감 → 채점 → 결과
+async function gameClose() {
+  const G = TL.sess?.game; if (!G || G.phase !== "q" || TL.gClosing) return;
+  TL.gClosing = true;
+  try {
+    const list = await gameList(G.id), it = list[G.i], lim = it.limit * 1000;
+    const ans = TL.gans?.[G.id]?.[G.qk] || {}, prev = TL.gres?.[G.id] || {};
+    const players = new Set([...people().filter(p => p.online && !p.absent && p.num).map(p => p.uid), ...Object.keys(prev), ...Object.keys(ans)]);
+    const rows = {}, dist = {};
+    let okN = 0;
+    players.forEach(uid => {
+      const p = people().find(x => x.uid === uid) || TL.studs[uid] || {};
+      const old = prev[uid] || { s: 0, c: 0, t: 0, pts: {} };
+      const a = ans[uid];
+      let ok = null, pts = 0;
+      if (a) {
+        dist[String(a.a)] = (dist[String(a.a)] || 0) + 1;
+        if (it.type !== "vote") {
+          ok = !!isRight(it, a.a) && a.at <= G.endAt + 500;
+          if (ok) { pts = gPts(a.at - G.startAt, lim); okN++; }
+        }
+      }
+      rows[uid] = { num: p.num || old.num || 0, name: p.name || old.name || "", s: (old.s || 0) + pts, c: (old.c || 0) + (ok ? 1 : 0), t: (old.t || 0) + (ok ? Math.max(0, a.at - G.startAt) : 0),
+        pts: { ...(old.pts || {}), [G.qk]: it.type === "vote" ? (a ? -1 : -2) : a ? pts : -2 }, last: pts, ok: a ? ok : null, sent: !!a };
+    });
+    const order = Object.entries(rows).sort((x, y) => y[1].s - x[1].s || x[1].t - y[1].t || x[1].num - y[1].num);
+    const up = {};
+    order.forEach(([uid, r], k) => { up[uid] = { ...r, rank: k + 1, of: order.length }; });
+    await rt.set(`live/${TL.cls}/gres/${G.id}`, up);
+    const top = order.slice(0, 5).map(([, r]) => ({ num: r.num, name: r.name, s: r.s }));
+    if (G.i + 1 >= G.n) await saveGameLog(G, list, up);
+    await setSess({ "game/phase": "result", "game/res": { answer: it.type === "vote" ? "" : String(it.answer), show: ansText(it), dist, ok: okN, cnt: Object.keys(ans).length, top } });
+  } catch (e) { toast(errMsg(e)); TL.gClosing = false; }
+}
+async function gameNext() {
+  const G = TL.sess?.game; if (!G) return;
+  if (G.i + 1 < G.n) return gameShow(G.id, G.i + 1);
+  const res = TL.gres?.[G.id] || {};
+  const top = Object.values(res).sort((a, b) => a.rank - b.rank).slice(0, 5).map(r => ({ num: r.num, name: r.name, s: r.s, c: r.c }));
+  await setSess({ "game/phase": "final", "game/top": top });
+}
+function gameEnd() { TL.stageOpen = false; $("#gstage")?.remove(); setSess({ mode: "wait", game: null }); }
+async function saveGameLog(G, list, res) {
+  const rows = Object.values(res).sort((a, b) => a.rank - b.rank).map(r => ({ rank: r.rank, num: r.num, name: r.name, s: r.s, c: r.c, pts: list.map((_, i) => r.pts?.["q" + i] ?? -2) }));
+  await rt.set(`live/${TL.cls}/gamelog/${G.id}`, { at: rt.now(), qs: list.map(x => ({ q: x.q, type: x.type, answer: ansText(x) })), rows }).catch(() => {});
+}
+// 시간이 다 되거나 모두 내면 자동 마감
+function gameTick() {
+  const G = TL.sess?.mode === "game" ? TL.sess.game : null; if (!G || G.phase !== "q") return;
+  const online = people().filter(p => p.online && !p.absent && p.num);
+  const ans = TL.gans?.[G.id]?.[G.qk] || {};
+  const now = rt.now();
+  if (now > G.endAt + 700 || (now > G.startAt && online.length && online.every(p => ans[p.uid]))) gameClose();
+}
+setInterval(() => { if (typeof TL !== "undefined" && TL.mounted) gameTick(); }, 500);
+
+// ---------------------------------------------------------------- 선생님: 오른쪽 패널
+function pGame(el, S) {
+  const G = S.game, ans = TL.gans?.[G.id]?.[G.qk] || {}, online = people().filter(p => p.online && !p.absent && p.num).length;
+  const ph = { q: rt.now() < G.startAt ? "준비 중" : "푸는 중", result: "결과", final: "최종 순위" }[G.phase];
+  el.innerHTML = `<div class="lv-now"><span><small>🏆 퀴즈 대회 · ${G.i + 1}/${G.n}번 문제 · ${ph}</small><b>${esc(G.q?.q || "")}</b></span>
+      <button class="btn sm pri" type="button" id="gBig">${TL.stageOpen ? "큰 화면 보기" : "큰 화면 열기"}</button></div>
+    ${G.phase === "q" ? `<p class="gcount">제출 <b>${Object.keys(ans).length}</b> / ${online}명 · 남은 시간 <b data-gend="${G.endAt}" data-gstart="${G.startAt}"></b></p>
+      <div class="factions" style="justify-content:flex-start"><button class="btn ghost" type="button" id="gClose">지금 마감하고 채점</button></div>` : ""}
+    ${G.phase === "result" ? `<p class="gcount">${G.q.type === "vote" ? "투표 결과" : `정답 <b>${esc(G.res?.show || "")}</b> · 맞힌 학생 ${G.res?.ok || 0}명`}</p>${gTopHtml(G.res?.top, true)}
+      <div class="factions" style="justify-content:flex-start"><button class="btn pri" type="button" id="gNext">${G.i + 1 < G.n ? "다음 문제 ▶" : "최종 순위 보기 🏆"}</button></div>` : ""}
+    ${G.phase === "final" ? `${gTopHtml(G.top, true)}<p class="note">각 학생 화면에는 자기 등수와 점수가 보여요. 전체 순위는 수업 기록(엑셀)의 '퀴즈 대회' 시트에 있어요.</p>` : ""}
+    <div class="factions" style="justify-content:flex-start"><button class="btn sm ghost" type="button" id="gEnd">대회 끝내기</button></div>`;
+  el.querySelector("#gBig").addEventListener("click", () => { TL.stageOpen = true; renderStage(true); });
+  el.querySelector("#gClose")?.addEventListener("click", gameClose);
+  el.querySelector("#gNext")?.addEventListener("click", gameNext);
+  el.querySelector("#gEnd").addEventListener("click", () => {
+    const m = openModal(`<h3>퀴즈 대회 끝내기</h3><p>대회를 끝내고 학생 화면을 대기 화면으로 돌릴까요?${G.phase !== "final" ? " 아직 모든 문제를 풀지 않았어요." : ""}</p><div class="factions"><button class="btn ghost" type="button" data-close>취소</button><button class="btn pri" type="button" id="yes">끝내기</button></div>`);
+    m.querySelector("#yes").addEventListener("click", () => { closeModal(); if (G.phase !== "final") saveGameLog(G, TL.gameItems?.items || [], TL.gres?.[G.id] || {}); gameEnd(); });
+  });
+}
+const gTopHtml = (top, small) => (top || []).length ? `<ol class="gtop ${small ? "sm" : ""}">${top.map((r, k) => `<li><span class="gm">${MEDAL[k] || k + 1}</span><b>${esc(r.name || r.num + "번")}</b><em>${r.s}점</em></li>`).join("")}</ol>` : `<p class="none">아직 점수를 받은 학생이 없어요.</p>`;
+
+// ---------------------------------------------------------------- 선생님: 전자칠판용 큰 화면
+function renderStage(force) {
+  const G = TL.sess?.mode === "game" ? TL.sess.game : null;
+  let st = $("#gstage");
+  if (!G || !TL.stageOpen || !TL.mounted) { st?.remove(); return; }
+  const ans = TL.gans?.[G.id]?.[G.qk] || {}, online = people().filter(p => p.online && !p.absent && p.num).length;
+  const key = JSON.stringify([G.id, G.qk, G.phase, Object.keys(ans).length, online, rt.now() < G.startAt]);
+  if (st && st.dataset.k === key && !force) return;
+  if (!st) { st = document.createElement("div"); st.id = "gstage"; st.className = "gstage"; document.body.appendChild(st); }
+  const was = st.dataset.k ? JSON.parse(st.dataset.k) : null;
+  st.dataset.k = key;
+  const q = G.q || {}, ready = G.phase === "q" && rt.now() < G.startAt;
+  const opts = q.type === "ox" ? ["O", "X"] : (q.type === "mc" || q.type === "vote") ? q.choices || [] : [];
+  let body = "";
+  if (G.phase === "q") {
+    body = ready ? `<div class="gs-ready"><small>${G.i + 1} / ${G.n}</small><b data-gcount="${G.startAt}">3</b><span>${QTYPE[q.type] || ""}</span></div>`
+      : `<div class="gs-q"><div class="gs-bar"><i data-gbar="${G.endAt}" data-glim="${q.limit * 1000}"></i></div>
+        <div class="gs-head"><small>${G.i + 1} / ${G.n} · ${QTYPE[q.type] || ""}</small><span class="gs-time" data-gend="${G.endAt}" data-gstart="${G.startAt}"></span></div>
+        <h2>${esc(q.q)}</h2>
+        ${opts.length ? `<div class="gs-opts n${opts.length} ${q.type}">${opts.map((o, k) => `<div style="--c:${q.type === "ox" ? (k ? "#d23b3b" : "#2f6fde") : GCOL[k]}">${q.type === "ox" ? (k ? "✕" : "○") : `<i>${k + 1}</i>${esc(o)}`}</div>`).join("")}</div>` : `<div class="gs-text">✏️ 태블릿에 답을 적어 주세요</div>`}
+        <p class="gs-cnt">제출 <b>${Object.keys(ans).length}</b> / ${online}명</p></div>`;
+  } else if (G.phase === "result") {
+    const r = G.res || {}, tot = Math.max(1, r.cnt || 0);
+    body = `<div class="gs-res"><small>${G.i + 1} / ${G.n}</small><h2>${esc(q.q)}</h2>
+      ${opts.length ? `<div class="gs-dist">${opts.map((o, k) => { const v = q.type === "ox" ? o : String(k + 1), c = r.dist?.[v] || 0, good = q.type !== "vote" && String(r.answer) === v;
+        return `<div class="${good ? "good" : ""}" style="--c:${q.type === "ox" ? (k ? "#d23b3b" : "#2f6fde") : GCOL[k]}"><span>${q.type === "ox" ? o : `${k + 1}. ${esc(o)}`}${good ? " ✔" : ""}</span><i style="width:${Math.round(c / tot * 100)}%"></i><b>${c}명</b></div>`; }).join("")}</div>`
+        : `<div class="gs-ans">정답: <b>${esc(r.show)}</b><small>맞힌 학생 ${r.ok || 0}명 / 제출 ${r.cnt || 0}명</small></div>`}
+      ${q.type !== "vote" ? `<h3>지금 순위 TOP 5</h3>${gTopHtml(r.top)}` : ""}</div>`;
+  } else {
+    const t = G.top || [], slot = k => t[k] ? `<div class="pd p${k + 1}"><span class="pm ${MEDAL[k] ? "" : "rk"}">${MEDAL[k] || k + 1 + "등"}</span><b>${esc(t[k].name || t[k].num + "번")}</b><em>${t[k].s}점</em><i>${k + 1}</i></div>` : `<div class="pd p${k + 1} empty"><i>${k + 1}</i></div>`;
+    body = `<div class="gs-final"><h2>🏆 최종 순위</h2><div class="podium">${[3, 1, 0, 2, 4].map(slot).join("")}</div></div>`;
+  }
+  st.innerHTML = `${body}<div class="gs-ctl">${G.phase === "q" && !ready ? `<button class="btn" type="button" data-g="close">지금 마감</button>` : ""}${G.phase === "result" ? `<button class="btn pri" type="button" data-g="next">${G.i + 1 < G.n ? "다음 문제 ▶" : "최종 순위 🏆"}</button>` : ""}
+    ${G.phase === "final" ? `<button class="btn pri" type="button" data-g="end">대회 끝내기</button>` : ""}<button class="btn" type="button" data-g="hide">작게 보기</button></div>`;
+  st.querySelector("[data-g=close]")?.addEventListener("click", gameClose);
+  st.querySelector("[data-g=next]")?.addEventListener("click", gameNext);
+  st.querySelector("[data-g=end]")?.addEventListener("click", gameEnd);
+  st.querySelector("[data-g=hide]").addEventListener("click", () => { TL.stageOpen = false; st.remove(); TL.panelKey = ""; renderPanel(); });
+  if (!was || was[0] !== G.id || was[1] !== G.qk || was[2] !== G.phase) sfx(G.phase === "final" ? "done" : G.phase === "result" ? "reveal" : "arrive");
+  gameClock();
+}
+addEventListener("keydown", e => { if (e.key === "Escape" && $("#gstage")) { TL.stageOpen = false; $("#gstage").remove(); } });
+
+// 남은 시간·준비 카운트다운·시간 막대 (선생님·학생 공통)
+function gameClock() {
+  const now = rt.now();
+  document.querySelectorAll("[data-gend]").forEach(el => { const s = +el.dataset.gstart; el.textContent = now < s ? "준비" : Math.max(0, Math.ceil((+el.dataset.gend - now) / 1000)) + "초"; });
+  document.querySelectorAll("[data-gbar]").forEach(el => { el.style.width = Math.max(0, Math.min(100, (+el.dataset.gbar - now) / +el.dataset.glim * 100)) + "%"; });
+  document.querySelectorAll("[data-gcount]").forEach(el => { const n = Math.ceil((+el.dataset.gcount - now) / 1000); el.textContent = n > 0 ? Math.min(3, n) : "시작!"; });
+  const st = $("#gstage"), G = TL?.sess?.game;
+  if (st && G?.phase === "q" && JSON.parse(st.dataset.k || "[]")[5] && now >= G.startAt) renderStage(true);
+}
+setInterval(() => { if (document.querySelector("[data-gend],[data-gbar],[data-gcount]")) gameClock(); }, 200);
+
+// ---------------------------------------------------------------- 학생 화면
+function renderGame(el, G) {
+  const q = G.q || {}, now = rt.now();
+  const myAns = SL.gAns?.[G.id + G.qk];
+  if (G.phase === "q" && now < G.startAt) {
+    el.innerHTML = `<div class="sg-ready"><small>${G.i + 1} / ${G.n}번 문제</small><b data-gcount="${G.startAt}">3</b><span>준비하세요!</span></div>`;
+    clearTimeout(SL.gT); SL.gT = setTimeout(() => { if (SL.sess?.game?.qk === G.qk) renderGame(el, SL.sess.game); }, G.startAt - now + 30);
+    gameClock(); return;
+  }
+  if (G.phase === "q") {
+    const ak = G.id + G.qk;
+    if (!(SL.gChk || {})[ak]) { // 새로고침했을 때 이미 낸 답이 있는지 한 번 확인
+      SL.gChk = { ...(SL.gChk || {}), [ak]: 1 };
+      rt.get(`live/${SL.cls}/gans/${G.id}/${G.qk}/${me.uid}`).then(v => { if (v && SL.gAns?.[ak] == null) { SL.gAns = { ...(SL.gAns || {}), [ak]: v.a }; if (SL.sess?.game?.qk === G.qk && el.isConnected) renderGame(el, SL.sess.game); } }).catch(() => {});
+    }
+    const over = now > G.endAt;
+    if (myAns != null || over) {
+      el.innerHTML = `<div class="sg-wait"><b>${myAns != null ? "제출했어요!" : "시간이 끝났어요"}</b><span>${myAns != null ? "다른 친구들을 기다리는 중…" : "다음 문제를 기다려요"}</span><div class="gs-bar"><i data-gbar="${G.endAt}" data-glim="${q.limit * 1000}"></i></div></div>`;
+      gameClock(); return;
+    }
+    const opts = q.type === "ox" ? ["O", "X"] : (q.type === "mc" || q.type === "vote") ? q.choices || [] : [];
+    el.innerHTML = `<div class="sg-q"><div class="gs-bar"><i data-gbar="${G.endAt}" data-glim="${q.limit * 1000}"></i></div>
+      <div class="gs-head"><small>${G.i + 1} / ${G.n} · ${QTYPE[q.type] || ""}</small><span class="gs-time" data-gend="${G.endAt}" data-gstart="${G.startAt}"></span></div>
+      <h2>${esc(q.q)}</h2>
+      ${opts.length ? `<div class="sg-opts n${opts.length} ${q.type}">${opts.map((o, k) => `<button type="button" data-v="${q.type === "ox" ? o : k + 1}" style="--c:${q.type === "ox" ? (k ? "#d23b3b" : "#2f6fde") : GCOL[k]}">${q.type === "ox" ? (k ? "✕" : "○") : `<i>${k + 1}</i>${esc(o)}`}</button>`).join("")}</div>`
+        : `<form class="sq-short" id="sgf"><input id="sga" maxlength="200" placeholder="${q.type === "blank" ? "빈칸에 들어갈 말" : "답을 적어 주세요"}" autocomplete="off" autofocus><button class="btn pri" type="submit">제출</button></form>`}</div>`;
+    const send = async v => {
+      if (SL.gAns?.[G.id + G.qk] != null) return;
+      SL.gAns = { ...(SL.gAns || {}), [G.id + G.qk]: v };
+      renderGame(el, G);
+      try { await rt.set(`live/${SL.cls}/gans/${G.id}/${G.qk}/${me.uid}`, { a: String(v), at: rt.ts() }); }
+      catch (e) { toast(/permission|PERMISSION/i.test(e?.message || e?.code || "") ? "시간이 지나서 제출되지 않았어요." : errMsg(e)); }
+    };
+    clearTimeout(SL.gT); SL.gT = setTimeout(() => { if (SL.sess?.game?.qk === G.qk && SL.sess.game.phase === "q" && el.isConnected && SL.gAns?.[G.id + G.qk] == null) renderGame(el, SL.sess.game); }, G.endAt - now + 300);
+    el.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => send(b.dataset.v)));
+    el.querySelector("#sgf")?.addEventListener("submit", e => { e.preventDefault(); const v = el.querySelector("#sga").value.trim(); if (v) send(v); });
+    gameClock(); return;
+  }
+  // 결과·최종: 내 점수와 등수 (다른 학생 점수는 볼 수 없음)
+  el.innerHTML = `<div class="sg-res"><b>점수 계산 중…</b></div>`;
+  SL.boardOff?.();
+  SL.boardOff = rt.on(`live/${SL.cls}/gres/${G.id}/${me.uid}`, r => {
+    if (!el.isConnected || SL.sess?.game?.phase !== G.phase) return;
+    const fin = G.phase === "final";
+    if (!r) { el.innerHTML = `<div class="sg-res"><b>${fin ? "대회가 끝났어요" : "이번 문제는 참여하지 않았어요"}</b><span>다음 문제를 기다려요</span></div>`; return; }
+    const last = r.pts?.[G.qk];
+    const head = fin ? `<span class="sg-medal">${MEDAL[r.rank - 1] || "🏅"}</span><b>${r.rank}등!</b><span>${r.of}명 중 · 맞힌 문제 ${r.c}/${G.n}</span>`
+      : q.type === "vote" ? `<span class="sg-medal">🗳️</span><b>${last === -1 ? "투표했어요" : "투표하지 않았어요"}</b>`
+      : r.ok ? `<span class="sg-medal">⭕</span><b>정답! +${r.last}점</b>` : `<span class="sg-medal">❌</span><b>${r.sent ? "아쉬워요, 0점" : "제출하지 않았어요"}</b>${G.res?.show ? `<span>정답: ${esc(G.res.show)}</span>` : ""}`;
+    el.innerHTML = `<div class="sg-res ${fin ? "fin" : r.ok ? "ok" : ""}">${head}<div class="sg-score"><small>내 점수</small><strong>${r.s}점</strong><small>${fin ? "" : `지금 ${r.rank}등 / ${r.of}명`}</small></div>${fin && r.rank <= 5 ? `<p class="sg-pod">🎉 시상대에 올랐어요!</p>` : ""}</div>`;
+    if (SL.gSeen !== G.id + G.qk + G.phase) { SL.gSeen = G.id + G.qk + G.phase; sfx(fin ? (r.rank <= 3 ? "done" : "reveal") : r.ok ? "ding" : q.type === "vote" ? "pop" : "clear"); }
+  });
+}
+
+// ---------------------------------------------------------------- 수업 기록 → 엑셀 시트
+function gameSheet(games) {
+  const out = [];
+  (games || []).forEach((g, gi) => {
+    const qs = g.qs || [];
+    const rows = [[`대회 ${gi + 1} (${hhmm(g.at)})`, "등수", "번호", "이름", "점수", "맞힌 수", ...qs.map((_, i) => `${i + 1}번`)]];
+    (g.rows || []).forEach(r => rows.push(["", r.rank, r.num, r.name, r.s, r.c, ...(r.pts || []).map(p => p === -2 ? "미제출" : p === -1 ? "투표" : p)]));
+    rows.push([]); rows.push(["문제", "형식", "정답"]);
+    qs.forEach((q, i) => rows.push([`${i + 1}. ${q.q}`, QTYPE[q.type] || q.type, q.answer || "-"]));
+    rows.push([]);
+    out.push(...rows);
+  });
+  return out.length ? { name: "퀴즈 대회", cols: [34, 8, 8, 12, 9, 9, ...Array(20).fill(8)], header: 1, rows: out } : null;
+}
 
 // =====================================================================
 // QR 코드 만들기 (바이트 모드, 오류 정정 M, 버전 1~6) — 바깥 서비스 없이 사이트 안에서 바로 그림
